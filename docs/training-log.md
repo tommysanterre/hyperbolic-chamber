@@ -24,3 +24,8 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
   - Logged NÜOBELL 580 dumbbells and rowing machine under **Wishlist** (not yet owned).
   - Activated **Band Pull-Aparts** (DYNASQUARE Red, single strand) in Strength A and the 8-movement daily snack loop, and **Band-Assisted Chin-ups** (GoZone Orange, optional stack with Red) in Strength B.
 - **Next step:** Run the first week of owned-gear sessions and log starting heights/reps in [training-plan.md](training-plan.md). App snack loop updated to Routine v5 (8 low-fatigue mobility/posture movements matching [training-plan.md](training-plan.md)).
+
+### 2026-11-29 — Strength A
+- **Duration / Feel:** ~25 min (18 of 18 working sets completed; app displayed `~2531 min` due to stale session start timestamp before Set 1).
+- **Work completed:** Full Strength A (18/18 sets) completed via app; individual reps/settings not yet exported.
+- **Notes / Next time:** Share the app's **Copy history** export whenever ready so we can record exact starting settings/reps in [training-plan.md](training-plan.md). Next strength session is **Strength B**.

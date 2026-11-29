@@ -170,6 +170,37 @@ class HistoryExportTest {
         assertTrue(notesSection.indexOf("| 2 |") < notesSection.indexOf("| 3 |"))
     }
 
+    @Test
+    fun `report estimates active duration when a session was opened days before Set 1`() {
+        val finished = now.toInstant().toEpochMilli()
+        val firstSetAt = now.minusMinutes(24).toInstant().toEpochMilli()
+        val openedTwoDaysEarly = now.minusMinutes(2_531).toInstant().toEpochMilli()
+        val session = StrengthSession(
+            id = 9,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = openedTwoDaysEarly,
+            finishedAt = finished
+        )
+        val steps = buildStrengthSteps(StrengthCatalog.strengthA)
+        val logs = steps.mapIndexed { idx, step ->
+            StrengthSetLog(
+                id = idx.toLong() + 1,
+                sessionId = 9,
+                stepIndex = idx,
+                exerciseId = step.exercise.id,
+                setNumber = step.setNumber,
+                amount = 10,
+                setting = step.exercise.defaultSetting,
+                completedAt = firstSetAt + idx * 78_000L
+            )
+        }
+
+        val report = historyExport(emptyList(), now, listOf(session), logs)
+
+        assertTrue(report.contains("### 2026-11-26 — Strength A (~25 min)"))
+        assertFalse(report.contains("~2531 min"))
+    }
+
     private fun entry(id: Long, exerciseId: String, amount: Int, at: ZonedDateTime = now) = Completion(
         id = id,
         exerciseId = exerciseId,

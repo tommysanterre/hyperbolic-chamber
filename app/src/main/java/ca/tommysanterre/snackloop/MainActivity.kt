@@ -292,6 +292,7 @@ fun HyperbolicApp(
             AppTab.STRENGTH -> StrengthTabScreen(
                 state = state,
                 onStartSession = vm::startStrengthSession,
+                onBeginWorkingSets = vm::beginStrengthWorkingSets,
                 onRecordSet = vm::recordStrengthSet,
                 onUndoSet = vm::undoStrengthSet,
                 onAbandonSession = vm::abandonStrengthSession,

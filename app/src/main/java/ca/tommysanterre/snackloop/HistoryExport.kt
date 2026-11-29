@@ -4,7 +4,6 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.max
 
 /** A portable text report: strength sessions, exercise notes, recent snack amounts, and complete saved logs. */
 internal fun historyExport(
@@ -75,9 +74,9 @@ internal fun historyExport(
         finishedStrength.forEach { session ->
             val template = StrengthCatalog.templateForId(session.templateId)
             val sessionDate = (session.finishedAt ?: session.startedAt).workoutDay()
-            val durationMin = max(1L, ((session.finishedAt ?: session.startedAt) - session.startedAt + 30_000L) / 60_000L)
-            appendLine("### $sessionDate — ${(template?.name ?: session.templateId).cell()} (~$durationMin min)")
             val sessionLogs = logsBySession[session.id].orEmpty()
+            val durationMin = estimateStrengthSessionDurationMinutes(session, sessionLogs)
+            appendLine("### $sessionDate — ${(template?.name ?: session.templateId).cell()} (~$durationMin min)")
             val byExercise = sessionLogs.groupBy { it.exerciseId }
             val sessionNotesByExercise = notesBySession[session.id].orEmpty().groupBy { it.exerciseId }
             val extraIds = (byExercise.keys + sessionNotesByExercise.keys).distinct()

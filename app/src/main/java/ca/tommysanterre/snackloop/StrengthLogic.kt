@@ -1,5 +1,14 @@
 package ca.tommysanterre.snackloop
 
+import kotlin.math.max
+
+internal const val MAX_PRE_FIRST_SET_MS = 15 * 60_000L
+internal const val DEFAULT_FIRST_SET_MS = 60_000L
+internal const val MAX_INTER_SET_GAP_MS = 15 * 60_000L
+internal const val DEFAULT_SET_INTERVAL_MS = 90_000L
+internal const val MAX_COOLDOWN_TAIL_MS = 30 * 60_000L
+internal const val DEFAULT_COOLDOWN_MS = 2 * 60_000L
+
 data class StrengthStep(
     val stepIndex: Int,
     val pairLabel: String,
@@ -185,4 +194,42 @@ fun defaultSettingForExercise(
         ?.let { return it.setting }
     lastPerformance[exercise.id]?.setting?.takeIf { it in exercise.settings }?.let { return it }
     return exercise.defaultSetting
+}
+
+/**
+ * Estimates active workout duration in minutes for a strength session.
+ *
+ * Protects against multi-hour or multi-day clock drift when a session was opened early on the
+ * warm-up screen, left idle before Set 1, paused for a long interruption mid-workout, or left
+ * sitting on the cooldown screen before tapping Finish.
+ */
+fun estimateStrengthSessionDurationMinutes(
+    session: StrengthSession,
+    logs: List<StrengthSetLog>,
+    endMs: Long = session.finishedAt ?: session.startedAt
+): Long {
+    val sessionLogs = logs
+        .filter { it.sessionId == session.id }
+        .sortedWith(compareBy<StrengthSetLog> { it.completedAt }.thenBy { it.stepIndex }.thenBy { it.id })
+    if (sessionLogs.isEmpty()) {
+        val rawMs = (endMs - session.startedAt).coerceAtLeast(0L)
+        return max(1L, (rawMs + 30_000L) / 60_000L)
+    }
+
+    val firstAt = sessionLogs.first().completedAt
+    val rawLeadMs = (firstAt - session.startedAt).coerceAtLeast(0L)
+    val leadMs = if (rawLeadMs > MAX_PRE_FIRST_SET_MS) DEFAULT_FIRST_SET_MS else rawLeadMs
+
+    var interSetMs = 0L
+    for (i in 1 until sessionLogs.size) {
+        val rawGapMs = (sessionLogs[i].completedAt - sessionLogs[i - 1].completedAt).coerceAtLeast(0L)
+        interSetMs += if (rawGapMs > MAX_INTER_SET_GAP_MS) DEFAULT_SET_INTERVAL_MS else rawGapMs
+    }
+
+    val lastAt = sessionLogs.last().completedAt
+    val rawTailMs = (endMs - lastAt).coerceAtLeast(0L)
+    val tailMs = if (rawTailMs > MAX_COOLDOWN_TAIL_MS) DEFAULT_COOLDOWN_MS else rawTailMs
+
+    val totalMs = leadMs + interSetMs + tailMs
+    return max(1L, (totalMs + 30_000L) / 60_000L)
 }

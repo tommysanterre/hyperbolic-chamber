@@ -49,12 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import kotlin.math.max
 
 @Composable
 fun StrengthTabScreen(
     state: UiState,
     onStartSession: (String) -> Unit,
+    onBeginWorkingSets: () -> Unit,
     onRecordSet: (Int, String) -> Unit,
     onUndoSet: () -> Unit,
     onAbandonSession: () -> Unit,
@@ -82,6 +82,7 @@ fun StrengthTabScreen(
             lastPerformance = state.lastPerformance,
             exerciseNotes = state.exerciseNotes,
             storageUnavailable = state.storageUnavailable,
+            onBeginWorkingSets = onBeginWorkingSets,
             onRecordSet = onRecordSet,
             onUndoSet = onUndoSet,
             onAbandonSession = onAbandonSession,
@@ -259,6 +260,7 @@ private fun ActiveStrengthScreen(
     lastPerformance: Map<String, ExerciseLastPerformance>,
     exerciseNotes: List<ExerciseNote>,
     storageUnavailable: Boolean,
+    onBeginWorkingSets: () -> Unit,
     onRecordSet: (Int, String) -> Unit,
     onUndoSet: () -> Unit,
     onAbandonSession: () -> Unit,
@@ -295,7 +297,10 @@ private fun ActiveStrengthScreen(
                 template = active.template,
                 superSaiyan = superSaiyan,
                 lastPerformance = lastPerformance,
-                onBegin = { warmupDismissedForId = active.session.id },
+                onBegin = {
+                    onBeginWorkingSets()
+                    warmupDismissedForId = active.session.id
+                },
                 onDiscard = { showDiscardDialog = true },
                 modifier = modifier
             )
@@ -878,7 +883,11 @@ private fun CooldownFinishScreen(
     var note by rememberSaveable(active.session.id) { mutableStateOf("") }
     var expandedCooldownIndex by rememberSaveable(active.session.id) { mutableStateOf<Int?>(0) }
     val scrollState = rememberScrollState()
-    val elapsedMinutes = max(1L, (System.currentTimeMillis() - active.session.startedAt + 30_000L) / 60_000L)
+    val elapsedMinutes = estimateStrengthSessionDurationMinutes(
+        session = active.session,
+        logs = active.logs,
+        endMs = System.currentTimeMillis()
+    )
     val logsByExercise = active.logs.groupBy { it.exerciseId }
     val notesByExercise = sessionNotes.groupBy { it.exerciseId }
 
@@ -956,7 +965,7 @@ private fun CooldownFinishScreen(
             enabled = !storageUnavailable,
             modifier = Modifier.fillMaxWidth().height(54.dp)
         ) {
-            Text("Finish & Transform", style = MaterialTheme.typography.titleMedium)
+            Text("Finish", style = MaterialTheme.typography.titleMedium)
         }
 
         Row(

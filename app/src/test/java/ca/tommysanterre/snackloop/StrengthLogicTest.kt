@@ -202,4 +202,71 @@ class StrengthLogicTest {
             }
         }
     }
+
+    @Test
+    fun `estimateStrengthSessionDurationMinutes tracks active workout time and ignores stale idle gaps`() {
+        val minute = 60_000L
+        val steps = buildStrengthSteps(StrengthCatalog.strengthA)
+
+        // Normal continuous 25-minute workout: 1 min to first set, 22 min across 18 sets, 2 min cooldown
+        val normalStart = 1_000_000L
+        val normalLogs = steps.mapIndexed { idx, step ->
+            StrengthSetLog(
+                id = idx.toLong() + 1,
+                sessionId = 1,
+                stepIndex = idx,
+                exerciseId = step.exercise.id,
+                setNumber = step.setNumber,
+                amount = 10,
+                setting = step.exercise.defaultSetting,
+                completedAt = normalStart + 1 * minute + idx * 78_000L
+            )
+        }
+        val normalFinish = normalLogs.last().completedAt + 2 * minute
+        val normalSession = StrengthSession(
+            id = 1,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = normalStart,
+            finishedAt = normalFinish
+        )
+        assertEquals(25L, estimateStrengthSessionDurationMinutes(normalSession, normalLogs))
+
+        // Session opened ~42 hours before Set 1 (reproducing the ~2531 min bug) -> ignores stale pre-start wait
+        val staleStartSession = normalSession.copy(
+            id = 2,
+            startedAt = normalStart - 2_506 * minute
+        )
+        val staleStartLogs = normalLogs.map { it.copy(sessionId = 2) }
+        assertEquals(25L, estimateStrengthSessionDurationMinutes(staleStartSession, staleStartLogs))
+
+        // Session left on cooldown screen for 3 hours before tapping Finish -> clamps cooldown tail to 2 min
+        val forgottenFinishSession = normalSession.copy(
+            id = 3,
+            finishedAt = normalLogs.last().completedAt + 180 * minute
+        )
+        val forgottenFinishLogs = normalLogs.map { it.copy(sessionId = 3) }
+        assertEquals(25L, estimateStrengthSessionDurationMinutes(forgottenFinishSession, forgottenFinishLogs))
+
+        // Session with a 2-hour mid-workout interruption between sets 6 and 7 -> replaces idle gap with typical set interval
+        val pausedLogs = normalLogs.mapIndexed { idx, log ->
+            val shift = if (idx >= 6) 120 * minute else 0L
+            log.copy(sessionId = 4, completedAt = log.completedAt + shift)
+        }
+        val pausedSession = StrengthSession(
+            id = 4,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = normalStart,
+            finishedAt = pausedLogs.last().completedAt + 2 * minute
+        )
+        assertEquals(25L, estimateStrengthSessionDurationMinutes(pausedSession, pausedLogs))
+
+        // Session with no logged sets falls back to elapsed time (minimum 1 min)
+        val emptySession = StrengthSession(
+            id = 5,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = normalStart,
+            finishedAt = normalStart + 20_000L
+        )
+        assertEquals(1L, estimateStrengthSessionDurationMinutes(emptySession, emptyList()))
+    }
 }

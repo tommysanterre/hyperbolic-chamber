@@ -75,6 +75,9 @@ interface StrengthDao {
 
     @Insert suspend fun insertSession(session: StrengthSession): Long
 
+    @Query("UPDATE strength_sessions SET startedAt = :startedAt WHERE id = :sessionId")
+    suspend fun updateSessionStart(sessionId: Long, startedAt: Long)
+
     @Query("UPDATE strength_sessions SET finishedAt = :finishedAt, note = :note WHERE id = :sessionId")
     suspend fun finishSession(sessionId: Long, finishedAt: Long, note: String)
 

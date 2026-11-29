@@ -17,7 +17,6 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlin.math.max
 
 data class UiState(
     val completions: List<Completion> = emptyList(),
@@ -152,13 +151,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }.onFailure(::reportStorageFailure)
     }
 
+    fun beginStrengthWorkingSets() {
+        val active = state.value.activeStrength ?: return
+        if (active.logs.isNotEmpty()) return
+        val nowMs = System.currentTimeMillis()
+        viewModelScope.launch {
+            runCatching {
+                val dao = strengthDao ?: error("Strength storage is unavailable")
+                dao.updateSessionStart(active.session.id, nowMs)
+            }.onFailure(::reportStorageFailure)
+        }
+    }
+
     fun recordStrengthSet(amount: Int, setting: String) {
         if (amount < 0) return
         val active = state.value.activeStrength ?: return
         val step = active.currentStep ?: return
+        val nowMs = System.currentTimeMillis()
+        val needsStartReset = active.logs.isEmpty() && (nowMs - active.session.startedAt) > MAX_PRE_FIRST_SET_MS
         viewModelScope.launch {
             runCatching {
                 val dao = strengthDao ?: error("Strength storage is unavailable")
+                if (needsStartReset) {
+                    dao.updateSessionStart(active.session.id, nowMs - DEFAULT_FIRST_SET_MS)
+                }
                 dao.insertSetLog(
                     StrengthSetLog(
                         sessionId = active.session.id,
@@ -166,7 +182,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         exerciseId = step.exercise.id,
                         setNumber = step.setNumber,
                         amount = amount,
-                        setting = setting.ifBlank { step.exercise.defaultSetting }
+                        setting = setting.ifBlank { step.exercise.defaultSetting },
+                        completedAt = nowMs
                     )
                 )
             }.onFailure(::reportStorageFailure)
@@ -198,7 +215,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val active = currentState.activeStrength ?: return
         val wasUnlocked = currentState.superSaiyanUnlocked
         val nowMs = System.currentTimeMillis()
-        val durationMin = max(1L, (nowMs - active.session.startedAt + 30_000L) / 60_000L)
+        val durationMin = estimateStrengthSessionDurationMinutes(
+            session = active.session,
+            logs = active.logs,
+            endMs = nowMs
+        )
         viewModelScope.launch {
             runCatching {
                 val dao = strengthDao ?: error("Strength storage is unavailable")
