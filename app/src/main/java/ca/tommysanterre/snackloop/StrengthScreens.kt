@@ -56,6 +56,7 @@ fun StrengthTabScreen(
     onUndoSet: () -> Unit,
     onAbandonSession: () -> Unit,
     onFinishSession: (String) -> Unit,
+    onAddExerciseNote: (exerciseId: String, exerciseName: String, note: String, sessionId: Long?, setting: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val active = state.activeStrength
@@ -65,8 +66,10 @@ fun StrengthTabScreen(
             superSaiyan = state.superSaiyanUnlocked,
             lastPerformance = state.lastPerformance,
             completedSessions = state.completedStrengthSessions,
+            exerciseNotes = state.exerciseNotes,
             storageUnavailable = state.storageUnavailable,
             onStartSession = onStartSession,
+            onAddExerciseNote = onAddExerciseNote,
             modifier = modifier
         )
     } else {
@@ -74,11 +77,13 @@ fun StrengthTabScreen(
             active = active,
             superSaiyan = state.superSaiyanUnlocked,
             lastPerformance = state.lastPerformance,
+            exerciseNotes = state.exerciseNotes,
             storageUnavailable = state.storageUnavailable,
             onRecordSet = onRecordSet,
             onUndoSet = onUndoSet,
             onAbandonSession = onAbandonSession,
             onFinishSession = onFinishSession,
+            onAddExerciseNote = onAddExerciseNote,
             modifier = modifier
         )
     }
@@ -91,16 +96,38 @@ private fun StrengthLauncherScreen(
     superSaiyan: Boolean,
     lastPerformance: Map<String, ExerciseLastPerformance>,
     completedSessions: Int,
+    exerciseNotes: List<ExerciseNote>,
     storageUnavailable: Boolean,
     onStartSession: (String) -> Unit,
+    onAddExerciseNote: (exerciseId: String, exerciseName: String, note: String, sessionId: Long?, setting: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedTemplateId by rememberSaveable(recommendedTemplate.id) {
         mutableStateOf(recommendedTemplate.id)
     }
     var expandedExerciseId by rememberSaveable(selectedTemplateId) { mutableStateOf<String?>(null) }
+    var noteExerciseId by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = StrengthCatalog.templateForId(selectedTemplateId) ?: recommendedTemplate
     val scrollState = rememberScrollState()
+
+    noteExerciseId?.let { targetId ->
+        StrengthCatalog.exerciseForId(targetId)?.let { targetExercise ->
+            val targetSetting = defaultSettingForExercise(targetExercise, emptyList(), lastPerformance)
+            val recentNotes = remember(exerciseNotes, targetExercise.id) {
+                exerciseNotes.filter { it.exerciseId == targetExercise.id }
+            }
+            ExerciseNoteDialog(
+                exerciseName = targetExercise.name,
+                settingLabel = targetSetting,
+                recentNotes = recentNotes,
+                onDismiss = { noteExerciseId = null },
+                onSave = { note ->
+                    noteExerciseId = null
+                    onAddExerciseNote(targetExercise.id, targetExercise.name, note, null, targetSetting)
+                }
+            )
+        }
+    }
 
     Column(
         modifier = modifier
@@ -200,7 +227,10 @@ private fun StrengthLauncherScreen(
                                 expanded = isExpanded,
                                 onToggle = {
                                     expandedExerciseId = if (isExpanded) null else exercise.id
-                                }
+                                },
+                                onAddNote = if (!storageUnavailable) {
+                                    { noteExerciseId = exercise.id }
+                                } else null
                             )
                         }
                     }
@@ -224,11 +254,13 @@ private fun ActiveStrengthScreen(
     active: ActiveStrengthSessionState,
     superSaiyan: Boolean,
     lastPerformance: Map<String, ExerciseLastPerformance>,
+    exerciseNotes: List<ExerciseNote>,
     storageUnavailable: Boolean,
     onRecordSet: (Int, String) -> Unit,
     onUndoSet: () -> Unit,
     onAbandonSession: () -> Unit,
     onFinishSession: (String) -> Unit,
+    onAddExerciseNote: (exerciseId: String, exerciseName: String, note: String, sessionId: Long?, setting: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var warmupDismissedForId by rememberSaveable { mutableLongStateOf(-1L) }
@@ -266,9 +298,15 @@ private fun ActiveStrengthScreen(
             )
         }
         active.isReadyToFinish -> {
+            val sessionNotes = remember(exerciseNotes, active.session.id) {
+                exerciseNotes
+                    .filter { it.sessionId == active.session.id }
+                    .sortedWith(compareBy<ExerciseNote> { it.createdAt }.thenBy { it.id })
+            }
             CooldownFinishScreen(
                 active = active,
                 superSaiyan = superSaiyan,
+                sessionNotes = sessionNotes,
                 storageUnavailable = storageUnavailable,
                 onUndoSet = onUndoSet,
                 onFinish = onFinishSession,
@@ -281,13 +319,39 @@ private fun ActiveStrengthScreen(
             val exercise = step.exercise
             val scrollState = rememberScrollState()
             var submitting by remember(active.session.id, step.stepIndex) { mutableStateOf(false) }
+            var showNoteDialog by rememberSaveable(active.session.id, step.stepIndex) { mutableStateOf(false) }
             val initialSetting = remember(active.session.id, step.stepIndex, exercise.id) {
                 defaultSettingForExercise(exercise, active.logs, lastPerformance)
             }
             var selectedSetting by remember(active.session.id, step.stepIndex, initialSetting) {
                 mutableStateOf(initialSetting)
             }
+            val recentNotes = remember(exerciseNotes, exercise.id) {
+                exerciseNotes.filter { it.exerciseId == exercise.id }
+            }
+            val sessionNoteCount = remember(recentNotes, active.session.id) {
+                recentNotes.count { it.sessionId == active.session.id }
+            }
             LaunchedEffect(active.session.id, step.stepIndex) { scrollState.scrollTo(0) }
+
+            if (showNoteDialog) {
+                ExerciseNoteDialog(
+                    exerciseName = exercise.name,
+                    settingLabel = selectedSetting,
+                    recentNotes = recentNotes,
+                    onDismiss = { showNoteDialog = false },
+                    onSave = { note ->
+                        showNoteDialog = false
+                        onAddExerciseNote(
+                            exercise.id,
+                            exercise.name,
+                            note,
+                            active.session.id,
+                            selectedSetting
+                        )
+                    }
+                )
+            }
 
             val perf = lastPerformance[exercise.id]
             val amounts = exercise.recordingAmounts()
@@ -432,6 +496,15 @@ private fun ActiveStrengthScreen(
                         onClick = onUndoSet,
                         enabled = active.logs.isNotEmpty() && !storageUnavailable
                     ) { Text("Undo last") }
+                    OutlinedButton(
+                        onClick = { showNoteDialog = true },
+                        enabled = !storageUnavailable,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Add note for ${exercise.name}"
+                        }
+                    ) {
+                        Text(if (sessionNoteCount > 0) "Add note ($sessionNoteCount)" else "Add note")
+                    }
                     TextButton(
                         onClick = { showDiscardDialog = true },
                         enabled = !storageUnavailable
@@ -580,7 +653,8 @@ private fun StrengthExercisePreviewRow(
     superSaiyan: Boolean,
     expanded: Boolean,
     onToggle: () -> Unit,
-    showDescriptionWhenExpanded: Boolean = false
+    showDescriptionWhenExpanded: Boolean = false,
+    onAddNote: (() -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -652,6 +726,16 @@ private fun StrengthExercisePreviewRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            if (onAddNote != null) {
+                OutlinedButton(
+                    onClick = onAddNote,
+                    modifier = Modifier.align(Alignment.End).semantics {
+                        contentDescription = "Add note for ${exercise.name}"
+                    }
+                ) {
+                    Text("Add note")
+                }
             }
         }
     }
@@ -771,6 +855,7 @@ private fun WarmupCardScreen(
 private fun CooldownFinishScreen(
     active: ActiveStrengthSessionState,
     superSaiyan: Boolean,
+    sessionNotes: List<ExerciseNote>,
     storageUnavailable: Boolean,
     onUndoSet: () -> Unit,
     onFinish: (String) -> Unit,
@@ -782,6 +867,7 @@ private fun CooldownFinishScreen(
     val scrollState = rememberScrollState()
     val elapsedMinutes = max(1L, (System.currentTimeMillis() - active.session.startedAt + 30_000L) / 60_000L)
     val logsByExercise = active.logs.groupBy { it.exerciseId }
+    val notesByExercise = sessionNotes.groupBy { it.exerciseId }
 
     Column(
         modifier = modifier
@@ -831,6 +917,14 @@ private fun CooldownFinishScreen(
                         "${exercise.slotLabel} ${exercise.name} ($setting): $values",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    notesByExercise[exercise.id].orEmpty().forEach { exerciseNote ->
+                        Text(
+                            "• Note: ${exerciseNote.note}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 12.dp)
+                        )
+                    }
                 }
             }
         }

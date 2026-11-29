@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.max
@@ -23,8 +24,10 @@ data class UiState(
     val currentIndex: Int = 0,
     val rotationsToday: Int = 0,
     val completedRotations: Int = 0,
+    val workoutDay: LocalDate = workoutDate(ZonedDateTime.now()),
     val strengthSessions: List<StrengthSession> = emptyList(),
     val strengthSetLogs: List<StrengthSetLog> = emptyList(),
+    val exerciseNotes: List<ExerciseNote> = emptyList(),
     val activeStrength: ActiveStrengthSessionState? = null,
     val recommendedTemplate: StrengthTemplate = StrengthCatalog.strengthA,
     val lastPerformance: Map<String, ExerciseLastPerformance> = emptyMap(),
@@ -33,7 +36,7 @@ data class UiState(
     val storageUnavailable: Boolean = false
 ) {
     val superSaiyanUnlocked: Boolean get() = completedRotations > 0 || completedStrengthSessions > 0
-    val hasAnyHistory: Boolean get() = completions.isNotEmpty() || completedStrengthSessions > 0
+    val hasAnyHistory: Boolean get() = completions.isNotEmpty() || completedStrengthSessions > 0 || exerciseNotes.isNotEmpty()
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -44,6 +47,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .getOrNull()
     private val completionDao = database?.completionDao()
     private val strengthDao = database?.strengthDao()
+    private val exerciseNoteDao = database?.exerciseNoteDao()
 
     private val localDate = flow {
         while (true) {
@@ -76,20 +80,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         ?: flowOf(emptyList())
 
+    private val exerciseNotes = exerciseNoteDao?.observeAll()
+        ?.catch {
+            reportStorageFailure(it)
+            emit(emptyList())
+        }
+        ?: flowOf(emptyList())
+
     private val snackAndDate = combine(history, localDate) { completions, today ->
         completions to today
     }
 
-    private val strengthData = combine(strengthSessions, strengthSetLogs) { sessions, logs ->
-        sessions to logs
+    private val strengthAndNotes = combine(strengthSessions, strengthSetLogs, exerciseNotes) { sessions, logs, notes ->
+        Triple(sessions, logs, notes)
     }
 
     val state = combine(
         snackAndDate,
-        strengthData,
+        strengthAndNotes,
         pendingTransformation,
         storageUnavailable
-    ) { (completions, today), (sessions, logs), celebration, unavailable ->
+    ) { (completions, today), (sessions, logs, notes), celebration, unavailable ->
         val zone = ZoneId.systemDefault()
         val rotation = rotationState(completions, today, zone)
         val active = activeStrengthSessionState(sessions, logs)
@@ -101,8 +112,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             currentIndex = rotation.currentIndex,
             rotationsToday = rotation.rotationsOnDate,
             completedRotations = rotation.completedRotations,
+            workoutDay = today,
             strengthSessions = sessions,
             strengthSetLogs = logs,
+            exerciseNotes = notes,
             activeStrength = active,
             recommendedTemplate = recommended,
             lastPerformance = lastPerf,
@@ -204,6 +217,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissTransformation() {
         pendingTransformation.value = null
+    }
+
+    fun addExerciseNote(
+        exerciseId: String,
+        exerciseName: String,
+        note: String,
+        sessionId: Long? = null,
+        setting: String = ""
+    ) {
+        val trimmed = note.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            runCatching {
+                val dao = exerciseNoteDao ?: error("Exercise note storage is unavailable")
+                dao.insert(
+                    ExerciseNote(
+                        exerciseId = exerciseId,
+                        exerciseName = exerciseName,
+                        sessionId = sessionId,
+                        setting = setting.trim(),
+                        note = trimmed
+                    )
+                )
+            }.onFailure(::reportStorageFailure)
+        }
     }
 
     private fun reportStorageFailure(error: Throwable) {

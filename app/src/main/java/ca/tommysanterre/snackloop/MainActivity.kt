@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 
 private enum class AppTab { SNACKS, STRENGTH }
 
@@ -44,6 +46,22 @@ fun HyperbolicApp(vm: MainViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.SNACKS) }
     val exercise = RoutineCatalog.exerciseAt(state.currentIndex)
+    val saveExerciseNote: (String, String, String, Long?, String) -> Unit = { exerciseId, exerciseName, note, sessionId, setting ->
+        val trimmed = note.trim()
+        if (trimmed.isNotEmpty()) {
+            vm.addExerciseNote(
+                exerciseId = exerciseId,
+                exerciseName = exerciseName,
+                note = trimmed,
+                sessionId = sessionId,
+                setting = setting
+            )
+            scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar("Note saved for $exerciseName")
+            }
+        }
+    }
 
     LaunchedEffect(context, snackbarHostState) {
         val update = checkForUpdate(context) ?: return@LaunchedEffect
@@ -106,7 +124,8 @@ fun HyperbolicApp(vm: MainViewModel = viewModel()) {
                                 val report = historyExport(
                                     completions = state.completions,
                                     strengthSessions = state.strengthSessions,
-                                    strengthSetLogs = state.strengthSetLogs
+                                    strengthSetLogs = state.strengthSetLogs,
+                                    exerciseNotes = state.exerciseNotes
                                 )
                                 val clipboard = context.getSystemService(ClipboardManager::class.java)
                                 clipboard?.setPrimaryClip(ClipData.newPlainText("Workout history", report))
@@ -141,15 +160,31 @@ fun HyperbolicApp(vm: MainViewModel = viewModel()) {
         }
     ) { padding ->
         when (selectedTab) {
-            AppTab.SNACKS -> ExerciseScreen(
-                exercise = exercise,
-                superSaiyan = state.superSaiyanUnlocked,
-                canUndo = state.completions.isNotEmpty() && !state.storageUnavailable,
-                storageUnavailable = state.storageUnavailable,
-                onComplete = vm::complete,
-                onUndo = vm::undo,
-                modifier = Modifier.padding(padding)
-            )
+            AppTab.SNACKS -> {
+                val zone = ZoneId.systemDefault()
+                val recentNotes = remember(state.exerciseNotes, exercise.id) {
+                    state.exerciseNotes.filter { it.exerciseId == exercise.id }
+                }
+                val todayNoteCount = remember(recentNotes, state.workoutDay) {
+                    recentNotes.count {
+                        workoutDate(Instant.ofEpochMilli(it.createdAt).atZone(zone)) == state.workoutDay
+                    }
+                }
+                ExerciseScreen(
+                    exercise = exercise,
+                    superSaiyan = state.superSaiyanUnlocked,
+                    canUndo = state.completions.isNotEmpty() && !state.storageUnavailable,
+                    storageUnavailable = state.storageUnavailable,
+                    recentNotes = recentNotes,
+                    todayNoteCount = todayNoteCount,
+                    onComplete = vm::complete,
+                    onUndo = vm::undo,
+                    onAddNote = { note ->
+                        saveExerciseNote(exercise.id, exercise.name, note, null, "")
+                    },
+                    modifier = Modifier.padding(padding)
+                )
+            }
             AppTab.STRENGTH -> StrengthTabScreen(
                 state = state,
                 onStartSession = vm::startStrengthSession,
@@ -157,6 +192,7 @@ fun HyperbolicApp(vm: MainViewModel = viewModel()) {
                 onUndoSet = vm::undoStrengthSet,
                 onAbandonSession = vm::abandonStrengthSession,
                 onFinishSession = vm::finishStrengthSession,
+                onAddExerciseNote = saveExerciseNote,
                 modifier = Modifier.padding(padding)
             )
         }
@@ -176,14 +212,31 @@ private fun ExerciseScreen(
     superSaiyan: Boolean,
     canUndo: Boolean,
     storageUnavailable: Boolean,
+    recentNotes: List<ExerciseNote>,
+    todayNoteCount: Int,
     onComplete: (Int) -> Unit,
     onUndo: () -> Unit,
+    onAddNote: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var submitting by remember(exercise.id) { mutableStateOf(false) }
+    var showNoteDialog by rememberSaveable(exercise.id) { mutableStateOf(false) }
     val amounts = exercise.recordingAmounts()
     val instructionsScrollState = rememberScrollState()
     LaunchedEffect(exercise.id) { instructionsScrollState.scrollTo(0) }
+
+    if (showNoteDialog) {
+        ExerciseNoteDialog(
+            exerciseName = exercise.name,
+            recentNotes = recentNotes,
+            onDismiss = { showNoteDialog = false },
+            onSave = { note ->
+                showNoteDialog = false
+                onAddNote(note)
+            }
+        )
+    }
+
     Column(modifier.fillMaxSize().padding(24.dp)) {
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(instructionsScrollState),
@@ -232,6 +285,21 @@ private fun ExerciseScreen(
                 )
             }
         }
-        TextButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Undo last") }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onUndo, enabled = canUndo) { Text("Undo last") }
+            OutlinedButton(
+                onClick = { showNoteDialog = true },
+                enabled = !storageUnavailable,
+                modifier = Modifier.semantics {
+                    contentDescription = "Add note for ${exercise.name}"
+                }
+            ) {
+                Text(if (todayNoteCount > 0) "Add note ($todayNoteCount)" else "Add note")
+            }
+        }
     }
 }

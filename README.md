@@ -19,7 +19,7 @@ Spread 1–2 snacks at a time across the day—primarily on non-workout days—a
 
 A workout day runs from **4 AM to 4 AM in your local time**. The existing daily loop counter counts only after completing all eight exercises in order within that same workout day, returning the queue to the exercise where the loop started. For example, if your day starts at hip-flexor stretch, complete hip-flexor stretch and the following seven exercises to return to hip-flexor stretch and earn a loop. Partial progress toward this daily counter does not carry over at 4 AM; your position in the exercise queue does. Tap **0** to skip any movement, including timed holds. Skips are saved in history as **Skipped**, persist across restarts, and can be reversed with **Undo last**. A skip advances the queue but resets progress toward a completed loop; complete all eight exercises after it to earn the next loop.
 
-Updating to a new routine version resets the local database cleanly so the app only needs to maintain the active routine (`RoutineCatalog.VERSION`, currently 5). Database version 6 adds strength session tables via a non-destructive Room migration (`MIGRATION_5_6`) so existing snack history is preserved.
+Updating to a new routine version resets the local database cleanly so the app only needs to maintain the active routine (`RoutineCatalog.VERSION`, currently 5). Database versions 6 and 7 add strength session tables (`MIGRATION_5_6`) and per-exercise notes (`MIGRATION_6_7`) via non-destructive Room migrations so existing history is preserved.
 
 ## Strength (2 × 30 min/week)
 
@@ -33,7 +33,7 @@ Switch to the **Strength** tab to run the owned-gear **Strength A** and **Streng
 
 ## Copy history for a difficulty review
 
-Tap **Copy history** in the top bar to copy a Markdown report directly to your clipboard so you can paste it into a chat. Copying works offline and includes completed strength sessions (with sets, setup/progression, duration, notes, and double-progression readiness), the current snack routine, targets, available recording amounts and movement cues; a summary of the last 28 workout days; and the complete saved snack log with timestamps, amounts and skips. Recent averages exclude skips. Per-side amounts stay per side. Undone entries are absent because they were removed from history.
+Tap **Copy history** in the top bar to copy a Markdown report directly to your clipboard so you can paste it into a chat. Copying works offline and includes completed strength sessions (with sets, setup/progression, duration, per-exercise and session notes, and double-progression readiness), saved exercise notes (from both Daily Snacks and Strength, tagged with the exercise name and timestamp), the current snack routine, targets, available recording amounts and movement cues; a summary of the last 28 workout days; and the complete saved snack log with timestamps, amounts and skips. Recent averages exclude skips. Per-side amounts stay per side. Undone entries are absent because they were removed from history.
 
 When sharing the report to adjust difficulty, also describe how hard each exercise felt, roughly how many more clean reps or seconds you could have done, any assistance or setup changes, and any discomfort. The app does not record those details, and reaching a target or recording limit alone does not establish readiness to progress. Workout dates use the export device's current time zone and the app's 4 AM boundary. History remains in the app after copying.
 

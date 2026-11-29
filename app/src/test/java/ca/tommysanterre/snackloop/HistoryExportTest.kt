@@ -112,6 +112,64 @@ class HistoryExportTest {
         assertTrue(report.contains("- Notes: Shoulders felt solid, RIR 2"))
     }
 
+    @Test
+    fun `report exports exercise notes for snacks and strength sessions with exercise names`() {
+        val started = now.minusMinutes(25).toInstant().toEpochMilli()
+        val finished = now.toInstant().toEpochMilli()
+        val session = StrengthSession(
+            id = 4,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = started,
+            finishedAt = finished
+        )
+        val logs = listOf(
+            StrengthSetLog(id = 1, sessionId = 4, stepIndex = 1, exerciseId = "strength_incline_pushups", setNumber = 1, amount = 10, setting = "86 cm", completedAt = started + 60_000)
+        )
+        val notes = listOf(
+            ExerciseNote(
+                id = 2,
+                exerciseId = "strength_incline_pushups",
+                exerciseName = "Incline Push-ups",
+                sessionId = 4,
+                setting = "86 cm",
+                note = "Easy RIR 3\nReady to drop bar height",
+                createdAt = started + 90_000
+            ),
+            ExerciseNote(
+                id = 1,
+                exerciseId = "dead_hang",
+                exerciseName = "Dead hang",
+                note = "Left shoulder felt tight | stopped at 20s",
+                createdAt = started - 600_000
+            ),
+            ExerciseNote(
+                id = 3,
+                exerciseId = "retired_move",
+                exerciseName = "Wall Angels",
+                note = "Felt good on upper back",
+                createdAt = finished + 60_000
+            )
+        )
+
+        val report = historyExport(
+            completions = emptyList(),
+            generatedAt = now,
+            strengthSessions = listOf(session),
+            strengthSetLogs = logs,
+            exerciseNotes = notes
+        )
+
+        assertTrue(report.contains("Saved exercise notes: 3."))
+        assertTrue(report.contains("  - Note: Easy RIR 3 Ready to drop bar height"))
+        assertTrue(report.contains("## Exercise notes (oldest first)"))
+        assertTrue(report.contains("| 1 | 2026-11-26T11:25:00-05:00 | 2026-11-26 | Dead hang | dead_hang | Daily Snacks | Left shoulder felt tight \\| stopped at 20s |"))
+        assertTrue(report.contains("| 2 | 2026-11-26T11:36:30-05:00 | 2026-11-26 | Incline Push-ups | strength_incline_pushups | Strength A (86 cm) | Easy RIR 3 Ready to drop bar height |"))
+        assertTrue(report.contains("| 3 | 2026-11-26T12:01:00-05:00 | 2026-11-26 | Wall Angels | retired_move | Daily Snacks | Felt good on upper back |"))
+        val notesSection = report.substringAfter("## Exercise notes (oldest first)")
+        assertTrue(notesSection.indexOf("| 1 |") < notesSection.indexOf("| 2 |"))
+        assertTrue(notesSection.indexOf("| 2 |") < notesSection.indexOf("| 3 |"))
+    }
+
     private fun entry(id: Long, exerciseId: String, amount: Int, at: ZonedDateTime = now) = Completion(
         id = id,
         exerciseId = exerciseId,
