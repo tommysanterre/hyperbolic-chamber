@@ -127,6 +127,59 @@ class StrengthLogicTest {
     }
 
     @Test
+    fun `activeRestTimer returns timer details only between working sets and tracks expiration`() {
+        val session = StrengthSession(id = 20, templateId = StrengthCatalog.STRENGTH_A_ID, startedAt = 1_000L, finishedAt = null)
+        val steps = buildStrengthSteps(StrengthCatalog.strengthA)
+
+        // No active session or before first logged set -> no rest timer
+        assertNull(activeRestTimer(null))
+        val initial = activeStrengthSessionState(listOf(session), emptyList())!!
+        assertNull(activeRestTimer(initial))
+
+        // After A1 Set 1 -> 45s rest heading into A2 Set 1
+        val log0 = StrengthSetLog(
+            id = 1,
+            sessionId = 20,
+            stepIndex = 0,
+            exerciseId = steps[0].exercise.id,
+            setNumber = 1,
+            amount = 10,
+            setting = "3s lower",
+            completedAt = 10_000L
+        )
+        val afterFirst = activeStrengthSessionState(listOf(session), listOf(log0))!!
+        val timer = activeRestTimer(afterFirst)
+        assertNotNull(timer)
+        assertEquals(10_000L, timer!!.startedAtMs)
+        assertEquals(45, timer.durationSeconds)
+        assertEquals(55_000L, timer.endMs)
+        assertEquals("A2", timer.nextSlotLabel)
+        assertEquals(steps[1].exercise.name, timer.nextExerciseName)
+        assertEquals(1, timer.setNumber)
+        assertEquals(3, timer.totalSets)
+        assertTrue(timer.isRunning(25_000L))
+        assertEquals(30_000L, timer.remainingMs(25_000L))
+        assertFalse(timer.isRunning(55_000L))
+        assertEquals(0L, timer.remainingMs(60_000L))
+
+        // After final set (cooldown) -> no rest timer
+        val allLogs = steps.mapIndexed { idx, step ->
+            StrengthSetLog(
+                id = idx.toLong() + 1,
+                sessionId = 20,
+                stepIndex = idx,
+                exerciseId = step.exercise.id,
+                setNumber = step.setNumber,
+                amount = 10,
+                setting = step.exercise.defaultSetting,
+                completedAt = 10_000L + idx * 1_000L
+            )
+        }
+        val ready = activeStrengthSessionState(listOf(session), allLogs)!!
+        assertNull(activeRestTimer(ready))
+    }
+
+    @Test
     fun `strength exercises and guide items have valid targets, positive amounts, and distinct artwork transformations`() {
         val allExercises = StrengthCatalog.templates.flatMap { it.exercises }
         assertEquals(12, allExercises.size)
@@ -139,8 +192,10 @@ class StrengthLogicTest {
             assertTrue(art.splitX(1536) in 1 until 1536)
         }
         StrengthCatalog.templates.forEach { template ->
-            assertTrue(template.warmupItems.any { it.artwork != null })
-            assertTrue(template.cooldownItems.all { it.artwork != null })
+            val warmupMovements = template.warmupItems.dropLast(1)
+            assertTrue(warmupMovements.isNotEmpty())
+            assertTrue(warmupMovements.all { it.artwork != null && !it.instructions.isNullOrBlank() })
+            assertTrue(template.cooldownItems.all { it.artwork != null && !it.instructions.isNullOrBlank() })
             (template.warmupItems + template.cooldownItems).mapNotNull { it.artwork }.forEach { art ->
                 assertTrue(art.drawable(false) != art.drawable(true))
                 assertTrue(art.splitX(1536) in 1 until 1536)

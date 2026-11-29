@@ -1,11 +1,16 @@
 ﻿package ca.tommysanterre.snackloop
 
+import android.app.PictureInPictureParams
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.Rational
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -30,22 +36,115 @@ import java.time.ZoneId
 private enum class AppTab { SNACKS, STRENGTH }
 
 class MainActivity : ComponentActivity() {
+    private var inPipMode by mutableStateOf(false)
+    private var restTimerRunning by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inPipMode = isInPictureInPictureMode
+        updateKeepScreenOn()
+        updatePipParams()
+        addOnPictureInPictureModeChangedListener { info ->
+            inPipMode = info.isInPictureInPictureMode
+            updateKeepScreenOn()
+        }
         enableEdgeToEdge()
-        setContent { HyperbolicTheme { HyperbolicApp() } }
+        setContent {
+            HyperbolicTheme {
+                HyperbolicApp(
+                    isInPictureInPictureMode = inPipMode,
+                    onRestTimerRunningChanged = { running ->
+                        if (restTimerRunning != running) {
+                            restTimerRunning = running
+                            updateKeepScreenOn()
+                            updatePipParams()
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && restTimerRunning && !isInPictureInPictureMode) {
+            enterRestTimerPipIfSupported()
+        }
+    }
+
+    private fun updateKeepScreenOn() {
+        if (!inPipMode || restTimerRunning) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    private fun supportsPip(): Boolean =
+        packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun buildRestTimerPipParams(autoEnter: Boolean): PictureInPictureParams {
+        val builder = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational(4, 3))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder
+                .setAutoEnterEnabled(autoEnter)
+                .setSeamlessResizeEnabled(true)
+        }
+        return builder.build()
+    }
+
+    private fun updatePipParams() {
+        if (!supportsPip()) return
+        runCatching {
+            setPictureInPictureParams(buildRestTimerPipParams(autoEnter = restTimerRunning))
+        }
+    }
+
+    private fun enterRestTimerPipIfSupported() {
+        if (!supportsPip()) return
+        runCatching {
+            enterPictureInPictureMode(buildRestTimerPipParams(autoEnter = false))
+        }
     }
 }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun HyperbolicApp(vm: MainViewModel = viewModel()) {
+fun HyperbolicApp(
+    vm: MainViewModel = viewModel(),
+    isInPictureInPictureMode: Boolean = false,
+    onRestTimerRunningChanged: (Boolean) -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by vm.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.SNACKS) }
     val exercise = RoutineCatalog.exerciseAt(state.currentIndex)
+    val restTimer = remember(state.activeStrength) { activeRestTimer(state.activeStrength) }
+    var isRestTimerRunning by remember(restTimer?.startedAtMs, restTimer?.durationSeconds) {
+        mutableStateOf(restTimer?.isRunning(System.currentTimeMillis()) == true)
+    }
+
+    LaunchedEffect(restTimer?.startedAtMs, restTimer?.durationSeconds) {
+        if (restTimer == null) {
+            isRestTimerRunning = false
+            return@LaunchedEffect
+        }
+        while (true) {
+            val remaining = restTimer.remainingMs(System.currentTimeMillis())
+            if (remaining <= 0L) break
+            isRestTimerRunning = true
+            delay(remaining.coerceAtMost(1_000L))
+        }
+        isRestTimerRunning = false
+    }
+
+    LaunchedEffect(isRestTimerRunning) {
+        onRestTimerRunningChanged(isRestTimerRunning)
+    }
+
     val saveExerciseNote: (String, String, String, Long?, String) -> Unit = { exerciseId, exerciseName, note, sessionId, setting ->
         val trimmed = note.trim()
         if (trimmed.isNotEmpty()) {
@@ -78,6 +177,11 @@ fun HyperbolicApp(vm: MainViewModel = viewModel()) {
                 snackbarHostState.showSnackbar("No browser found to open the release")
             }
         }
+    }
+
+    if (isInPictureInPictureMode) {
+        RestTimerPipScreen(restTimer = restTimer)
+        return
     }
 
     Scaffold(

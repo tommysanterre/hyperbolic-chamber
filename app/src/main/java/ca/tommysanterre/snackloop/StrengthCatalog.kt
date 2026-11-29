@@ -3,6 +3,7 @@ package ca.tommysanterre.snackloop
 data class StrengthGuideItem(
     val title: String,
     val detail: String? = null,
+    val instructions: String? = null,
     val artwork: MovementArtwork? = null
 )
 
@@ -68,24 +69,36 @@ object StrengthCatalog {
         subtitle = "Squat · Push · Row · Hinge · Posture · Core",
         warmupItems = listOf(
             StrengthGuideItem(
-                title = "Arm circles & light hip hinges"
+                title = "Arm circles",
+                detail = "10 forward + 10 backward",
+                instructions = "Stand tall with ribs tucked and shoulders relaxed down. Reach both arms out wide and trace smooth, controlled circles—10 forward, then 10 backward—gradually opening your range without shrugging.",
+                artwork = MovementArtwork(R.drawable.movement_arm_circles, R.drawable.movement_arm_circles_ssj)
+            ),
+            StrengthGuideItem(
+                title = "Light hip hinges",
+                detail = "8–10 smooth reps",
+                instructions = "Stand hip-width with soft knees and hands at your hips. Push your hips smoothly backward while keeping shins nearly vertical and a long, flat back, then squeeze your glutes to stand tall.",
+                artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj)
             ),
             StrengthGuideItem(
                 title = "5 easy bodyweight squats",
+                instructions = "Lower smoothly to comfortable, pain-free depth with your chest tall and knees tracking over your toes, then stand up easily to wake up your hips and knees.",
                 artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj)
             ),
             StrengthGuideItem(
                 title = "10 light band pull-aparts",
                 detail = "DYNASQUARE Red, single strand",
+                instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
                 artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj)
             ),
             StrengthGuideItem(
                 title = "3–5 easy scapular pull-ups",
+                instructions = "Hang from the bar with straight arms, gently draw your shoulder blades down and back to lift your chest a couple of inches, pause briefly, and lower smoothly.",
                 artwork = MovementArtwork(R.drawable.movement_scapular_pullups, R.drawable.movement_scapular_pullups_ssj)
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
-                detail = "Tempo Bodyweight Squat + Incline Push-ups"
+                detail = "Tempo Bodyweight Squat + Incline Push-ups (preview below)"
             )
         ),
         pairs = listOf(
@@ -174,6 +187,7 @@ object StrengthCatalog {
         cooldownItems = listOf(
             StrengthGuideItem(
                 title = "20–30s relaxed Dead hang",
+                instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders, spine, and grip.",
                 artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
             )
         )
@@ -185,20 +199,25 @@ object StrengthCatalog {
         subtitle = "Hinge · Stability · Chin-ups · Lunge · Core",
         warmupItems = listOf(
             StrengthGuideItem(
-                title = "Light hip hinges"
+                title = "Light hip hinges",
+                detail = "8–10 smooth reps",
+                instructions = "Stand hip-width with soft knees and hands at your hips. Push your hips smoothly backward while keeping shins nearly vertical and a long, flat back, then squeeze your glutes to stand tall.",
+                artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj)
             ),
             StrengthGuideItem(
                 title = "10 light band pull-aparts",
                 detail = "DYNASQUARE Red, single strand",
+                instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
                 artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj)
             ),
             StrengthGuideItem(
                 title = "5 easy bodyweight squats",
+                instructions = "Lower smoothly to comfortable, pain-free depth with your chest tall and knees tracking over your toes, then stand up easily to wake up your hips and knees.",
                 artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj)
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
-                detail = "Supported Single-Leg RDL + Bear Plank Shoulder Taps"
+                detail = "Supported Single-Leg RDL + Bear Plank Shoulder Taps (preview below)"
             )
         ),
         pairs = listOf(
@@ -298,11 +317,13 @@ object StrengthCatalog {
         cooldownItems = listOf(
             StrengthGuideItem(
                 title = "20–30s relaxed Dead hang",
+                instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders, spine, and grip.",
                 artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
             ),
             StrengthGuideItem(
                 title = "Brief hip-flexor stretch",
                 detail = "20–30s per side",
+                instructions = "Kneel with your back knee on a foam pad, gently tuck your tailbone, and shift forward slightly until you feel an easy stretch across the front of your back hip.",
                 artwork = MovementArtwork(R.drawable.movement_hip_flexor, R.drawable.movement_hip_flexor_ssj)
             )
         )

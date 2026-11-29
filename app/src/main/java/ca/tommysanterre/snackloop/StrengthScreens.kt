@@ -44,7 +44,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.math.max
 
@@ -584,8 +587,9 @@ private fun StrengthGuideItemRow(
     onToggle: () -> Unit
 ) {
     val artwork = item.artwork
+    val hasExpandableDetails = artwork != null || !item.instructions.isNullOrBlank()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val rowModifier = if (artwork != null) {
+        val rowModifier = if (hasExpandableDetails) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
@@ -625,7 +629,7 @@ private fun StrengthGuideItemRow(
                     )
                 }
             }
-            if (artwork != null) {
+            if (hasExpandableDetails) {
                 Text(
                     if (expanded) "Hide" else "Form",
                     style = MaterialTheme.typography.labelMedium,
@@ -634,13 +638,22 @@ private fun StrengthGuideItemRow(
                 )
             }
         }
-        if (artwork != null && expanded) {
-            MovementDiagram(
-                name = item.title,
-                artwork = artwork,
-                superSaiyan = superSaiyan,
-                cardHeight = 200.dp
-            )
+        if (hasExpandableDetails && expanded) {
+            if (artwork != null) {
+                MovementDiagram(
+                    name = item.title,
+                    artwork = artwork,
+                    superSaiyan = superSaiyan,
+                    cardHeight = 200.dp
+                )
+            }
+            if (!item.instructions.isNullOrBlank()) {
+                Text(
+                    item.instructions,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -764,7 +777,7 @@ private fun WarmupCardScreen(
     ) {
         Text("${template.name} — Warm-up (4 min)", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Move smoothly to warm up joints and groove Pair A before starting the clock. Tap any movement to view START / END form.",
+            "Move smoothly to warm up joints and groove Pair A before starting the clock. Tap any movement to view START / END form and instructions.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -956,6 +969,99 @@ private fun CooldownFinishScreen(
             TextButton(onClick = onDiscard, enabled = !storageUnavailable) {
                 Text("Discard")
             }
+        }
+    }
+}
+
+@Composable
+fun RestTimerPipScreen(restTimer: ActiveRestTimer?) {
+    if (restTimer == null) {
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "Hyperbolic Time Chamber",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        return
+    }
+
+    var nowMs by remember(restTimer.startedAtMs) { mutableLongStateOf(System.currentTimeMillis()) }
+    val endMs = restTimer.endMs
+    val remainingMs = restTimer.remainingMs(nowMs)
+
+    LaunchedEffect(restTimer.startedAtMs, restTimer.durationSeconds) {
+        while (System.currentTimeMillis() < endMs) {
+            nowMs = System.currentTimeMillis()
+            delay(200)
+        }
+        nowMs = endMs
+    }
+
+    val remainingSeconds = ((remainingMs + 999L) / 1000L).toInt()
+    val isDone = remainingMs <= 0L
+    val fraction = if (restTimer.durationSeconds > 0) {
+        (remainingMs.toFloat() / (restTimer.durationSeconds * 1000f)).coerceIn(0f, 1f)
+    } else 0f
+
+    Surface(
+        color = if (isDone) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                if (isDone) "REST COMPLETE" else "NEXT · ${restTimer.nextSlotLabel} · Set ${restTimer.setNumber}/${restTimer.totalSets}",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = if (isDone) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                if (isDone) "READY" else formatSeconds(remainingSeconds),
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = if (isDone) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.primary,
+                maxLines = 1
+            )
+            if (!isDone) {
+                LinearProgressIndicator(
+                    progress = { fraction },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Text(
+                if (isDone) "${restTimer.nextSlotLabel} · ${restTimer.nextExerciseName}" else restTimer.nextExerciseName,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isDone) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

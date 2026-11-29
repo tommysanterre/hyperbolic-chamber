@@ -16,6 +16,19 @@ data class ExerciseLastPerformance(
     val suggestedNextSetting: String?
 )
 
+data class ActiveRestTimer(
+    val startedAtMs: Long,
+    val durationSeconds: Int,
+    val nextSlotLabel: String,
+    val nextExerciseName: String,
+    val setNumber: Int,
+    val totalSets: Int
+) {
+    val endMs: Long get() = startedAtMs + durationSeconds * 1000L
+    fun remainingMs(nowMs: Long): Long = (endMs - nowMs).coerceAtLeast(0L)
+    fun isRunning(nowMs: Long): Boolean = remainingMs(nowMs) > 0L
+}
+
 data class ActiveStrengthSessionState(
     val session: StrengthSession,
     val template: StrengthTemplate,
@@ -28,6 +41,22 @@ data class ActiveStrengthSessionState(
     val isReadyToFinish: Boolean get() = nextStepIndex >= steps.size
     val currentStep: StrengthStep? get() = steps.getOrNull(nextStepIndex)
     val completedSetsCount: Int get() = logs.count { it.amount > 0 }
+}
+
+/** Returns the active rest timer metadata between working sets, or null before set 1 or after the final set. */
+fun activeRestTimer(state: ActiveStrengthSessionState?): ActiveRestTimer? {
+    if (state == null || state.isReadyToFinish) return null
+    val step = state.currentStep ?: return null
+    val startedAt = state.lastCompletedAt ?: return null
+    val duration = state.lastRestSeconds?.takeIf { it > 0 } ?: return null
+    return ActiveRestTimer(
+        startedAtMs = startedAt,
+        durationSeconds = duration,
+        nextSlotLabel = step.exercise.slotLabel,
+        nextExerciseName = step.exercise.name,
+        setNumber = step.setNumber,
+        totalSets = step.totalSets
+    )
 }
 
 /** Expands a strength template's supersets into a linear working-set sequence. */
