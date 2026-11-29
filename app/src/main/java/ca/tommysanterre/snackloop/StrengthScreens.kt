@@ -1,5 +1,6 @@
 package ca.tommysanterre.snackloop
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,11 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +62,7 @@ fun StrengthTabScreen(
     if (active == null) {
         StrengthLauncherScreen(
             recommendedTemplate = state.recommendedTemplate,
+            superSaiyan = state.superSaiyanUnlocked,
             lastPerformance = state.lastPerformance,
             completedSessions = state.completedStrengthSessions,
             storageUnavailable = state.storageUnavailable,
@@ -85,6 +88,7 @@ fun StrengthTabScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 private fun StrengthLauncherScreen(
     recommendedTemplate: StrengthTemplate,
+    superSaiyan: Boolean,
     lastPerformance: Map<String, ExerciseLastPerformance>,
     completedSessions: Int,
     storageUnavailable: Boolean,
@@ -94,6 +98,7 @@ private fun StrengthLauncherScreen(
     var selectedTemplateId by rememberSaveable(recommendedTemplate.id) {
         mutableStateOf(recommendedTemplate.id)
     }
+    var expandedExerciseId by rememberSaveable(selectedTemplateId) { mutableStateOf<String?>(null) }
     val selected = StrengthCatalog.templateForId(selectedTemplateId) ?: recommendedTemplate
     val scrollState = rememberScrollState()
 
@@ -149,15 +154,25 @@ private fun StrengthLauncherScreen(
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    "${selected.name} · ${selected.subtitle}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                selected.pairs.forEach { pair ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "${selected.name} · ${selected.subtitle}",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "Tap any movement to preview START / END form.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                selected.pairs.forEachIndexed { pairIndex, pair ->
+                    if (pairIndex > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             "${pair.label} · ${pair.rounds} rounds (${pair.restAfterFirstSeconds}s / ${pair.restAfterSecondSeconds}s rest)",
                             style = MaterialTheme.typography.labelLarge,
@@ -165,38 +180,28 @@ private fun StrengthLauncherScreen(
                         )
                         listOf(pair.first, pair.second).forEach { exercise ->
                             val perf = lastPerformance[exercise.id]
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        "${exercise.slotLabel}  ${exercise.name}",
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        exercise.target,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                            val isExpanded = expandedExerciseId == exercise.id
+                            val subtitle = if (perf != null) {
+                                val repsSummary = perf.amounts.joinToString(", ") {
+                                    if (it == 0) "skip" else it.toString()
                                 }
-                                if (perf != null) {
-                                    val repsSummary = perf.amounts.joinToString(", ") {
-                                        if (it == 0) "skip" else it.toString()
-                                    }
-                                    val hint = if (perf.readyToProgress && perf.suggestedNextSetting != null) {
-                                        " · Ready → ${perf.suggestedNextSetting}"
-                                    } else ""
-                                    Text(
-                                        "Last (${perf.setting}): $repsSummary$hint",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (perf.readyToProgress) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                val hint = if (perf.readyToProgress && perf.suggestedNextSetting != null) {
+                                    " · Ready → ${perf.suggestedNextSetting}"
+                                } else ""
+                                "Last (${perf.setting}): $repsSummary$hint"
+                            } else {
+                                "Setup: ${exercise.defaultSetting}"
                             }
+                            StrengthExercisePreviewRow(
+                                exercise = exercise,
+                                subtitle = subtitle,
+                                highlightSubtitle = perf?.readyToProgress == true,
+                                superSaiyan = superSaiyan,
+                                expanded = isExpanded,
+                                onToggle = {
+                                    expandedExerciseId = if (isExpanded) null else exercise.id
+                                }
+                            )
                         }
                     }
                 }
@@ -253,6 +258,8 @@ private fun ActiveStrengthScreen(
         showWarmup -> {
             WarmupCardScreen(
                 template = active.template,
+                superSaiyan = superSaiyan,
+                lastPerformance = lastPerformance,
                 onBegin = { warmupDismissedForId = active.session.id },
                 onDiscard = { showDiscardDialog = true },
                 modifier = modifier
@@ -261,6 +268,7 @@ private fun ActiveStrengthScreen(
         active.isReadyToFinish -> {
             CooldownFinishScreen(
                 active = active,
+                superSaiyan = superSaiyan,
                 storageUnavailable = storageUnavailable,
                 onUndoSet = onUndoSet,
                 onFinish = onFinishSession,
@@ -356,11 +364,7 @@ private fun ActiveStrengthScreen(
                         }
                     }
 
-                    if (exercise.artwork != null) {
-                        MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
-                    } else {
-                        PendingArtworkCard(exercise = exercise, selectedSetting = selectedSetting)
-                    }
+                    MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
 
                     // Progression / setting chips (pre-selected for zero extra taps on normal sets)
                     if (exercise.settings.size > 1) {
@@ -500,34 +504,155 @@ private fun VisualRestTimerBanner(
 }
 
 @Composable
-private fun PendingArtworkCard(
-    exercise: StrengthExercise,
-    selectedSetting: String
+private fun StrengthGuideItemRow(
+    item: StrengthGuideItem,
+    superSaiyan: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit
 ) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+    val artwork = item.artwork
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val rowModifier = if (artwork != null) {
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .clickable(onClick = onToggle)
+                .padding(vertical = 2.dp)
+        } else {
+            Modifier.fillMaxWidth()
+        }
+        Row(
+            modifier = rowModifier,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                "${exercise.slotLabel} · $selectedSetting",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+            if (artwork != null) {
+                MovementThumbnail(
+                    name = item.title,
+                    artwork = artwork,
+                    superSaiyan = superSaiyan,
+                    size = 52.dp
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    if (artwork != null) item.title else "•  ${item.title}",
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (artwork != null) FontWeight.Medium else FontWeight.Normal
+                    )
+                )
+                if (item.detail != null) {
+                    Text(
+                        item.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (artwork != null) {
+                Text(
+                    if (expanded) "Hide" else "Form",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+        if (artwork != null && expanded) {
+            MovementDiagram(
+                name = item.title,
+                artwork = artwork,
+                superSaiyan = superSaiyan,
+                cardHeight = 200.dp
             )
-            Text(
-                exercise.name,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun StrengthExercisePreviewRow(
+    exercise: StrengthExercise,
+    subtitle: String,
+    highlightSubtitle: Boolean,
+    superSaiyan: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    showDescriptionWhenExpanded: Boolean = false
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .clickable(onClick = onToggle)
+                .padding(vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MovementThumbnail(
+                name = exercise.name,
+                artwork = exercise.artwork,
+                superSaiyan = superSaiyan,
+                size = 52.dp
             )
-            Text(
-                "Custom DBZ form artwork pending generation — follow the setup cue below.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "${exercise.slotLabel} · ${exercise.name}",
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        exercise.target,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (highlightSubtitle) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        if (expanded) "Hide" else "Form",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+        if (expanded) {
+            MovementDiagram(
+                name = exercise.name,
+                artwork = exercise.artwork,
+                superSaiyan = superSaiyan,
+                cardHeight = 200.dp
             )
+            if (showDescriptionWhenExpanded) {
+                Text(
+                    exercise.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -535,11 +660,17 @@ private fun PendingArtworkCard(
 @Composable
 private fun WarmupCardScreen(
     template: StrengthTemplate,
+    superSaiyan: Boolean,
+    lastPerformance: Map<String, ExerciseLastPerformance>,
     onBegin: () -> Unit,
     onDiscard: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
+    var expandedWarmupIndex by rememberSaveable(template.id) { mutableStateOf<Int?>(null) }
+    var expandedPairAId by rememberSaveable(template.id) { mutableStateOf<String?>(null) }
+    val pairA = template.pairs.first()
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -549,26 +680,83 @@ private fun WarmupCardScreen(
     ) {
         Text("${template.name} — Warm-up (4 min)", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Move smoothly to warm up joints and groove your first pair before starting the clock.",
+            "Move smoothly to warm up joints and groove Pair A before starting the clock. Tap any movement to view START / END form.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                template.warmupItems.forEach { item ->
-                    Text("•  $item", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "Warm-up checklist",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                template.warmupItems.forEachIndexed { index, item ->
+                    val isExpanded = expandedWarmupIndex == index
+                    StrengthGuideItemRow(
+                        item = item,
+                        superSaiyan = superSaiyan,
+                        expanded = isExpanded,
+                        onToggle = {
+                            expandedWarmupIndex = if (isExpanded) null else index
+                        }
+                    )
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
+
+        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "Up next · ${pairA.label}",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "${pairA.rounds} rounds alternating ${pairA.first.slotLabel} & ${pairA.second.slotLabel} (${pairA.restAfterFirstSeconds}s / ${pairA.restAfterSecondSeconds}s rest)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                listOf(pairA.first, pairA.second).forEach { exercise ->
+                    val setting = defaultSettingForExercise(exercise, emptyList(), lastPerformance)
+                    val perf = lastPerformance[exercise.id]
+                    val subtitle = if (perf != null && perf.readyToProgress && perf.suggestedNextSetting != null) {
+                        "Setup: $setting · Ready → ${perf.suggestedNextSetting}"
+                    } else {
+                        "Setup: $setting"
+                    }
+                    val isExpanded = expandedPairAId == exercise.id
+                    StrengthExercisePreviewRow(
+                        exercise = exercise,
+                        subtitle = subtitle,
+                        highlightSubtitle = perf?.readyToProgress == true,
+                        superSaiyan = superSaiyan,
+                        expanded = isExpanded,
+                        onToggle = {
+                            expandedPairAId = if (isExpanded) null else exercise.id
+                        },
+                        showDescriptionWhenExpanded = true
+                    )
+                }
+            }
+        }
+
         Button(
             onClick = onBegin,
             modifier = Modifier.fillMaxWidth().height(54.dp)
         ) {
-            Text("Begin Pair A (${template.totalWorkingSets} sets)", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Begin ${pairA.label} (${template.totalWorkingSets} sets)",
+                style = MaterialTheme.typography.titleMedium
+            )
         }
         OutlinedButton(
             onClick = onDiscard,
@@ -582,6 +770,7 @@ private fun WarmupCardScreen(
 @Composable
 private fun CooldownFinishScreen(
     active: ActiveStrengthSessionState,
+    superSaiyan: Boolean,
     storageUnavailable: Boolean,
     onUndoSet: () -> Unit,
     onFinish: (String) -> Unit,
@@ -589,6 +778,7 @@ private fun CooldownFinishScreen(
     modifier: Modifier = Modifier
 ) {
     var note by rememberSaveable(active.session.id) { mutableStateOf("") }
+    var expandedCooldownIndex by rememberSaveable(active.session.id) { mutableStateOf<Int?>(0) }
     val scrollState = rememberScrollState()
     val elapsedMinutes = max(1L, (System.currentTimeMillis() - active.session.startedAt + 30_000L) / 60_000L)
     val logsByExercise = active.logs.groupBy { it.exerciseId }
@@ -610,11 +800,19 @@ private fun CooldownFinishScreen(
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("Cooldown", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                active.template.cooldownItems.forEach { item ->
-                    Text("•  $item", style = MaterialTheme.typography.bodyLarge)
+                active.template.cooldownItems.forEachIndexed { index, item ->
+                    val isExpanded = expandedCooldownIndex == index
+                    StrengthGuideItemRow(
+                        item = item,
+                        superSaiyan = superSaiyan,
+                        expanded = isExpanded,
+                        onToggle = {
+                            expandedCooldownIndex = if (isExpanded) null else index
+                        }
+                    )
                 }
             }
         }

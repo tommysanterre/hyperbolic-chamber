@@ -127,14 +127,21 @@ class StrengthLogicTest {
     }
 
     @Test
-    fun `strength exercises have valid targets, positive amounts, and distinct non-null artwork transformations`() {
+    fun `strength exercises and guide items have valid targets, positive amounts, and distinct artwork transformations`() {
         val allExercises = StrengthCatalog.templates.flatMap { it.exercises }
         assertEquals(12, allExercises.size)
         allExercises.forEach { exercise ->
             assertNotNull(StrengthCatalog.exerciseForId(exercise.id))
             assertTrue(exercise.amounts.isNotEmpty() && exercise.amounts.all { it > 0 })
             assertEquals(0, exercise.recordingAmounts().first())
-            exercise.artwork?.let { art ->
+            val art = exercise.artwork
+            assertTrue("${exercise.id} must transform in Super Saiyan mode", art.drawable(false) != art.drawable(true))
+            assertTrue(art.splitX(1536) in 1 until 1536)
+        }
+        StrengthCatalog.templates.forEach { template ->
+            assertTrue(template.warmupItems.any { it.artwork != null })
+            assertTrue(template.cooldownItems.all { it.artwork != null })
+            (template.warmupItems + template.cooldownItems).mapNotNull { it.artwork }.forEach { art ->
                 assertTrue(art.drawable(false) != art.drawable(true))
                 assertTrue(art.splitX(1536) in 1 until 1536)
             }

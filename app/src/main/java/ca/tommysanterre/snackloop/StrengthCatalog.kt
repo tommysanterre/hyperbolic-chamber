@@ -1,5 +1,11 @@
 package ca.tommysanterre.snackloop
 
+data class StrengthGuideItem(
+    val title: String,
+    val detail: String? = null,
+    val artwork: MovementArtwork? = null
+)
+
 data class StrengthExercise(
     val id: String,
     val slotLabel: String,
@@ -8,7 +14,7 @@ data class StrengthExercise(
     val targetTop: Int,
     val unit: UnitType,
     val description: String,
-    val artwork: MovementArtwork?,
+    val artwork: MovementArtwork,
     val amounts: List<Int>,
     val settings: List<String>
 ) {
@@ -39,9 +45,9 @@ data class StrengthTemplate(
     val id: String,
     val name: String,
     val subtitle: String,
-    val warmupItems: List<String>,
+    val warmupItems: List<StrengthGuideItem>,
     val pairs: List<SupersetPair>,
-    val cooldownItems: List<String>
+    val cooldownItems: List<StrengthGuideItem>
 ) {
     val exercises: List<StrengthExercise> = pairs.flatMap { listOf(it.first, it.second) }
 
@@ -61,11 +67,26 @@ object StrengthCatalog {
         name = "Strength A",
         subtitle = "Squat · Push · Row · Hinge · Posture · Core",
         warmupItems = listOf(
-            "Arm circles & light hip hinges",
-            "5 easy bodyweight squats",
-            "10 light band pull-aparts (DYNASQUARE Red, single strand)",
-            "3–5 easy scapular pull-ups",
-            "1 easy ramp-up set of Pair A"
+            StrengthGuideItem(
+                title = "Arm circles & light hip hinges"
+            ),
+            StrengthGuideItem(
+                title = "5 easy bodyweight squats",
+                artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj)
+            ),
+            StrengthGuideItem(
+                title = "10 light band pull-aparts",
+                detail = "DYNASQUARE Red, single strand",
+                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj)
+            ),
+            StrengthGuideItem(
+                title = "3–5 easy scapular pull-ups",
+                artwork = MovementArtwork(R.drawable.movement_scapular_pullups, R.drawable.movement_scapular_pullups_ssj)
+            ),
+            StrengthGuideItem(
+                title = "1 easy ramp-up set of Pair A",
+                detail = "Tempo Bodyweight Squat + Incline Push-ups"
+            )
         ),
         pairs = listOf(
             SupersetPair(
@@ -90,7 +111,7 @@ object StrengthCatalog {
                     targetTop = 12,
                     unit = UnitType.REPS,
                     description = "Hands on Corength bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower chest with control, and press back up.",
-                    artwork = null,
+                    artwork = MovementArtwork(R.drawable.movement_incline_pushups, R.drawable.movement_incline_pushups_ssj),
                     amounts = (4..15).toList(),
                     settings = listOf("93 cm", "86 cm", "79 cm", "72 cm", "Knee (Bitor)", "Full (Bitor)")
                 )
@@ -105,7 +126,7 @@ object StrengthCatalog {
                     targetTop = 12,
                     unit = UnitType.REPS,
                     description = "One hand on each Corength bar with a neutral grip, body between bars. Pull your chest straight up without shrugging; progress from knees bent to straight legs on heels.",
-                    artwork = null,
+                    artwork = MovementArtwork(R.drawable.movement_parallel_bar_rows, R.drawable.movement_parallel_bar_rows_ssj),
                     amounts = (5..15).toList(),
                     settings = listOf("93 cm bent", "86 cm bent", "93 cm straight", "86 cm straight")
                 ),
@@ -144,14 +165,17 @@ object StrengthCatalog {
                     targetTop = 8,
                     unit = UnitType.REPS,
                     description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward only through a short controlled range with zero lower-back sag; swap to Bear Plank Hold if low back feels stressed.",
-                    artwork = null,
+                    artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
                     amounts = (3..12).toList(),
                     settings = listOf("Short range", "Medium range", "Full range")
                 )
             )
         ),
         cooldownItems = listOf(
-            "20–30s relaxed Dead hang"
+            StrengthGuideItem(
+                title = "20–30s relaxed Dead hang",
+                artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
+            )
         )
     )
 
@@ -160,10 +184,22 @@ object StrengthCatalog {
         name = "Strength B",
         subtitle = "Hinge · Stability · Chin-ups · Lunge · Core",
         warmupItems = listOf(
-            "Light hip hinges",
-            "10 light band pull-aparts (DYNASQUARE Red, single strand)",
-            "5 easy bodyweight squats",
-            "1 easy ramp-up set of Pair A"
+            StrengthGuideItem(
+                title = "Light hip hinges"
+            ),
+            StrengthGuideItem(
+                title = "10 light band pull-aparts",
+                detail = "DYNASQUARE Red, single strand",
+                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj)
+            ),
+            StrengthGuideItem(
+                title = "5 easy bodyweight squats",
+                artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj)
+            ),
+            StrengthGuideItem(
+                title = "1 easy ramp-up set of Pair A",
+                detail = "Supported Single-Leg RDL + Bear Plank Shoulder Taps"
+            )
         ),
         pairs = listOf(
             SupersetPair(
@@ -193,7 +229,10 @@ object StrengthCatalog {
                     targetTop = 10,
                     unit = UnitType.REPS_PER_SIDE,
                     description = "Hands on floor or Bitor parallettes with knees hovering 2–3 cm under hips. Tap the opposite shoulder slowly while keeping your hips completely quiet without rocking.",
-                    artwork = null,
+                    artwork = MovementArtwork(
+                        R.drawable.movement_bear_plank_shoulder_taps,
+                        R.drawable.movement_bear_plank_shoulder_taps_ssj
+                    ),
                     amounts = (4..12).toList(),
                     settings = listOf("Floor", "Bitor parallettes")
                 )
@@ -208,7 +247,10 @@ object StrengthCatalog {
                     targetTop = 8,
                     unit = UnitType.REPS,
                     description = "GoZone Orange band looped over the pull-up bar (knee or foot in band; stack Red if needed). Palms facing you, pull chin smoothly over the bar, and lower for 2–3 seconds.",
-                    artwork = null,
+                    artwork = MovementArtwork(
+                        R.drawable.movement_band_assisted_chinups,
+                        R.drawable.movement_band_assisted_chinups_ssj
+                    ),
                     amounts = (1..10).toList(),
                     settings = listOf("Orange + Red", "Orange", "Red", "Unassisted")
                 ),
@@ -254,8 +296,15 @@ object StrengthCatalog {
             )
         ),
         cooldownItems = listOf(
-            "20–30s relaxed Dead hang",
-            "Brief hip-flexor stretch (20–30s per side)"
+            StrengthGuideItem(
+                title = "20–30s relaxed Dead hang",
+                artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
+            ),
+            StrengthGuideItem(
+                title = "Brief hip-flexor stretch",
+                detail = "20–30s per side",
+                artwork = MovementArtwork(R.drawable.movement_hip_flexor, R.drawable.movement_hip_flexor_ssj)
+            )
         )
     )
 
