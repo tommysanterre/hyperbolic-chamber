@@ -25,6 +25,15 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
   - Activated **Band Pull-Aparts** (DYNASQUARE Red, single strand) in Strength A and the 8-movement daily snack loop, and **Band-Assisted Chin-ups** (GoZone Orange, optional stack with Red) in Strength B.
 - **Next step:** Run the first week of owned-gear sessions and log starting heights/reps in [training-plan.md](training-plan.md). App snack loop updated to Routine v5 (8 low-fatigue mobility/posture movements matching [training-plan.md](training-plan.md)).
 
+### 2026-11-29 — Treadmill Cardio & Galaxy Watch5 Integration
+- **Equipment changes:**
+  - Promoted the **ProForm 765i** folding treadmill (`PFTL9922`) from soft-no to active Day 2 cardio equipment in [equipment-inventory.md](equipment-inventory.md).
+  - Added **Samsung Galaxy Watch5** (44 mm, `SM-R910`) to [equipment-inventory.md](equipment-inventory.md) for live Zone 2 BPM tracking and automatic Android Health Connect sync.
+- **Program & app updates:**
+  - Updated Day 2 in [training-plan.md](training-plan.md) to a 30-min ProForm 765i Zone 2 incline-walking protocol (5 min warm-up → 20 min steady Zone 2 → 5 min cooldown, progressing to optional Week 5+ incline intervals).
+  - Added a **Cardio** tab to the Android app backed by on-device Android Health Connect sync (imports Treadmill/Walking duration, avg/max BPM, distance, and calories automatically with no typing and no Super Saiyan splash on import, plus optional 1-tap ProForm incline/speed tags and manual fallback).
+- **Next step:** Enable **Samsung Health → Settings → Health Connect**, connect Health Connect in the app's **Cardio** tab, and run the first 30-min treadmill walk to calibrate starting speed, incline %, and Zone 2 BPM.
+
 ### 2026-11-29 — Strength A
 - **Duration / Feel:** ~25 min (18 of 18 working sets completed; app displayed `~2531 min` due to stale session start timestamp before Set 1).
 - **Work completed:** Full Strength A (18/18 sets) completed via app; individual reps/settings not yet exported.

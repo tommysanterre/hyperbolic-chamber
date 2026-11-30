@@ -25,7 +25,8 @@ Reference inventory for adapting workouts and daily snack routines. Keep this fi
 | **Hand grip & finger stretcher 6-pack** | **5BILLION FITNESS**, Orange / Grey / Black tiers in black drawstring pouch | 3 silicone grip rings (Black confirmed **`80 lb`** printed; Orange & Grey still in pouch, exact lb unverified) + 3 finger stretchers (Orange light / Grey medium / Black heavy, exact lb unverified) | Rarely used; finger stretchers are handy to keep in mind for forearm/elbow balance if pulling volume increases |
 | **Resistance band door anchor** | Unbranded (likely paired with DYNASQUARE band), black nylon loop with red stitching & foam stopper | Door-frame band anchor | Not needed for current zero-setup band pull-aparts; useful later for band face pulls, Pallof presses, or rotator-cuff external rotations (always anchor so pulling closes the door into the frame) |
 | **Climbing hangboard** | **So iLL Iron Palm** (Cryptochild / Jason Kehl design), blue polyurethane resin | Large spherical slopers, pinches, full-width edges | Currently **not installed**; available for future climbing/finger training if mounted |
-| **Folding treadmill** | **ProForm 765i Interactive Trainer**, model `PFTL9922` | Fold-up deck, quick speed and incline controls | Soft no for regular cardio (prefers other options) |
+| **Folding treadmill** | **ProForm 765i Interactive Trainer**, model `PFTL9922` | Fold-up deck, quick speed and incline controls | Active for Day 2 cardio (30-min Zone 2 incline walks & Week 5+ incline intervals); avoid handrail gripping |
+| **Smartwatch** | **Samsung Galaxy Watch5**, 44 mm Bluetooth, model `SM-R910` | Wrist optical heart rate & live Heart Rate Zones | Live BPM / Zone 2 pacing during treadmill sessions; syncs workouts & heart rate via Samsung Health → Android Health Connect into *Hyperbolic Time Chamber* |
 
 ## Wishlist (Not Owned Yet)
 

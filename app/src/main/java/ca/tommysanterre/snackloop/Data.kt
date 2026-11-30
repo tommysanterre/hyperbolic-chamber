@@ -52,6 +52,32 @@ data class ExerciseNote(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+const val CARDIO_SOURCE_HEALTH_CONNECT = "health_connect"
+const val CARDIO_SOURCE_MANUAL = "manual"
+
+@Entity(
+    tableName = "cardio_sessions",
+    indices = [Index(value = ["externalId"], unique = true)]
+)
+data class CardioSession(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val externalId: String? = null,
+    val source: String = CARDIO_SOURCE_MANUAL,
+    val activityType: String,
+    val title: String = "",
+    val startedAt: Long,
+    val endedAt: Long,
+    val durationMinutes: Int,
+    val avgBpm: Int? = null,
+    val maxBpm: Int? = null,
+    val distanceMeters: Int? = null,
+    val caloriesKcal: Int? = null,
+    val speedSetting: String = "",
+    val inclinePercent: String = "",
+    val effort: String = "",
+    val note: String = ""
+)
+
 @Dao
 interface CompletionDao {
     @Query("SELECT * FROM completions ORDER BY completedAt DESC, id DESC")
@@ -111,8 +137,75 @@ interface ExerciseNoteDao {
     @Delete suspend fun delete(note: ExerciseNote)
 }
 
+@Dao
+interface CardioDao {
+    @Query("SELECT * FROM cardio_sessions ORDER BY startedAt DESC, id DESC")
+    fun observeAll(): Flow<List<CardioSession>>
+
+    @Query("SELECT * FROM cardio_sessions WHERE externalId = :externalId LIMIT 1")
+    suspend fun findByExternalId(externalId: String): CardioSession?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(session: CardioSession): Long
+
+    @Query(
+        """
+        UPDATE cardio_sessions
+        SET activityType = :activityType,
+            title = :title,
+            startedAt = :startedAt,
+            endedAt = :endedAt,
+            durationMinutes = :durationMinutes,
+            avgBpm = :avgBpm,
+            maxBpm = :maxBpm,
+            distanceMeters = :distanceMeters,
+            caloriesKcal = :caloriesKcal
+        WHERE externalId = :externalId
+        """
+    )
+    suspend fun updateFromSync(
+        externalId: String,
+        activityType: String,
+        title: String,
+        startedAt: Long,
+        endedAt: Long,
+        durationMinutes: Int,
+        avgBpm: Int?,
+        maxBpm: Int?,
+        distanceMeters: Int?,
+        caloriesKcal: Int?
+    )
+
+    @Query(
+        """
+        UPDATE cardio_sessions
+        SET speedSetting = :speedSetting,
+            inclinePercent = :inclinePercent,
+            effort = :effort,
+            note = :note
+        WHERE id = :sessionId
+        """
+    )
+    suspend fun updateDetails(
+        sessionId: Long,
+        speedSetting: String,
+        inclinePercent: String,
+        effort: String,
+        note: String
+    )
+
+    @Query("DELETE FROM cardio_sessions WHERE id = :sessionId")
+    suspend fun deleteById(sessionId: Long)
+}
+
 @Database(
-    entities = [Completion::class, StrengthSession::class, StrengthSetLog::class, ExerciseNote::class],
+    entities = [
+        Completion::class,
+        StrengthSession::class,
+        StrengthSetLog::class,
+        ExerciseNote::class,
+        CardioSession::class
+    ],
     version = SnackLoopDatabase.VERSION,
     exportSchema = false
 )
@@ -120,9 +213,10 @@ abstract class SnackLoopDatabase : RoomDatabase() {
     abstract fun completionDao(): CompletionDao
     abstract fun strengthDao(): StrengthDao
     abstract fun exerciseNoteDao(): ExerciseNoteDao
+    abstract fun cardioDao(): CardioDao
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
 
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -181,10 +275,40 @@ abstract class SnackLoopDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `cardio_sessions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `externalId` TEXT,
+                        `source` TEXT NOT NULL,
+                        `activityType` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `startedAt` INTEGER NOT NULL,
+                        `endedAt` INTEGER NOT NULL,
+                        `durationMinutes` INTEGER NOT NULL,
+                        `avgBpm` INTEGER,
+                        `maxBpm` INTEGER,
+                        `distanceMeters` INTEGER,
+                        `caloriesKcal` INTEGER,
+                        `speedSetting` TEXT NOT NULL,
+                        `inclinePercent` TEXT NOT NULL,
+                        `effort` TEXT NOT NULL,
+                        `note` TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_cardio_sessions_externalId` ON `cardio_sessions` (`externalId`)"
+                )
+            }
+        }
+
         @Volatile private var instance: SnackLoopDatabase? = null
         fun get(context: Context): SnackLoopDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, SnackLoopDatabase::class.java, "snackloop.db")
-                .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build().also { instance = it }
         }

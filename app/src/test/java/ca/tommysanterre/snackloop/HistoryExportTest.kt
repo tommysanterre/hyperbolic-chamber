@@ -162,9 +162,9 @@ class HistoryExportTest {
         assertTrue(report.contains("Saved exercise notes: 3."))
         assertTrue(report.contains("  - Note: Easy RIR 3 Ready to drop bar height"))
         assertTrue(report.contains("## Exercise notes (oldest first)"))
-        assertTrue(report.contains("| 1 | 2026-11-26T11:25:00-05:00 | 2026-11-26 | Dead hang | dead_hang | Daily Snacks | Left shoulder felt tight \\| stopped at 20s |"))
+        assertTrue(report.contains("| 1 | 2026-11-26T11:25:00-05:00 | 2026-11-26 | Dead hang | dead_hang | Snacks | Left shoulder felt tight \\| stopped at 20s |"))
         assertTrue(report.contains("| 2 | 2026-11-26T11:36:30-05:00 | 2026-11-26 | Incline Push-ups | strength_incline_pushups | Strength A (86 cm) | Easy RIR 3 Ready to drop bar height |"))
-        assertTrue(report.contains("| 3 | 2026-11-26T12:01:00-05:00 | 2026-11-26 | Wall Angels | retired_move | Daily Snacks | Felt good on upper back |"))
+        assertTrue(report.contains("| 3 | 2026-11-26T12:01:00-05:00 | 2026-11-26 | Wall Angels | retired_move | Snacks | Felt good on upper back |"))
         val notesSection = report.substringAfter("## Exercise notes (oldest first)")
         assertTrue(notesSection.indexOf("| 1 |") < notesSection.indexOf("| 2 |"))
         assertTrue(notesSection.indexOf("| 2 |") < notesSection.indexOf("| 3 |"))
@@ -199,6 +199,38 @@ class HistoryExportTest {
 
         assertTrue(report.contains("### 2026-11-26 — Strength A (~25 min)"))
         assertFalse(report.contains("~2531 min"))
+    }
+
+    @Test
+    fun `report includes synced and manual cardio sessions with bpm and optional treadmill details`() {
+        val started = now.minusMinutes(30).toInstant().toEpochMilli()
+        val ended = now.toInstant().toEpochMilli()
+        val synced = CardioSession(
+            id = 1,
+            externalId = "hc-1",
+            source = CARDIO_SOURCE_HEALTH_CONNECT,
+            activityType = "Treadmill",
+            startedAt = started,
+            endedAt = ended,
+            durationMinutes = 30,
+            avgBpm = 132,
+            maxBpm = 144,
+            distanceMeters = 2410,
+            caloriesKcal = 215,
+            inclinePercent = "5%",
+            speedSetting = "3.0 mph",
+            effort = "Zone 2",
+            note = "Steady talk test"
+        )
+
+        val report = historyExport(emptyList(), now, cardioSessions = listOf(synced))
+
+        assertTrue(report.contains("Completed cardio sessions (all time): 1."))
+        assertTrue(report.contains("## Cardio sessions (oldest first)"))
+        assertTrue(report.contains("### 2026-11-26 — Treadmill (30 min · Health Connect)"))
+        assertTrue(report.contains("- Metrics: 132 avg bpm (max 144) · 2.41 km · 215 kcal"))
+        assertTrue(report.contains("- Treadmill / Effort: 5% incline · 3.0 mph · Zone 2"))
+        assertTrue(report.contains("- Notes: Steady talk test"))
     }
 
     private fun entry(id: Long, exerciseId: String, amount: Int, at: ZonedDateTime = now) = Completion(

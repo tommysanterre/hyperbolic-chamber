@@ -35,8 +35,13 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 ### Day 2 — Cardio (30 min)
 
-- **Active:** 30-minute **Zone 2** brisk walk, uphill/incline walk, light ruck (backpack), or cycling.
-  - **5 min** easy warm-up → **20 min** steady conversational pace (short sentences possible) → **5 min** easy cooldown + hip-flexor stretch.
+- **Active (ProForm 765i Treadmill + Galaxy Watch5 `SM-R910`):**
+  - Track as a **Treadmill** or **Walking** workout on your Galaxy Watch5 so duration, avg/max BPM, distance, and calories sync automatically into the app's **Cardio** tab via Samsung Health → Android Health Connect.
+  - **Weeks 1–4 (Base Builder — Steady Zone 2):**
+    - **5 min** easy warm-up: flat (`0–1%` incline), easy walk.
+    - **20 min** steady Zone 2 incline walk: adjust speed & incline (`~3–6%` starting range) until your watch sits in **Zone 2** and you can still speak in short sentences (**talk test**). Avoid holding the handrails; if BPM drifts above Zone 2 late in the walk, drop incline `1%`.
+    - **5 min** easy cooldown: flat (`0%`), easy walk + brief hip-flexor and calf stretch.
+  - **Week 5+ (Progression):** Alternate weekly between **20 min steady Zone 2** (bump `+1%` incline or `+0.2` speed once BPM stays comfortably low in Zone 2) and **Incline Intervals** (`4 × [3 min brisk climb + 2 min easy flat walk]`) with 5 min warm-up and cooldown.
 - **Wishlist Upgrade (Rowing Machine):**
   - **Weeks 1–4:** 5 min warm-up + 20 min steady Zone 2 (damper **3–5**, ~18–20 strokes/min) + 5 min cooldown.
   - **Week 5+:** Alternate weekly between **25 min steady Zone 2** and **4 × (3 min brisk + 2 min very easy)** with 5 min warm-up and cooldown. Also use 2–3 min easy rowing as the Strength A/B warm-up.
@@ -86,3 +91,4 @@ Update these baselines as you complete sessions so progression stays steady and 
 | Band-Assisted Chin-ups | GoZone Orange (50–60 lb) *(+ Red if needed)* | Confirm assist band(s) and clean rep count on first Strength B |
 | Tuck L-Sit | Tall Corength bars | From v4 app baseline (`5–15s`) |
 | Kneeling Ab Wheel Rollouts | Short range | Stop immediately before any lower-back arch |
+| Treadmill Zone 2 (ProForm 765i) | `TBD` (start `3–6%` incline, conversational pace) | Calibrate steady speed, incline %, and Watch5 Zone 2 BPM band on first synced 30-min walk |

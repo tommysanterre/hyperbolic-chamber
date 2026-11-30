@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 
-private enum class AppTab { SNACKS, STRENGTH }
+private enum class AppTab { SNACKS, STRENGTH, CARDIO }
 
 class MainActivity : ComponentActivity() {
     private var inPipMode by mutableStateOf(false)
@@ -218,6 +218,13 @@ fun HyperbolicApp(
                                     } else {
                                         "${state.completedStrengthSessions} strength sessions"
                                     }
+                                    AppTab.CARDIO -> if (state.healthConnect.isSyncing) {
+                                        "Syncing from Health Connect…"
+                                    } else if (state.cardioSessions.size == 1) {
+                                        "1 cardio session"
+                                    } else {
+                                        "${state.cardioSessions.size} cardio sessions"
+                                    }
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -229,7 +236,8 @@ fun HyperbolicApp(
                                     completions = state.completions,
                                     strengthSessions = state.strengthSessions,
                                     strengthSetLogs = state.strengthSetLogs,
-                                    exerciseNotes = state.exerciseNotes
+                                    exerciseNotes = state.exerciseNotes,
+                                    cardioSessions = state.cardioSessions
                                 )
                                 val clipboard = context.getSystemService(ClipboardManager::class.java)
                                 clipboard?.setPrimaryClip(ClipData.newPlainText("Workout history", report))
@@ -247,7 +255,7 @@ fun HyperbolicApp(
                         Tab(
                             selected = selectedTab == AppTab.SNACKS,
                             onClick = { selectedTab = AppTab.SNACKS },
-                            text = { Text("Daily Snacks") }
+                            text = { Text("Snacks") }
                         )
                         Tab(
                             selected = selectedTab == AppTab.STRENGTH,
@@ -257,6 +265,11 @@ fun HyperbolicApp(
                                     if (state.activeStrength != null) "Strength \u2022" else "Strength"
                                 )
                             }
+                        )
+                        Tab(
+                            selected = selectedTab == AppTab.CARDIO,
+                            onClick = { selectedTab = AppTab.CARDIO },
+                            text = { Text("Cardio") }
                         )
                     }
                 }
@@ -298,6 +311,15 @@ fun HyperbolicApp(
                 onAbandonSession = vm::abandonStrengthSession,
                 onFinishSession = vm::finishStrengthSession,
                 onAddExerciseNote = saveExerciseNote,
+                modifier = Modifier.padding(padding)
+            )
+            AppTab.CARDIO -> CardioTabScreen(
+                state = state,
+                onRefreshHealthConnect = vm::refreshHealthConnect,
+                onSyncHealthConnect = vm::syncHealthConnect,
+                onUpdateSessionDetails = vm::updateCardioDetails,
+                onAddManualSession = vm::addManualCardioSession,
+                onDeleteSession = vm::deleteCardioSession,
                 modifier = Modifier.padding(padding)
             )
         }

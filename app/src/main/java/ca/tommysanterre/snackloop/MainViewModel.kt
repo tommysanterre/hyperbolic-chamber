@@ -31,22 +31,32 @@ data class UiState(
     val recommendedTemplate: StrengthTemplate = StrengthCatalog.strengthA,
     val lastPerformance: Map<String, ExerciseLastPerformance> = emptyMap(),
     val completedStrengthSessions: Int = 0,
+    val cardioSessions: List<CardioSession> = emptyList(),
+    val healthConnect: HealthConnectUiState = HealthConnectUiState(),
     val pendingTransformation: TransformationCelebration? = null,
     val storageUnavailable: Boolean = false
 ) {
     val superSaiyanUnlocked: Boolean get() = completedRotations > 0 || completedStrengthSessions > 0
-    val hasAnyHistory: Boolean get() = completions.isNotEmpty() || completedStrengthSessions > 0 || exerciseNotes.isNotEmpty()
+    val hasAnyHistory: Boolean get() =
+        completions.isNotEmpty() ||
+            completedStrengthSessions > 0 ||
+            exerciseNotes.isNotEmpty() ||
+            cardioSessions.isNotEmpty()
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val storageUnavailable = MutableStateFlow(false)
     private val pendingTransformation = MutableStateFlow<TransformationCelebration?>(null)
+    private val healthConnectState = MutableStateFlow(
+        HealthConnectUiState(availability = HealthConnectCardioSync.availability(application))
+    )
     private val database = runCatching { SnackLoopDatabase.get(application) }
         .onFailure(::reportStorageFailure)
         .getOrNull()
     private val completionDao = database?.completionDao()
     private val strengthDao = database?.strengthDao()
     private val exerciseNoteDao = database?.exerciseNoteDao()
+    private val cardioDao = database?.cardioDao()
 
     private val localDate = flow {
         while (true) {
@@ -86,6 +96,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         ?: flowOf(emptyList())
 
+    private val cardioSessions = cardioDao?.observeAll()
+        ?.catch {
+            reportStorageFailure(it)
+            emit(emptyList())
+        }
+        ?: flowOf(emptyList())
+
     private val snackAndDate = combine(history, localDate) { completions, today ->
         completions to today
     }
@@ -94,12 +111,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Triple(sessions, logs, notes)
     }
 
+    private val cardioData = combine(cardioSessions, healthConnectState) { sessions, hc ->
+        sessions to hc
+    }
+
     val state = combine(
         snackAndDate,
         strengthAndNotes,
+        cardioData,
         pendingTransformation,
         storageUnavailable
-    ) { (completions, today), (sessions, logs, notes), celebration, unavailable ->
+    ) { (completions, today), (sessions, logs, notes), (cardio, hc), celebration, unavailable ->
         val zone = ZoneId.systemDefault()
         val rotation = rotationState(completions, today, zone)
         val active = activeStrengthSessionState(sessions, logs)
@@ -119,6 +141,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             recommendedTemplate = recommended,
             lastPerformance = lastPerf,
             completedStrengthSessions = completedStrength,
+            cardioSessions = cardio,
+            healthConnect = hc,
             pendingTransformation = celebration,
             storageUnavailable = unavailable
         )
@@ -261,6 +285,180 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         note = trimmed
                     )
                 )
+            }.onFailure(::reportStorageFailure)
+        }
+    }
+
+    fun refreshHealthConnect(autoSync: Boolean) {
+        viewModelScope.launch {
+            val appContext = getApplication<Application>()
+            val availability = HealthConnectCardioSync.availability(appContext)
+            val hasPermissions = if (availability == HealthConnectAvailability.AVAILABLE) {
+                runCatching { HealthConnectCardioSync.hasCorePermissions(appContext) }.getOrDefault(false)
+            } else {
+                false
+            }
+            healthConnectState.value = healthConnectState.value.copy(
+                availability = availability,
+                hasPermissions = hasPermissions
+            )
+            if (autoSync && availability == HealthConnectAvailability.AVAILABLE && hasPermissions) {
+                syncHealthConnectInternal()
+            }
+        }
+    }
+
+    fun syncHealthConnect() {
+        viewModelScope.launch {
+            syncHealthConnectInternal()
+        }
+    }
+
+    private suspend fun syncHealthConnectInternal() {
+        if (healthConnectState.value.isSyncing) return
+        val dao = cardioDao ?: return
+        val appContext = getApplication<Application>()
+        val availability = HealthConnectCardioSync.availability(appContext)
+        if (availability != HealthConnectAvailability.AVAILABLE) {
+            healthConnectState.value = healthConnectState.value.copy(
+                availability = availability,
+                hasPermissions = false
+            )
+            return
+        }
+        val hasPermissions = runCatching {
+            HealthConnectCardioSync.hasCorePermissions(appContext)
+        }.getOrDefault(false)
+        if (!hasPermissions) {
+            healthConnectState.value = healthConnectState.value.copy(
+                availability = availability,
+                hasPermissions = false
+            )
+            return
+        }
+
+        healthConnectState.value = healthConnectState.value.copy(
+            availability = availability,
+            hasPermissions = true,
+            isSyncing = true
+        )
+
+        runCatching {
+            val records = HealthConnectCardioSync.readRecentCardioSessions(appContext)
+            var importedCount = 0
+            for (record in records) {
+                val existing = dao.findByExternalId(record.externalId)
+                if (existing == null) {
+                    val insertedId = dao.insert(
+                        CardioSession(
+                            externalId = record.externalId,
+                            source = CARDIO_SOURCE_HEALTH_CONNECT,
+                            activityType = record.activityType,
+                            title = record.title,
+                            startedAt = record.startedAt,
+                            endedAt = record.endedAt,
+                            durationMinutes = record.durationMinutes,
+                            avgBpm = record.avgBpm,
+                            maxBpm = record.maxBpm,
+                            distanceMeters = record.distanceMeters,
+                            caloriesKcal = record.caloriesKcal
+                        )
+                    )
+                    if (insertedId != -1L) importedCount++
+                } else {
+                    dao.updateFromSync(
+                        externalId = record.externalId,
+                        activityType = record.activityType,
+                        title = record.title,
+                        startedAt = record.startedAt,
+                        endedAt = record.endedAt,
+                        durationMinutes = record.durationMinutes,
+                        avgBpm = record.avgBpm,
+                        maxBpm = record.maxBpm,
+                        distanceMeters = record.distanceMeters,
+                        caloriesKcal = record.caloriesKcal
+                    )
+                }
+            }
+            val message = when {
+                importedCount == 1 -> "Imported 1 new session from Health Connect"
+                importedCount > 1 -> "Imported $importedCount new sessions from Health Connect"
+                records.isEmpty() -> "Connected · No cardio workouts found in the last 30 days"
+                else -> "Up to date · Checked ${records.size} watch ${if (records.size == 1) "session" else "sessions"}"
+            }
+            healthConnectState.value = healthConnectState.value.copy(
+                isSyncing = false,
+                lastSyncMessage = message
+            )
+        }.onFailure { error ->
+            Log.e(TAG, "Health Connect sync failed", error)
+            healthConnectState.value = healthConnectState.value.copy(
+                isSyncing = false,
+                lastSyncMessage = "Sync failed — check Health Connect permissions"
+            )
+        }
+    }
+
+    fun updateCardioDetails(
+        sessionId: Long,
+        speedSetting: String,
+        inclinePercent: String,
+        effort: String,
+        note: String
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                val dao = cardioDao ?: error("Cardio storage is unavailable")
+                dao.updateDetails(
+                    sessionId = sessionId,
+                    speedSetting = speedSetting.trim(),
+                    inclinePercent = inclinePercent.trim(),
+                    effort = effort.trim(),
+                    note = note.trim()
+                )
+            }.onFailure(::reportStorageFailure)
+        }
+    }
+
+    fun addManualCardioSession(
+        activityType: String,
+        durationMinutes: Int,
+        avgBpm: Int?,
+        speedSetting: String,
+        inclinePercent: String,
+        effort: String,
+        note: String
+    ) {
+        if (durationMinutes <= 0) return
+        val endedAt = System.currentTimeMillis()
+        val startedAt = endedAt - durationMinutes * 60_000L
+        viewModelScope.launch {
+            runCatching {
+                val dao = cardioDao ?: error("Cardio storage is unavailable")
+                dao.insert(
+                    CardioSession(
+                        externalId = null,
+                        source = CARDIO_SOURCE_MANUAL,
+                        activityType = activityType.ifBlank { "Treadmill" },
+                        startedAt = startedAt,
+                        endedAt = endedAt,
+                        durationMinutes = durationMinutes,
+                        avgBpm = avgBpm,
+                        speedSetting = speedSetting.trim(),
+                        inclinePercent = inclinePercent.trim(),
+                        effort = effort.trim(),
+                        note = note.trim()
+                    )
+                )
+            }.onFailure(::reportStorageFailure)
+        }
+    }
+
+    fun deleteCardioSession(sessionId: Long) {
+        viewModelScope.launch {
+            runCatching {
+                val dao = cardioDao ?: error("Cardio storage is unavailable")
+                dao.deleteById(sessionId)
             }.onFailure(::reportStorageFailure)
         }
     }

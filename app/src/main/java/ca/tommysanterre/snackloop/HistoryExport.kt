@@ -5,13 +5,14 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** A portable text report: strength sessions, exercise notes, recent snack amounts, and complete saved logs. */
+/** A portable text report: strength sessions, cardio sessions, exercise notes, recent snack amounts, and complete saved logs. */
 internal fun historyExport(
     completions: List<Completion>,
     generatedAt: ZonedDateTime = ZonedDateTime.now(),
     strengthSessions: List<StrengthSession> = emptyList(),
     strengthSetLogs: List<StrengthSetLog> = emptyList(),
-    exerciseNotes: List<ExerciseNote> = emptyList()
+    exerciseNotes: List<ExerciseNote> = emptyList(),
+    cardioSessions: List<CardioSession> = emptyList()
 ): String = buildString {
     val zone = generatedAt.zone
     val today = workoutDate(generatedAt)
@@ -37,6 +38,8 @@ internal fun historyExport(
     val notesBySession = orderedNotes
         .filter { it.sessionId != null }
         .groupBy { it.sessionId!! }
+    val orderedCardio = cardioSessions
+        .sortedWith(compareBy<CardioSession> { it.startedAt }.thenBy { it.id })
 
     fun ExerciseNote.contextLabel(): String {
         val base = when {
@@ -45,7 +48,7 @@ internal fun historyExport(
                 session?.let { StrengthCatalog.templateForId(it.templateId)?.name ?: it.templateId } ?: "Strength"
             }
             StrengthCatalog.exerciseForId(exerciseId) != null -> "Strength"
-            else -> "Daily Snacks"
+            else -> "Snacks"
         }
         return if (setting.isNotBlank()) "$base ($setting)" else base
     }
@@ -57,7 +60,7 @@ internal fun historyExport(
     appendLine("Exported: ${generatedAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)}")
     appendLine("Time zone: $zone. Workout days run from 4 AM to 4 AM in this zone.")
     appendLine("Current routine: ${RoutineCatalog.VERSION}. Saved records: ${ordered.size}.")
-    appendLine("Completed loops (all time): ${rotation.completedRotations}. Completed strength sessions (all time): ${finishedStrength.size}.")
+    appendLine("Completed loops (all time): ${rotation.completedRotations}. Completed strength sessions (all time): ${finishedStrength.size}. Completed cardio sessions (all time): ${orderedCardio.size}.")
     if (orderedNotes.isNotEmpty()) {
         appendLine("Saved exercise notes: ${orderedNotes.size}.")
     }
@@ -111,6 +114,30 @@ internal fun historyExport(
                         appendLine("- ${(meta?.name ?: exNote.resolvedName()).cell()}$settingPart — Note: ${exNote.note.cell()}")
                     }
                 }
+            }
+            if (session.note.isNotBlank()) {
+                appendLine("- Notes: ${session.note.cell()}")
+            }
+            appendLine()
+        }
+    }
+    if (orderedCardio.isNotEmpty()) {
+        appendLine("## Cardio sessions (oldest first)")
+        appendLine()
+        orderedCardio.forEach { session ->
+            val sessionDate = session.startedAt.workoutDay()
+            val sourceLabel = if (session.source == CARDIO_SOURCE_HEALTH_CONNECT) "Health Connect" else "Manual"
+            appendLine("### $sessionDate — ${session.activityType.cell()} (${session.durationMinutes} min · $sourceLabel)")
+            val metrics = buildList {
+                formatBpmSummary(session.avgBpm, session.maxBpm)?.let(::add)
+                formatDistanceMeters(session.distanceMeters)?.let(::add)
+                session.caloriesKcal?.takeIf { it > 0 }?.let { add("$it kcal") }
+            }
+            if (metrics.isNotEmpty()) {
+                appendLine("- Metrics: ${metrics.joinToString(" · ")}")
+            }
+            formatTreadmillDetails(session)?.let { details ->
+                appendLine("- Treadmill / Effort: ${details.cell()}")
             }
             if (session.note.isNotBlank()) {
                 appendLine("- Notes: ${session.note.cell()}")
