@@ -1,10 +1,10 @@
 package ca.tommysanterre.snackloop
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -49,13 +49,17 @@ fun ExerciseNoteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Note for $exerciseName")
+                Text(
+                    text = "Note · $exerciseName",
+                    style = MaterialTheme.typography.titleLarge
+                )
                 if (!settingLabel.isNullOrBlank()) {
                     Text(
-                        "Setup: $settingLabel",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "Setup: $settingLabel",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -69,10 +73,11 @@ fun ExerciseNoteDialog(
                 OutlinedTextField(
                     value = noteText,
                     onValueChange = { noteText = it },
-                    placeholder = { Text("Effort, RIR, setup, form, or discomfort...") },
+                    placeholder = { Text("Effort, RIR, setup, form, or discomfort…") },
                     singleLine = false,
                     minLines = 3,
                     maxLines = 5,
+                    shape = MaterialTheme.shapes.small,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -82,7 +87,7 @@ fun ExerciseNoteDialog(
                     val zone = ZoneId.systemDefault()
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "Saved in history",
+                            text = "Recent notes",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -92,22 +97,24 @@ fun ExerciseNoteDialog(
                             ).format(recentNoteDateFormatter)
                             val meta = if (saved.setting.isNotBlank()) "$dateLabel · ${saved.setting}" else dateLabel
                             Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = MaterialTheme.shapes.small,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        meta,
+                                        text = meta,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        saved.note,
-                                        style = MaterialTheme.typography.bodySmall
+                                        text = saved.note,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }

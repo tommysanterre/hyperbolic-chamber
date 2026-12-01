@@ -7,7 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,28 +28,37 @@ class PermissionsRationaleActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             HyperbolicTheme {
-                Scaffold { padding ->
+                Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .widthIn(max = 680.dp)
                             .padding(padding)
-                            .padding(24.dp),
+                            .padding(horizontal = 20.dp, vertical = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
-                            "Health Connect Privacy",
-                            style = MaterialTheme.typography.headlineSmall
+                            text = "Health Connect Privacy",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            "Hyperbolic Time Chamber reads your cardio workouts, heart rate, distance, and calories from Health Connect solely to log your sessions automatically inside this offline app.",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            "All health data stays strictly on your device in the app's local database. Nothing is uploaded, shared, or sent to any server unless you explicitly tap Copy history to copy your own Markdown summary.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Button(onClick = { finish() }) {
+                        ChamberSectionCard {
+                            Text(
+                                text = "Hyperbolic Time Chamber reads your cardio workouts, heart rate, distance, and calories from Health Connect solely to log your sessions automatically inside this offline app.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "All health data stays strictly on your device in the app's local database. Nothing is uploaded, shared, or sent to any server unless you explicitly tap Copy history to copy your own Markdown summary.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Button(
+                            onClick = { finish() },
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
                             Text("Close")
                         }
                     }

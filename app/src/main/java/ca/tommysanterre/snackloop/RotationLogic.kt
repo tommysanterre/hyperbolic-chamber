@@ -15,7 +15,8 @@ fun nextWorkoutDayStart(time: ZonedDateTime): ZonedDateTime =
 data class RotationState(
     val currentIndex: Int,
     val rotationsOnDate: Int,
-    val completedRotations: Int
+    val completedRotations: Int,
+    val exercisesInCurrentLoop: Int = 0
 )
 
 /** Reconstructs the queue and completed rotations exclusively from persisted history. */
@@ -25,7 +26,7 @@ fun rotationState(
     zoneId: ZoneId,
     exercises: List<Exercise> = RoutineCatalog.exercises
 ): RotationState {
-    if (exercises.isEmpty()) return RotationState(0, 0, 0)
+    if (exercises.isEmpty()) return RotationState(0, 0, 0, 0)
     var expectedIndex = 0
     var currentIndex = 0
     var rotationsOnDate = 0
@@ -59,5 +60,6 @@ fun rotationState(
             }
         }
 
-    return RotationState(currentIndex, rotationsOnDate, completedRotations)
+    val currentLoopProgress = if (activeDate == date) exercisesInLoop else 0
+    return RotationState(currentIndex, rotationsOnDate, completedRotations, currentLoopProgress)
 }

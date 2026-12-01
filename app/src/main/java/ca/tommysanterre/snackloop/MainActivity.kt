@@ -10,25 +10,80 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
-import androidx.core.net.toUri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
@@ -36,7 +91,17 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 
-private enum class AppTab { SNACKS, STRENGTH, CARDIO }
+private enum class AppTab(val label: String) {
+    SNACKS("Snacks"),
+    STRENGTH("Strength"),
+    CARDIO("Cardio");
+
+    fun icon(): ImageVector = when (this) {
+        SNACKS -> AppIcons.Loop
+        STRENGTH -> AppIcons.Dumbbell
+        CARDIO -> AppIcons.HeartPulse
+    }
+}
 
 class MainActivity : ComponentActivity() {
     private lateinit var mainViewModel: MainViewModel
@@ -216,6 +281,24 @@ fun HyperbolicApp(
         }
     }
 
+    val copyHistoryAction: () -> Unit = {
+        val report = historyExport(
+            completions = state.completions,
+            strengthSessions = state.strengthSessions,
+            strengthSetLogs = state.strengthSetLogs,
+            exerciseNotes = state.exerciseNotes,
+            cardioSessions = state.cardioSessions
+        )
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(ClipData.newPlainText("Workout history", report))
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(
+                if (clipboard != null) "History copied" else "Clipboard unavailable"
+            )
+        }
+    }
+
     val openReleasePage: (String) -> Unit = { releaseUrl ->
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, releaseUrl.toUri()))
@@ -264,144 +347,121 @@ fun HyperbolicApp(
         return
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            Surface {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+    val subtitle = when (selectedTab) {
+        AppTab.SNACKS -> "Daily rotation · ${state.currentIndex + 1} of ${RoutineCatalog.exercises.size}"
+        AppTab.STRENGTH -> state.activeStrength?.let {
+            "${it.template.name} in progress"
+        } ?: if (state.completedStrengthSessions == 1) {
+            "1 strength session"
+        } else {
+            "${state.completedStrengthSessions} strength sessions"
+        }
+        AppTab.CARDIO -> if (state.healthConnect.isSyncing) {
+            "Syncing from Health Connect…"
+        } else if (state.cardioSessions.size == 1) {
+            "1 cardio session"
+        } else {
+            "${state.cardioSessions.size} cardio sessions"
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= 600.dp
+
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                ChamberTopBar(
+                    subtitle = subtitle,
+                    superSaiyan = state.superSaiyanUnlocked,
+                    canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
+                    onCopyHistory = copyHistoryAction
+                )
+            },
+            bottomBar = {
+                if (!useNavRail) {
+                    ChamberBottomNavBar(
+                        selectedTab = selectedTab,
+                        hasActiveStrength = state.activeStrength != null,
+                        onSelectTab = { selectedTab = it }
+                    )
+                }
+            }
+        ) { padding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                if (useNavRail) {
+                    ChamberNavigationRail(
+                        selectedTab = selectedTab,
+                        hasActiveStrength = state.activeStrength != null,
+                        onSelectTab = { selectedTab = it }
+                    )
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.TopCenter
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .heightIn(min = 68.dp)
-                            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                "Hyperbolic Time Chamber",
-                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp)
-                            )
-                            Text(
-                                when (selectedTab) {
-                                    AppTab.SNACKS -> "\u21BB ${state.rotationsToday} today"
-                                    AppTab.STRENGTH -> state.activeStrength?.let {
-                                        "${it.template.name} in progress"
-                                    } ?: if (state.completedStrengthSessions == 1) {
-                                        "1 strength session"
-                                    } else {
-                                        "${state.completedStrengthSessions} strength sessions"
-                                    }
-                                    AppTab.CARDIO -> if (state.healthConnect.isSyncing) {
-                                        "Syncing from Health Connect…"
-                                    } else if (state.cardioSessions.size == 1) {
-                                        "1 cardio session"
-                                    } else {
-                                        "${state.cardioSessions.size} cardio sessions"
-                                    }
+                    val contentModifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 680.dp)
+
+                    when (selectedTab) {
+                        AppTab.SNACKS -> {
+                            val zone = ZoneId.systemDefault()
+                            val recentNotes = remember(state.exerciseNotes, exercise.id) {
+                                state.exerciseNotes.filter { it.exerciseId == exercise.id }
+                            }
+                            val todayNoteCount = remember(recentNotes, state.workoutDay) {
+                                recentNotes.count {
+                                    workoutDate(Instant.ofEpochMilli(it.createdAt).atZone(zone)) == state.workoutDay
+                                }
+                            }
+                            ExerciseScreen(
+                                exercise = exercise,
+                                completedInLoop = state.exercisesInCurrentLoop,
+                                totalInLoop = RoutineCatalog.exercises.size,
+                                rotationsToday = state.rotationsToday,
+                                superSaiyan = state.superSaiyanUnlocked,
+                                canUndo = state.completions.isNotEmpty() && !state.storageUnavailable,
+                                storageUnavailable = state.storageUnavailable,
+                                recentNotes = recentNotes,
+                                todayNoteCount = todayNoteCount,
+                                onComplete = vm::complete,
+                                onUndo = vm::undo,
+                                onAddNote = { note ->
+                                    saveExerciseNote(exercise.id, exercise.name, note, null, "")
                                 },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                modifier = contentModifier
                             )
                         }
-                        TextButton(
-                            onClick = {
-                                val report = historyExport(
-                                    completions = state.completions,
-                                    strengthSessions = state.strengthSessions,
-                                    strengthSetLogs = state.strengthSetLogs,
-                                    exerciseNotes = state.exerciseNotes,
-                                    cardioSessions = state.cardioSessions
-                                )
-                                val clipboard = context.getSystemService(ClipboardManager::class.java)
-                                clipboard?.setPrimaryClip(ClipData.newPlainText("Workout history", report))
-                                scope.launch {
-                                    snackbarHostState.currentSnackbarData?.dismiss()
-                                    snackbarHostState.showSnackbar(
-                                        if (clipboard != null) "History copied" else "Clipboard unavailable"
-                                    )
-                                }
-                            },
-                            enabled = state.hasAnyHistory && !state.storageUnavailable
-                        ) { Text("Copy history") }
-                    }
-                    PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
-                        Tab(
-                            selected = selectedTab == AppTab.SNACKS,
-                            onClick = { selectedTab = AppTab.SNACKS },
-                            text = { Text("Snacks") }
+                        AppTab.STRENGTH -> StrengthTabScreen(
+                            state = state,
+                            onStartSession = vm::startStrengthSession,
+                            onBeginWorkingSets = vm::beginStrengthWorkingSets,
+                            onRecordSet = vm::recordStrengthSet,
+                            onUndoSet = vm::undoStrengthSet,
+                            onAbandonSession = vm::abandonStrengthSession,
+                            onFinishSession = vm::finishStrengthSession,
+                            onAddExerciseNote = saveExerciseNote,
+                            modifier = contentModifier
                         )
-                        Tab(
-                            selected = selectedTab == AppTab.STRENGTH,
-                            onClick = { selectedTab = AppTab.STRENGTH },
-                            text = {
-                                Text(
-                                    if (state.activeStrength != null) "Strength \u2022" else "Strength"
-                                )
-                            }
-                        )
-                        Tab(
-                            selected = selectedTab == AppTab.CARDIO,
-                            onClick = { selectedTab = AppTab.CARDIO },
-                            text = { Text("Cardio") }
+                        AppTab.CARDIO -> CardioTabScreen(
+                            state = state,
+                            onRefreshHealthConnect = vm::refreshHealthConnect,
+                            onSyncHealthConnect = vm::syncHealthConnect,
+                            onUpdateSessionDetails = vm::updateCardioDetails,
+                            onAddManualSession = vm::addManualCardioSession,
+                            onDeleteSession = vm::deleteCardioSession,
+                            modifier = contentModifier
                         )
                     }
                 }
             }
-        }
-    ) { padding ->
-        when (selectedTab) {
-            AppTab.SNACKS -> {
-                val zone = ZoneId.systemDefault()
-                val recentNotes = remember(state.exerciseNotes, exercise.id) {
-                    state.exerciseNotes.filter { it.exerciseId == exercise.id }
-                }
-                val todayNoteCount = remember(recentNotes, state.workoutDay) {
-                    recentNotes.count {
-                        workoutDate(Instant.ofEpochMilli(it.createdAt).atZone(zone)) == state.workoutDay
-                    }
-                }
-                ExerciseScreen(
-                    exercise = exercise,
-                    superSaiyan = state.superSaiyanUnlocked,
-                    canUndo = state.completions.isNotEmpty() && !state.storageUnavailable,
-                    storageUnavailable = state.storageUnavailable,
-                    recentNotes = recentNotes,
-                    todayNoteCount = todayNoteCount,
-                    onComplete = vm::complete,
-                    onUndo = vm::undo,
-                    onAddNote = { note ->
-                        saveExerciseNote(exercise.id, exercise.name, note, null, "")
-                    },
-                    modifier = Modifier.padding(padding)
-                )
-            }
-            AppTab.STRENGTH -> StrengthTabScreen(
-                state = state,
-                onStartSession = vm::startStrengthSession,
-                onBeginWorkingSets = vm::beginStrengthWorkingSets,
-                onRecordSet = vm::recordStrengthSet,
-                onUndoSet = vm::undoStrengthSet,
-                onAbandonSession = vm::abandonStrengthSession,
-                onFinishSession = vm::finishStrengthSession,
-                onAddExerciseNote = saveExerciseNote,
-                modifier = Modifier.padding(padding)
-            )
-            AppTab.CARDIO -> CardioTabScreen(
-                state = state,
-                onRefreshHealthConnect = vm::refreshHealthConnect,
-                onSyncHealthConnect = vm::syncHealthConnect,
-                onUpdateSessionDetails = vm::updateCardioDetails,
-                onAddManualSession = vm::addManualCardioSession,
-                onDeleteSession = vm::deleteCardioSession,
-                modifier = Modifier.padding(padding)
-            )
         }
     }
 
@@ -434,6 +494,187 @@ fun HyperbolicApp(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun ChamberTopBar(
+    subtitle: String,
+    superSaiyan: Boolean,
+    canCopyHistory: Boolean,
+    onCopyHistory: () -> Unit
+) {
+    val chamber = ChamberTheme.extended
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                ) {
+                    Text(
+                        text = "Hyperbolic Time Chamber",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (superSaiyan) {
+                            Icon(
+                                imageVector = AppIcons.Spark,
+                                contentDescription = "Super Saiyan unlocked",
+                                tint = chamber.kiGold,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = onCopyHistory,
+                    enabled = canCopyHistory,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Copy,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.size(6.dp))
+                    Text("Copy history", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+@Composable
+private fun ChamberBottomNavBar(
+    selectedTab: AppTab,
+    hasActiveStrength: Boolean,
+    onSelectTab: (AppTab) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 0.dp
+        ) {
+            AppTab.entries.forEach { tab ->
+                val selected = selectedTab == tab
+                val showActiveDot = tab == AppTab.STRENGTH && hasActiveStrength
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { onSelectTab(tab) },
+                    icon = {
+                        Box(contentAlignment = Alignment.TopEnd) {
+                            Icon(
+                                imageVector = tab.icon(),
+                                contentDescription = tab.label,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            if (showActiveDot) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(ChamberTheme.extended.kiGold)
+                                )
+                            }
+                        }
+                    },
+                    label = {
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChamberNavigationRail(
+    selectedTab: AppTab,
+    hasActiveStrength: Boolean,
+    onSelectTab: (AppTab) -> Unit
+) {
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxHeight()
+    ) {
+        Spacer(Modifier.height(12.dp))
+        AppTab.entries.forEach { tab ->
+            val selected = selectedTab == tab
+            val showActiveDot = tab == AppTab.STRENGTH && hasActiveStrength
+            NavigationRailItem(
+                selected = selected,
+                onClick = { onSelectTab(tab) },
+                icon = {
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(
+                            imageVector = tab.icon(),
+                            contentDescription = tab.label,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        if (showActiveDot) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(ChamberTheme.extended.kiGold)
+                            )
+                        }
+                    }
+                },
+                label = {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+        }
+    }
+}
+
+@Composable
 private fun AppUpdateDialog(
     updateState: AppUpdateUiState,
     onOpenInstallPermissionSettings: (AvailableUpdate) -> Unit,
@@ -442,6 +683,7 @@ private fun AppUpdateDialog(
     onDismiss: () -> Unit,
     onOpenReleasePage: (String) -> Unit
 ) {
+    val dialogContainer = MaterialTheme.colorScheme.surfaceContainerLow
     when (updateState) {
         AppUpdateUiState.Idle,
         is AppUpdateUiState.Available -> Unit
@@ -450,6 +692,7 @@ private fun AppUpdateDialog(
             val update = updateState.update
             AlertDialog(
                 onDismissRequest = onDismiss,
+                containerColor = dialogContainer,
                 title = { Text("Allow app updates") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -494,6 +737,7 @@ private fun AppUpdateDialog(
             }
             AlertDialog(
                 onDismissRequest = {},
+                containerColor = dialogContainer,
                 title = { Text("Updating to ${updateState.update.version}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -505,7 +749,10 @@ private fun AppUpdateDialog(
                         } else {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
-                        Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            statusText,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
+                        )
                     }
                 },
                 confirmButton = {},
@@ -520,6 +767,7 @@ private fun AppUpdateDialog(
         is AppUpdateUiState.Staging -> {
             AlertDialog(
                 onDismissRequest = {},
+                containerColor = dialogContainer,
                 title = { Text("Updating to ${updateState.update.version}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -539,6 +787,7 @@ private fun AppUpdateDialog(
         is AppUpdateUiState.AwaitingConfirmation -> {
             AlertDialog(
                 onDismissRequest = {},
+                containerColor = dialogContainer,
                 title = { Text("Updating to ${updateState.update.version}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -562,6 +811,7 @@ private fun AppUpdateDialog(
             val update = updateState.update
             AlertDialog(
                 onDismissRequest = onDismiss,
+                containerColor = dialogContainer,
                 title = { Text("Update failed") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -592,6 +842,9 @@ private fun AppUpdateDialog(
 @Composable
 private fun ExerciseScreen(
     exercise: Exercise,
+    completedInLoop: Int,
+    totalInLoop: Int,
+    rotationsToday: Int,
     superSaiyan: Boolean,
     canUndo: Boolean,
     storageUnavailable: Boolean,
@@ -602,9 +855,10 @@ private fun ExerciseScreen(
     onAddNote: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val reduceMotion = remember(context) { isReduceMotionEnabled(context) }
     var submitting by remember(exercise.id) { mutableStateOf(false) }
     var showNoteDialog by rememberSaveable(exercise.id) { mutableStateOf(false) }
-    val amounts = exercise.recordingAmounts()
     val instructionsScrollState = rememberScrollState()
     LaunchedEffect(exercise.id) { instructionsScrollState.scrollTo(0) }
 
@@ -620,68 +874,136 @@ private fun ExerciseScreen(
         )
     }
 
-    Column(modifier.fillMaxSize().padding(24.dp)) {
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(instructionsScrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+    Column(modifier = modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = exercise,
+            transitionSpec = {
+                val duration = if (reduceMotion) 0 else 180
+                fadeIn(tween(duration)) togetherWith fadeOut(tween(duration / 2))
+            },
+            label = "snack_exercise_transition",
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) { current ->
+            val amounts = current.recordingAmounts()
             Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(instructionsScrollState)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(exercise.name, style = MaterialTheme.typography.displaySmall)
-                Text("Target  ${exercise.target}", style = MaterialTheme.typography.titleMedium)
-                MovementDiagram(exercise, superSaiyan)
-                Text(exercise.description, style = MaterialTheme.typography.bodyLarge)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(exercise.unit.inputLabel(), style = MaterialTheme.typography.titleMedium)
-                Text("Tap a number to record and move on, or 0 to skip", style = MaterialTheme.typography.bodyMedium)
-            }
-            amounts.chunked(4).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { amount ->
-                        FilledTonalButton(
-                            onClick = {
-                                if (!submitting && !storageUnavailable) {
-                                    submitting = true
-                                    onComplete(amount)
-                                }
-                            },
-                            enabled = !storageUnavailable && !submitting,
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics {
-                                contentDescription = exercise.recordingActionDescription(amount)
-                            }
-                        ) {
-                            Text(amount.toString(), style = MaterialTheme.typography.titleLarge)
-                        }
+                ChamberLoopMeter(
+                    completedInLoop = completedInLoop,
+                    totalInLoop = totalInLoop,
+                    rotationsToday = rotationsToday,
+                    superSaiyan = superSaiyan
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = current.name,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    StatusPill(
+                        text = "Target  ${current.target}",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+
+                MovementDiagram(current, superSaiyan)
+
+                Text(
+                    text = current.description,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = current.unit.inputLabel(),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Tap an amount to log and advance, or 0 to skip",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                    AmountKeyGrid(
+                        amounts = amounts,
+                        enabled = !storageUnavailable && !submitting,
+                        actionDescription = current::recordingActionDescription,
+                        onSelect = { amount ->
+                            if (!submitting && !storageUnavailable) {
+                                submitting = true
+                                onComplete(amount)
+                            }
+                        }
+                    )
+                }
+
+                if (storageUnavailable) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Your saved history couldn't be opened. Hyperbolic Time Chamber will stay open, but recording is unavailable. Try restarting the app.",
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
                 }
             }
-            if (storageUnavailable) {
-                Text(
-                    "Your saved history couldn't be opened. Hyperbolic Time Chamber will stay open, but recording is unavailable. Try restarting the app.",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
         }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onUndo, enabled = canUndo) { Text("Undo last") }
+            TextButton(
+                onClick = onUndo,
+                enabled = canUndo,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Icon(
+                    imageVector = AppIcons.Undo,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.size(6.dp))
+                Text("Undo last")
+            }
             OutlinedButton(
                 onClick = { showNoteDialog = true },
                 enabled = !storageUnavailable,
-                modifier = Modifier.semantics {
-                    contentDescription = "Add note for ${exercise.name}"
-                }
+                shape = MaterialTheme.shapes.small,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .semantics {
+                        contentDescription = "Add note for ${exercise.name}"
+                    }
             ) {
-                Text(if (todayNoteCount > 0) "Add note ($todayNoteCount)" else "Add note")
+                Icon(
+                    imageVector = AppIcons.Note,
+                    contentDescription = null,
+                    modifier = Modifier.size(17.dp)
+                )
+                Spacer(Modifier.size(6.dp))
+                Text(if (todayNoteCount > 0) "Note ($todayNoteCount)" else "Add note")
             }
         }
     }
