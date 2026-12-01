@@ -66,7 +66,7 @@ The app uses a single Kami Tower inspired launcher icon. The package name and si
 
 Download the versioned APK, such as `Hyperbolic-Time-Chamber-v0.3.11.apk`, from the [latest release](https://github.com/tommysanterre/hyperbolic-chamber/releases/latest) for installs and updates; there is no need to open Actions or extract an artifact ZIP. Releases contain a signed APK built from the tagged commit. CI uses the same signing key and assigns an Android `versionCode` based on the workflow run number, so newer builds can update existing installations while keeping saved history. The workflow fails instead of publishing an unsigned update if signing is not configured.
 
-On launch, the app checks the public GitHub Releases API and shows a dismissible prompt only when the latest published release has a newer version than the installed app. The prompt opens that release in a browser. If the check cannot reach GitHub, the app continues normally and tries again on the next launch. Installing the APK remains a manual step.
+On launch, the app checks the public GitHub Releases API and shows a dismissible prompt only when the latest published release has a newer version than the installed app. Tapping **Update** downloads the signed release APK directly inside the app (verifying its SHA-256 digest and HTTPS GitHub origin) and installs it through Android's `PackageInstaller`—requesting Android's one-time "Install unknown apps" permission the first time, with a browser fallback to the release page if needed. Once installed, the app reopens into the new version and cleans up the cached APK. If the check cannot reach GitHub, the app continues normally and tries again on the next launch.
 
 ### Publish a release
 

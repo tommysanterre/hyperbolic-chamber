@@ -4,15 +4,21 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -47,6 +53,13 @@ data class UiState(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val storageUnavailable = MutableStateFlow(false)
     private val pendingTransformation = MutableStateFlow<TransformationCelebration?>(null)
+    private val _updateState = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
+    val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
+    private val _updateMessage = MutableStateFlow<String?>(null)
+    val updateMessage: StateFlow<String?> = _updateMessage.asStateFlow()
+    private var updateCheckStarted = false
+    private var activeUpdate: AvailableUpdate? = null
+    private var updateJob: Job? = null
     private val healthConnectState = MutableStateFlow(
         HealthConnectUiState(availability = HealthConnectCardioSync.availability(application))
     )
@@ -460,6 +473,163 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val dao = cardioDao ?: error("Cardio storage is unavailable")
                 dao.deleteById(sessionId)
             }.onFailure(::reportStorageFailure)
+        }
+    }
+
+    fun checkForAppUpdate() {
+        if (updateCheckStarted) return
+        updateCheckStarted = true
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val update = checkForUpdate(app)
+            if (update == null) {
+                withContext(Dispatchers.IO) { cleanupCachedUpdateApks(app) }
+                return@launch
+            }
+            activeUpdate = update
+            withContext(Dispatchers.IO) {
+                cleanupCachedUpdateApks(app, keepFileName = cachedApkFileName(update.version))
+            }
+            if (update.canInstallInApp &&
+                consumePendingInstallPermission(app, update.version) &&
+                canRequestPackageInstalls(app)
+            ) {
+                startInAppUpdate(update)
+            } else {
+                _updateState.value = AppUpdateUiState.Available(update)
+            }
+        }
+    }
+
+    fun requestAppUpdate(update: AvailableUpdate) {
+        activeUpdate = update
+        val app = getApplication<Application>()
+        if (!update.canInstallInApp) return
+        if (!canRequestPackageInstalls(app)) {
+            _updateState.value = AppUpdateUiState.PermissionNeeded(update)
+            return
+        }
+        startInAppUpdate(update)
+    }
+
+    fun onInstallPermissionSettingsOpened(update: AvailableUpdate) {
+        activeUpdate = update
+        markPendingInstallPermission(getApplication(), update.version)
+    }
+
+    fun onInstallPermissionResult() {
+        val current = _updateState.value as? AppUpdateUiState.PermissionNeeded ?: return
+        val app = getApplication<Application>()
+        clearPendingInstallPermission(app)
+        if (canRequestPackageInstalls(app)) {
+            startInAppUpdate(current.update)
+        } else {
+            _updateState.value = AppUpdateUiState.PermissionNeeded(
+                update = current.update,
+                retryAfterSettings = true
+            )
+        }
+    }
+
+    fun cancelAppUpdate() {
+        updateJob?.cancel()
+        updateJob = null
+        val app = getApplication<Application>()
+        clearPendingInstallPermission(app)
+        val current = _updateState.value
+        if (current is AppUpdateUiState.AwaitingConfirmation) {
+            abandonInstallSession(app, current.sessionId)
+        }
+        _updateState.value = AppUpdateUiState.Idle
+    }
+
+    fun dismissUpdatePrompt() {
+        if (_updateState.value is AppUpdateUiState.Available ||
+            _updateState.value is AppUpdateUiState.PermissionNeeded ||
+            _updateState.value is AppUpdateUiState.Failed
+        ) {
+            clearPendingInstallPermission(getApplication())
+            _updateState.value = AppUpdateUiState.Idle
+        }
+    }
+
+    fun onPackageInstallResult(result: PackageInstallResult) {
+        val app = getApplication<Application>()
+        when (result) {
+            is PackageInstallResult.PendingUserAction -> {
+                val update = activeUpdate
+                if (update != null &&
+                    (_updateState.value is AppUpdateUiState.Staging ||
+                        _updateState.value is AppUpdateUiState.AwaitingConfirmation)
+                ) {
+                    _updateState.value = AppUpdateUiState.AwaitingConfirmation(update, result.sessionId)
+                }
+            }
+            is PackageInstallResult.Success -> {
+                updateJob?.cancel()
+                updateJob = null
+                clearPendingInstallPermission(app)
+                viewModelScope.launch(Dispatchers.IO) { cleanupCachedUpdateApks(app) }
+                _updateState.value = AppUpdateUiState.Idle
+                val version = installedVersionName(app)?.removePrefix("v")
+                _updateMessage.value = if (version != null) "Updated to v$version" else "Update installed"
+            }
+            is PackageInstallResult.Cancelled -> {
+                updateJob?.cancel()
+                updateJob = null
+                _updateState.value = AppUpdateUiState.Idle
+                _updateMessage.value = "Update cancelled"
+            }
+            is PackageInstallResult.Failure -> {
+                updateJob?.cancel()
+                updateJob = null
+                val update = activeUpdate
+                if (update != null) {
+                    _updateState.value = AppUpdateUiState.Failed(update, result.message)
+                } else {
+                    _updateState.value = AppUpdateUiState.Idle
+                    _updateMessage.value = result.message
+                }
+            }
+        }
+    }
+
+    fun consumeUpdateMessage() {
+        _updateMessage.value = null
+    }
+
+    private fun startInAppUpdate(update: AvailableUpdate) {
+        activeUpdate = update
+        updateJob?.cancel()
+        val app = getApplication<Application>()
+        updateJob = viewModelScope.launch {
+            try {
+                _updateState.value = AppUpdateUiState.Downloading(
+                    update = update,
+                    downloadedBytes = 0L,
+                    totalBytes = update.apkSizeBytes
+                )
+                val apkFile = downloadUpdateApk(app, update) { downloaded, total ->
+                    _updateState.value = AppUpdateUiState.Downloading(
+                        update = update,
+                        downloadedBytes = downloaded,
+                        totalBytes = total
+                    )
+                }
+                _updateState.value = AppUpdateUiState.Staging(update)
+                val sessionId = commitPackageInstall(app, apkFile)
+                if (_updateState.value is AppUpdateUiState.Staging) {
+                    _updateState.value = AppUpdateUiState.AwaitingConfirmation(update, sessionId)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                Log.e(TAG, "In-app update failed", error)
+                _updateState.value = AppUpdateUiState.Failed(
+                    update = update,
+                    message = formatDownloadFailureMessage(error)
+                )
+            }
         }
     }
 

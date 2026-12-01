@@ -6,14 +6,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
+import androidx.core.net.toUri
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -36,11 +39,16 @@ import java.time.ZoneId
 private enum class AppTab { SNACKS, STRENGTH, CARDIO }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var mainViewModel: MainViewModel
     private var inPipMode by mutableStateOf(false)
     private var restTimerRunning by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        mainViewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        if (savedInstanceState == null) {
+            handleInstallResultIntent(intent)
+        }
         inPipMode = isInPictureInPictureMode
         updateKeepScreenOn()
         updatePipParams()
@@ -52,6 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HyperbolicTheme {
                 HyperbolicApp(
+                    vm = mainViewModel,
                     isInPictureInPictureMode = inPipMode,
                     onRestTimerRunningChanged = { running ->
                         if (restTimerRunning != running) {
@@ -62,6 +71,44 @@ class MainActivity : ComponentActivity() {
                     }
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleInstallResultIntent(intent)
+    }
+
+    private fun handleInstallResultIntent(intent: Intent?) {
+        val result = parsePackageInstallResult(intent) ?: return
+        intent?.action = null
+        if (result is PackageInstallResult.PendingUserAction) {
+            val confirmIntent = result.confirmIntent
+            if (confirmIntent != null) {
+                try {
+                    startActivity(confirmIntent)
+                    mainViewModel.onPackageInstallResult(result)
+                } catch (_: ActivityNotFoundException) {
+                    mainViewModel.onPackageInstallResult(
+                        PackageInstallResult.Failure(
+                            sessionId = result.sessionId,
+                            status = -1,
+                            message = "Android couldn't open the update installer."
+                        )
+                    )
+                }
+            } else {
+                mainViewModel.onPackageInstallResult(
+                    PackageInstallResult.Failure(
+                        sessionId = result.sessionId,
+                        status = -1,
+                        message = "Android couldn't open the update installer."
+                    )
+                )
+            }
+        } else {
+            mainViewModel.onPackageInstallResult(result)
         }
     }
 
@@ -119,7 +166,14 @@ fun HyperbolicApp(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by vm.state.collectAsState()
+    val updateState by vm.updateState.collectAsState()
+    val updateMessage by vm.updateMessage.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val unknownSourcesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        vm.onInstallPermissionResult()
+    }
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.SNACKS) }
     val exercise = RoutineCatalog.exerciseAt(state.currentIndex)
     val restTimer = remember(state.activeStrength) { activeRestTimer(state.activeStrength) }
@@ -162,20 +216,46 @@ fun HyperbolicApp(
         }
     }
 
-    LaunchedEffect(context, snackbarHostState) {
-        val update = checkForUpdate(context) ?: return@LaunchedEffect
+    val openReleasePage: (String) -> Unit = { releaseUrl ->
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, releaseUrl.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar("No browser found to open the release")
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        vm.checkForAppUpdate()
+    }
+
+    LaunchedEffect(updateMessage) {
+        val message = updateMessage ?: return@LaunchedEffect
+        snackbarHostState.currentSnackbarData?.dismiss()
+        snackbarHostState.showSnackbar(message)
+        vm.consumeUpdateMessage()
+    }
+
+    LaunchedEffect(updateState) {
+        val available = updateState as? AppUpdateUiState.Available ?: return@LaunchedEffect
+        val update = available.update
         val result = snackbarHostState.showSnackbar(
             message = "New version ${update.version} available",
-            actionLabel = "View release",
+            actionLabel = if (update.canInstallInApp) "Update" else "View release",
             withDismissAction = true,
             duration = SnackbarDuration.Indefinite
         )
         if (result == SnackbarResult.ActionPerformed) {
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
-            } catch (_: ActivityNotFoundException) {
-                snackbarHostState.showSnackbar("No browser found to open the release")
+            if (update.canInstallInApp) {
+                vm.requestAppUpdate(update)
+            } else {
+                vm.dismissUpdatePrompt()
+                openReleasePage(update.releaseUrl)
             }
+        } else {
+            vm.dismissUpdatePrompt()
         }
     }
 
@@ -330,6 +410,182 @@ fun HyperbolicApp(
             celebration = celebration,
             onDismiss = vm::dismissTransformation
         )
+    }
+
+    AppUpdateDialog(
+        updateState = updateState,
+        onOpenInstallPermissionSettings = { update ->
+            vm.onInstallPermissionSettingsOpened(update)
+            try {
+                unknownSourcesLauncher.launch(unknownSourcesSettingsIntent(context))
+            } catch (_: ActivityNotFoundException) {
+                vm.dismissUpdatePrompt()
+                openReleasePage(update.releaseUrl)
+            }
+        },
+        onRetry = vm::requestAppUpdate,
+        onCancel = vm::cancelAppUpdate,
+        onDismiss = vm::dismissUpdatePrompt,
+        onOpenReleasePage = { releaseUrl ->
+            vm.dismissUpdatePrompt()
+            openReleasePage(releaseUrl)
+        }
+    )
+}
+
+@Composable
+private fun AppUpdateDialog(
+    updateState: AppUpdateUiState,
+    onOpenInstallPermissionSettings: (AvailableUpdate) -> Unit,
+    onRetry: (AvailableUpdate) -> Unit,
+    onCancel: () -> Unit,
+    onDismiss: () -> Unit,
+    onOpenReleasePage: (String) -> Unit
+) {
+    when (updateState) {
+        AppUpdateUiState.Idle,
+        is AppUpdateUiState.Available -> Unit
+
+        is AppUpdateUiState.PermissionNeeded -> {
+            val update = updateState.update
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text("Allow app updates") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            if (updateState.retryAfterSettings) {
+                                "Install permission is still turned off. Enable \"Allow from this source\" in Settings to install ${update.version} directly."
+                            } else {
+                                "Android needs one-time permission for Hyperbolic Time Chamber to install updates directly. Enable \"Allow from this source\", then return here to install ${update.version}."
+                            }
+                        )
+                        TextButton(
+                            onClick = { onOpenReleasePage(update.releaseUrl) },
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text("Or open GitHub release page")
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = { onOpenInstallPermissionSettings(update) }) {
+                        Text("Open settings")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismiss) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+
+        is AppUpdateUiState.Downloading -> {
+            val total = updateState.totalBytes?.takeIf { it > 0L }
+            val progress = total?.let { (updateState.downloadedBytes.toFloat() / it.toFloat()).coerceIn(0f, 1f) }
+            val statusText = if (total != null && progress != null) {
+                val percent = (progress * 100).toInt()
+                "Downloading… ${formatBytes(updateState.downloadedBytes)} / ${formatBytes(total)} ($percent%)"
+            } else if (updateState.downloadedBytes > 0L) {
+                "Downloading… ${formatBytes(updateState.downloadedBytes)}"
+            } else {
+                "Connecting…"
+            }
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Updating to ${updateState.update.version}") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (progress != null) {
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = onCancel) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+
+        is AppUpdateUiState.Staging -> {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Updating to ${updateState.update.version}") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text("Preparing update…", style = MaterialTheme.typography.bodyMedium)
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = onCancel) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+
+        is AppUpdateUiState.AwaitingConfirmation -> {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Updating to ${updateState.update.version}") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text(
+                            "Confirm the update in Android's prompt to finish installing.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = onCancel) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+
+        is AppUpdateUiState.Failed -> {
+            val update = updateState.update
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text("Update failed") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(updateState.message)
+                        TextButton(
+                            onClick = { onOpenReleasePage(update.releaseUrl) },
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text("Open release page")
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = { onRetry(update) }) {
+                        Text("Try again")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismiss) {
+                        Text("Close")
+                    }
+                }
+            )
+        }
     }
 }
 
