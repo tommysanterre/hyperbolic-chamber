@@ -16,14 +16,14 @@ class HistoryExportTest {
             entry(1, "scapular_pullups", 3),
             entry(2, "scapular_pullups", 0),
             entry(3, "scapular_pullups", 5),
-            entry(4, "hip_flexor", 25)
+            entry(4, "lunge_hamstring_rock_back", 6)
         ), now)
 
         assertTrue(report.contains("Completed movements: 3. Skips: 1. Days with a completed movement: 1."))
         assertTrue(report.contains("| Scapular pull-ups | reps | 2 | 1 | 4.0 | 3–5 |"))
         assertTrue(report.contains("2026-11-26: 3; 2026-11-26: skip; 2026-11-26: 5"))
-        assertTrue(report.contains("| Hip-flexor stretch | seconds per side | 1 | 0 | 25.0 | 25–25 |"))
-        assertTrue(report.contains("| Squats | reps | 0 | 0 | — | — | — |"))
+        assertTrue(report.contains("| Kneeling lunge → hamstring rock-back | reps per side | 1 | 0 | 6.0 | 6–6 |"))
+        assertTrue(report.contains("| 90/90 hip switches | reps | 0 | 0 | — | — | — |"))
     }
 
     @Test

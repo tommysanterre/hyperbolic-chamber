@@ -38,3 +38,10 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
 - **Duration / Feel:** ~25 min (18 of 18 working sets completed; app displayed `~2531 min` due to stale session start timestamp before Set 1).
 - **Work completed:** Full Strength A (18/18 sets) completed via app; individual reps/settings not yet exported.
 - **Notes / Next time:** Share the app's **Copy history** export whenever ready so we can record exact starting settings/reps in [training-plan.md](training-plan.md). Next strength session is **Strength B**.
+
+### 2026-11-30 — Coaching Adjustment (Daily Movement Snack Loop)
+- **Context:** Athlete confirmed priority on usable functional strength paired with active mobility (GMB-style efficiency).
+- **Plan updates in [training-plan.md](training-plan.md):**
+  - Upgraded Snack #6 (`Hip-flexor stretch`) → **Kneeling lunge → hamstring rock-back** (`5–6 slow cycles per side`, using foam knee pad or floor) to cover hip flexors, hamstrings, and calves actively in the same slot.
+  - Swapped Snack #7 (`Squats`) → **90/90 hip switches** (`6–8 slow reps`) to remove squat redundancy and add active hip internal/external rotation.
+- **Notes / Next time:** App snack routine synced to Routine v6 with matching Vegeta base and Super Saiyan artwork, updated unit tests, and preserved saved strength/note history.

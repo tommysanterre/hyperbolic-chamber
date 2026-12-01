@@ -14,8 +14,8 @@ class ExerciseTest {
             "band_pull_aparts" to listOf(0) + (5..15).toList(),
             "three_point_bridge" to listOf(0, 3, 4, 5),
             "scapular_pullups" to (0..8).toList(),
-            "hip_flexor" to listOf(0, 5, 10, 15, 20, 25, 30),
-            "squats" to listOf(0) + (5..15).toList(),
+            "lunge_hamstring_rock_back" to listOf(0) + (3..8).toList(),
+            "hip_90_90_switches" to listOf(0) + (4..10).toList(),
             "bear_plank" to (0..15).toList()
         )
         assertEquals(expected, RoutineCatalog.exercises.associate { it.id to it.recordingAmounts() })
@@ -34,18 +34,18 @@ class ExerciseTest {
 
     @Test
     fun `unit labels and accessibility descriptions handle skips, singular, and plural`() {
-        val hipFlexor = RoutineCatalog.exerciseForId("hip_flexor")!!
+        val lungeFlow = RoutineCatalog.exerciseForId("lunge_hamstring_rock_back")!!
 
         assertEquals("1 rep", "1 ${UnitType.REPS.historyLabel(1)}")
         assertEquals("8 reps per side", "8 ${UnitType.REPS_PER_SIDE.historyLabel(8)}")
         assertEquals("30 seconds per side", "30 ${UnitType.SECONDS_PER_SIDE.historyLabel(30)}")
         assertEquals(
-            "Skip Hip-flexor stretch and go to next exercise",
-            hipFlexor.recordingActionDescription(0)
+            "Skip Kneeling lunge → hamstring rock-back and go to next exercise",
+            lungeFlow.recordingActionDescription(0)
         )
         assertEquals(
-            "Record 20 seconds per side and go to next exercise",
-            hipFlexor.recordingActionDescription(20)
+            "Record 5 reps per side and go to next exercise",
+            lungeFlow.recordingActionDescription(5)
         )
     }
 }

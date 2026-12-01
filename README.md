@@ -9,17 +9,17 @@ Hyperbolic Time Chamber is a tiny offline-first Android app for moving through a
 3. Band pull-aparts — 10–15 reps
 4. Three-point bridge — 3–5 reps per side
 5. Scapular pull-ups — 3–5 reps
-6. Hip-flexor stretch — 20–30 seconds per side
-7. Squats — 10 reps
+6. Kneeling lunge → hamstring rock-back — 5–6 reps per side
+7. 90/90 hip switches — 6–8 reps
 8. Bear plank hold — 10–15 seconds
 
-Routine version 5 refocuses the daily snack loop on low-fatigue mobility, posture, and joint lubrication (using owned gear only, with gymnastic rings retired from active setup) to complement the 3 × 30-minute weekly strength and cardio program tracked in [docs/training-plan.md](docs/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/training-log.md](docs/training-log.md) for the personal-training inventory and session log.
+Routine version 6 refines the daily snack loop for active, usable mobility (upgrading the static hip-flexor stretch into a kneeling lunge → hamstring rock-back flow and swapping plain squats for 90/90 hip switches) while keeping low-fatigue, owned-gear posture and joint hygiene paired with the 3 × 30-minute weekly strength and cardio program tracked in [docs/training-plan.md](docs/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/training-log.md](docs/training-log.md) for the personal-training inventory and session log.
 
 Spread 1–2 snacks at a time across the day—primarily on non-workout days—and stop well short of failure. Complete the movement shown, record the amount, and Hyperbolic Time Chamber advances to the next movement. The queue persists across days with no daily completion requirement or limit.
 
-A workout day runs from **4 AM to 4 AM in your local time**. The existing daily loop counter counts only after completing all eight exercises in order within that same workout day, returning the queue to the exercise where the loop started. For example, if your day starts at hip-flexor stretch, complete hip-flexor stretch and the following seven exercises to return to hip-flexor stretch and earn a loop. Partial progress toward this daily counter does not carry over at 4 AM; your position in the exercise queue does. Tap **0** to skip any movement, including timed holds. Skips are saved in history as **Skipped**, persist across restarts, and can be reversed with **Undo last**. A skip advances the queue but resets progress toward a completed loop; complete all eight exercises after it to earn the next loop.
+A workout day runs from **4 AM to 4 AM in your local time**. The existing daily loop counter counts only after completing all eight exercises in order within that same workout day, returning the queue to the exercise where the loop started. For example, if your day starts at 90/90 hip switches, complete 90/90 hip switches and the following seven exercises to return to 90/90 hip switches and earn a loop. Partial progress toward this daily counter does not carry over at 4 AM; your position in the exercise queue does. Tap **0** to skip any movement, including timed holds. Skips are saved in history as **Skipped**, persist across restarts, and can be reversed with **Undo last**. A skip advances the queue but resets progress toward a completed loop; complete all eight exercises after it to earn the next loop.
 
-Updating to a new routine version resets the local database cleanly so the app only needs to maintain the active routine (`RoutineCatalog.VERSION`, currently 5). Database versions 6, 7, and 8 add strength session tables (`MIGRATION_5_6`), per-exercise notes (`MIGRATION_6_7`), and cardio sessions (`MIGRATION_7_8`) via non-destructive Room migrations so existing history is preserved.
+`RoutineCatalog.VERSION` (currently 6) tracks the active daily snack routine in exported reports without wiping saved strength sessions, cardio sessions, exercise notes, or historical snack logs. Database versions 6, 7, and 8 add strength session tables (`MIGRATION_5_6`), per-exercise notes (`MIGRATION_6_7`), and cardio sessions (`MIGRATION_7_8`) via non-destructive Room migrations so existing history is preserved.
 
 ## Strength (2 × 30 min/week)
 
@@ -52,7 +52,7 @@ The eight movements use four adult Saiyans, with two movements each:
 | Character | Movements |
 | --- | --- |
 | Goku | Deep squat hold; bear plank hold |
-| Vegeta | Hip-flexor stretch; squats |
+| Vegeta | Kneeling lunge → hamstring rock-back; 90/90 hip switches |
 | Gohan | Three-point bridge; scapular pull-ups |
 | Trunks | Dead hang; band pull-aparts |
 

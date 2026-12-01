@@ -55,10 +55,10 @@ fun UnitType.historyLabel(amount: Int) = when (this) {
 
 /**
  * Current daily movement snack routine.
- * Increment [VERSION] whenever the routine changes to reset the local database cleanly.
+ * Increment [VERSION] whenever the routine changes so exported reports reflect the active routine.
  */
 object RoutineCatalog {
-    const val VERSION = 5
+    const val VERSION = 6
 
     val exercises: List<Exercise> = listOf(
         Exercise(
@@ -107,22 +107,28 @@ object RoutineCatalog {
             amounts = (1..8).toList()
         ),
         Exercise(
-            id = "hip_flexor",
-            name = "Hip-flexor stretch",
-            target = "20–30 seconds per side",
-            unit = UnitType.SECONDS_PER_SIDE,
-            description = "From a half-kneeling position with a pad under the trailing knee if desired, gently tuck your pelvis and shift your hips forward until you feel a comfortable stretch at the front of the trailing hip. Stay tall and breathe steadily on each side.",
-            artwork = MovementArtwork(R.drawable.movement_hip_flexor, R.drawable.movement_hip_flexor_ssj),
-            amounts = listOf(5, 10, 15, 20, 25, 30)
+            id = "lunge_hamstring_rock_back",
+            name = "Kneeling lunge → hamstring rock-back",
+            target = "5–6 reps per side",
+            unit = UnitType.REPS_PER_SIDE,
+            description = "Start half-kneeling with your back knee on a foam pad. Gently tuck your pelvis and shift forward into a comfortable hip-flexor stretch for a breath, then rock your hips back while straightening your front leg (toes pulled up, long back) into a hamstring and calf stretch. Repeat slowly on each side.",
+            artwork = MovementArtwork(
+                R.drawable.movement_lunge_hamstring_rock_back,
+                R.drawable.movement_lunge_hamstring_rock_back_ssj
+            ),
+            amounts = (3..8).toList()
         ),
         Exercise(
-            id = "squats",
-            name = "Squats",
-            target = "10 reps",
+            id = "hip_90_90_switches",
+            name = "90/90 hip switches",
+            target = "6–8 reps",
             unit = UnitType.REPS,
-            description = "Stand comfortably, sit your hips down and back at an easy pace, then stand tall again. Keep the set smooth and low-fatigue to lubricate your knees and hips.",
-            artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj),
-            amounts = (5..15).toList()
+            description = "Sit tall on the floor with both knees bent around 90 degrees—front shin across in front of you and back shin out to the side. Place hands lightly behind you for support (or lift them as control improves) and smoothly rotate both knees over to the opposite side without slouching.",
+            artwork = MovementArtwork(
+                R.drawable.movement_hip_90_90_switches,
+                R.drawable.movement_hip_90_90_switches_ssj
+            ),
+            amounts = (4..10).toList()
         ),
         Exercise(
             id = "bear_plank",

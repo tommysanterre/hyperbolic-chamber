@@ -72,8 +72,8 @@ Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5,
 3. **Band pull-aparts** — `10–15 reps` *(DYNASQUARE Red 10–35 lb, single strand; upper-back posture & shoulder health)*
 4. **Three-point bridge** — `3–5 reps per side` *(floor; thoracic rotation & hip opening)*
 5. **Scapular pull-ups** — `3–5 reps` *(pull-up bar; easy scapular control)*
-6. **Hip-flexor stretch** — `20–30 seconds per side` *(floor; counters prolonged sitting)*
-7. **Squats** — `10 reps` *(floor; easy knee lubrication & blood flow)*
+6. **Kneeling lunge → hamstring rock-back** — `5–6 slow cycles per side` *(foam knee pad or floor; hip-flexor opening + active hamstring & calf mobility)*
+7. **90/90 hip switches** — `6–8 slow reps` *(floor; active hip internal & external rotation)*
 8. **Bear plank hold** — `10–15 seconds` *(Bitor parallettes or floor; gentle core & shoulder stability)*
 
 ---
