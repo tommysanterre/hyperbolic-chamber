@@ -196,6 +196,20 @@ class RotationLogicTest {
         assertEquals(0, state(listOf(unknown)).completedRotations)
     }
 
+    @Test
+    fun `exercisesInCurrentLoop tracks active day progress and resets on skip, loop completion, or new day`() {
+        val threeDone = exercises.take(3).mapIndexed { index, exercise -> completion(exercise, index) }
+        assertEquals(3, state(threeDone).exercisesInCurrentLoop)
+        assertEquals(0, rotationState(threeDone, today.plusDays(1), zone).exercisesInCurrentLoop)
+
+        val withSkip = threeDone + completion(exercises[3], 3).copy(amount = 0)
+        assertEquals(0, state(withSkip).exercisesInCurrentLoop)
+
+        val fullLoop = exercises.mapIndexed { index, exercise -> completion(exercise, index) }
+        assertEquals(0, state(fullLoop).exercisesInCurrentLoop)
+        assertEquals(1, state(fullLoop).rotationsOnDate)
+    }
+
     private fun state(history: List<Completion>) = rotationState(history, today, zone)
 
     private fun completion(
