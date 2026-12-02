@@ -27,7 +27,6 @@ internal fun historyExport(
             ?: StrengthCatalog.exerciseForId(exerciseId)?.name
             ?: exerciseName.ifBlank { exerciseId }
     val recent = ordered.filter { it.day() in start..today }
-    val rotation = rotationState(ordered, today, zone)
     val finishedStrength = strengthSessions
         .filter { it.finishedAt != null }
         .sortedWith(compareBy<StrengthSession> { it.startedAt }.thenBy { it.id })
@@ -60,7 +59,7 @@ internal fun historyExport(
     appendLine("Exported: ${generatedAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)}")
     appendLine("Time zone: $zone. Workout days run from 4 AM to 4 AM in this zone.")
     appendLine("Current routine: ${RoutineCatalog.VERSION}. Saved records: ${ordered.size}.")
-    appendLine("Completed loops (all time): ${rotation.completedRotations}. Completed strength sessions (all time): ${finishedStrength.size}. Completed cardio sessions (all time): ${orderedCardio.size}.")
+    appendLine("Completed snacks (all time): ${ordered.count { it.amount > 0 }}. Completed strength sessions (all time): ${finishedStrength.size}. Completed cardio sessions (all time): ${orderedCardio.size}.")
     if (orderedNotes.isNotEmpty()) {
         appendLine("Saved exercise notes: ${orderedNotes.size}.")
     }

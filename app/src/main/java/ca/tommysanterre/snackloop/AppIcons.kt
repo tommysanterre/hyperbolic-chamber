@@ -40,27 +40,26 @@ object AppIcons {
         )
     }
 
-    val Loop: ImageVector by lazy {
-        strokeIcon("Loop") {
+    val Mobility: ImageVector by lazy {
+        strokeIcon("Mobility") {
             strokePath {
-                moveTo(20f, 11f)
-                arcTo(8f, 8f, 0f, isMoreThanHalf = false, isPositiveArc = false, 6.3f, 6.3f)
-                lineTo(4f, 8.6f)
+                moveTo(12f, 3.5f)
+                arcTo(2f, 2f, 0f, true, true, 11.99f, 3.5f)
+                close()
             }
             strokePath {
-                moveTo(4f, 4.5f)
-                verticalLineTo(8.6f)
-                horizontalLineTo(8.1f)
+                moveTo(4.5f, 8.8f)
+                quadTo(12f, 11.2f, 19.5f, 8.8f)
             }
             strokePath {
-                moveTo(4f, 13f)
-                arcTo(8f, 8f, 0f, isMoreThanHalf = false, isPositiveArc = false, 17.7f, 17.7f)
-                lineTo(20f, 15.4f)
+                moveTo(12f, 10.2f)
+                verticalLineTo(15.2f)
             }
             strokePath {
-                moveTo(20f, 19.5f)
-                verticalLineTo(15.4f)
-                horizontalLineTo(15.9f)
+                moveTo(12f, 15.2f)
+                lineTo(8.2f, 20.5f)
+                moveTo(12f, 15.2f)
+                lineTo(15.8f, 20.5f)
             }
         }
     }

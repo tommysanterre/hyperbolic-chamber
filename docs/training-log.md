@@ -45,3 +45,9 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
   - Upgraded Snack #6 (`Hip-flexor stretch`) → **Kneeling lunge → hamstring rock-back** (`5–6 slow cycles per side`, using foam knee pad or floor) to cover hip flexors, hamstrings, and calves actively in the same slot.
   - Swapped Snack #7 (`Squats`) → **90/90 hip switches** (`6–8 slow reps`) to remove squat redundancy and add active hip internal/external rotation.
 - **Notes / Next time:** App snack routine synced to Routine v6 with matching Vegeta base and Super Saiyan artwork, updated unit tests, and preserved saved strength/note history.
+
+### 2026-12-01 — App & Coaching Adjustment (De-emphasize Snack Loops)
+- **Context:** Athlete confirmed that daily movement snacks are never meant to chase full-loop completions, and snack characters should always stay in base form.
+- **Updates:**
+  - Removed loop-completion progress bars, daily loop counts, and loop-based Super Saiyan unlocks from the **Snacks** tab and history export; snacks now show a simple, zero-pressure daily count and keep all snack illustrations in base form.
+  - Kept Super Saiyan unlocks and transformation celebrations exclusively in the **Strength** tab.

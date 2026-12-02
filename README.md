@@ -2,7 +2,7 @@
 
 Hyperbolic Time Chamber is a tiny offline-first Android app for moving through a continuous rotation of movement snacks, guided 30-minute strength workouts, and watch-synced cardio sessions, named after the Hyperbolic Time Chamber in Dragon Ball Z.
 
-## Snacks (Rotation)
+## Snacks
 
 1. Dead hang — 20–30 seconds
 2. Deep squat hold — 20–30 seconds
@@ -13,11 +13,11 @@ Hyperbolic Time Chamber is a tiny offline-first Android app for moving through a
 7. 90/90 hip switches — 6–8 reps
 8. Bear plank hold — 10–15 seconds
 
-Routine version 6 refines the daily snack loop for active, usable mobility (upgrading the static hip-flexor stretch into a kneeling lunge → hamstring rock-back flow and swapping plain squats for 90/90 hip switches) while keeping low-fatigue, owned-gear posture and joint hygiene paired with the 3 × 30-minute weekly strength and cardio program tracked in [docs/training-plan.md](docs/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/training-log.md](docs/training-log.md) for the personal-training inventory and session log.
+Routine version 6 refines the daily movement snacks for active, usable mobility (upgrading the static hip-flexor stretch into a kneeling lunge → hamstring rock-back flow and swapping plain squats for 90/90 hip switches) while keeping low-fatigue, owned-gear posture and joint hygiene paired with the 3 × 30-minute weekly strength and cardio program tracked in [docs/training-plan.md](docs/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/training-log.md](docs/training-log.md) for the personal-training inventory and session log.
 
-Spread 1–2 snacks at a time across the day—primarily on non-workout days—and stop well short of failure. Complete the movement shown, record the amount, and Hyperbolic Time Chamber advances to the next movement. The queue persists across days with no daily completion requirement or limit.
+Spread 1–2 snacks at a time across the day—primarily on non-workout days—and stop well short of failure. Complete the movement shown, record the amount, and Hyperbolic Time Chamber advances to the next movement so you get natural variety over time. There is no goal to complete a full loop, and no daily completion requirement or limit.
 
-A workout day runs from **4 AM to 4 AM in your local time**. The existing daily loop counter counts only after completing all eight exercises in order within that same workout day, returning the queue to the exercise where the loop started. For example, if your day starts at 90/90 hip switches, complete 90/90 hip switches and the following seven exercises to return to 90/90 hip switches and earn a loop. Partial progress toward this daily counter does not carry over at 4 AM; your position in the exercise queue does. Tap **0** to skip any movement, including timed holds. Skips are saved in history as **Skipped**, persist across restarts, and can be reversed with **Undo last**. A skip advances the queue but resets progress toward a completed loop; complete all eight exercises after it to earn the next loop.
+A workout day runs from **4 AM to 4 AM in your local time**. Your position in the exercise queue persists across days, while the lightweight daily snack count in the header resets at 4 AM. Tap **0** to skip any movement, including timed holds. Skips are saved in history as **Skipped**, persist across restarts, advance to the next movement without counting toward today's snack count, and can be reversed with **Undo last**.
 
 `RoutineCatalog.VERSION` (currently 6) tracks the active daily snack routine in exported reports without wiping saved strength sessions, cardio sessions, exercise notes, or historical snack logs. Database versions 6, 7, and 8 add strength session tables (`MIGRATION_5_6`), per-exercise notes (`MIGRATION_6_7`), and cardio sessions (`MIGRATION_7_8`) via non-destructive Room migrations so existing history is preserved.
 
@@ -29,7 +29,7 @@ Switch to the **Strength** tab to run the owned-gear **Strength A** and **Streng
 - **Guided superset queue:** Starts with a 4-minute warm-up checklist, steps through all 18 working sets in antagonist superset order (`A1/A2 × 3`, `B1/B2 × 3`, `C1/C2 × 3`), and finishes with a 2-minute cooldown and optional session note.
 - **Zero-friction progression:** Remembers your last setup/progression chip per movement (bar height, band color, stance), shows your previous session sets, and flags when all 3 sets hit the top of the target range for double progression.
 - **Visual-only rest timer:** Automatically counts down `45s` after #1 in a pair and `60s` after #2 without sound, vibration, or blocking early recording.
-- **Super Saiyan transformation splash:** Completing a strength session triggers a full-screen animated Super Saiyan transformation splash (Goku for Strength A, Vegeta for Strength B) and unlocks Super Saiyan artwork across the entire app.
+- **Super Saiyan transformation splash:** Completing a strength session triggers a full-screen animated Super Saiyan transformation splash (Goku for Strength A, Vegeta for Strength B) and unlocks Super Saiyan artwork in the **Strength** tab.
 
 ## Cardio (1 × 30 min/week, Health Connect)
 
@@ -56,7 +56,7 @@ The eight movements use four adult Saiyans, with two movements each:
 | Gohan | Three-point bridge; scapular pull-ups |
 | Trunks | Dead hang; band pull-aparts |
 
-Every movement has base-form and Super Saiyan artwork. Completing one full loop within a single workout day unlocks Super Saiyan artwork for all eight movements. All figures have adult proportions.
+Characters in the **Snacks** tab always appear in base form. Completing a **Strength** session unlocks Super Saiyan artwork for the **Strength** tab. All figures have adult proportions.
 
 ## Launcher icon
 

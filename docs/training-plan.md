@@ -63,9 +63,9 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 ---
 
-## Daily Movement Snack Loop (8 Movements — Owned Gear Only)
+## Daily Movement Snacks (8 Movements — Owned Gear Only)
 
-Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5, never near failure, zero soreness). Spread **1–2 snacks at a time** across the day—primarily on the **4 non-workout days** (on workout days, skip snacks or keep them strictly to mobility resets well away from your 30-min session).
+Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5, never near failure, zero soreness). Spread **1–2 snacks at a time** across the day—primarily on the **4 non-workout days** (on workout days, skip snacks or keep them strictly to mobility resets well away from your 30-min session). The queue cycles through these 8 movements for variety, but there is **never a goal to complete a full loop**.
 
 1. **Dead hang** — `20–30 seconds` *(pull-up bar; shoulder decompression & grip)*
 2. **Deep squat hold** — `20–30 seconds` *(floor; hip, ankle & lower-back mobility)*

@@ -2,7 +2,7 @@
 
 ## Visual World: Limestone Sanctuary & Burnished Ki
 
-Inspired by Kami's Lookout and the Hyperbolic Time Chamber while strictly obeying Android Material Design 3 ergonomics for an **Operate** surface. The visual world contributes exactly four elements—**palette, typography, spatial density, and two quiet signature progress moves**—while navigation, controls, sheets, dialogs, and insets stay 100% native Material 3.
+Inspired by Kami's Lookout and the Hyperbolic Time Chamber while strictly obeying Android Material Design 3 ergonomics for an **Operate** surface. The visual world contributes exactly four elements—**palette, typography, spatial density, and a quiet signature progress move in active Strength**—while navigation, controls, sheets, dialogs, and insets stay 100% native Material 3.
 
 ---
 
@@ -27,7 +27,7 @@ All roles are defined explicitly for both **Daylight Chamber (Light)** and **Nig
 | `secondary` | `#565A61` | Warm graphite-slate secondary controls |
 | `secondaryContainer` | `#E6E2D8` | Neutral pills & secondary badges |
 | `onSecondaryContainer` | `#23262B` | Ink on secondary containers |
-| `tertiary` (`kiGold`) | `#9A6800` | Burnished Celestial Gold — earned mastery only (SSJ unlock, progression ready, loop milestone; ≥ 4.6:1 on ground) |
+| `tertiary` (`kiGold`) | `#9A6800` | Burnished Celestial Gold — earned Strength mastery only (SSJ unlock, progression ready; ≥ 4.6:1 on ground) |
 | `tertiaryContainer` | `#FCE8A8` | Mastery callouts & progression banners |
 | `onTertiaryContainer` | `#332100` | Ink on gold containers |
 | `onSurface` | `#181A1E` | Warm obsidian ink (never harsh `#000000`) |
@@ -83,10 +83,10 @@ Offline bundled fonts (`app/src/main/res/font/`, SIL OFL 1.1):
 
 ---
 
-## Signature Moves
+## Signature Move
 
-1. **8-Chamber Loop Meter (Snacks):** Eight crisp geometric segments representing the daily snack loop. Completed movements in today's active loop fill with `primary` (or burnished `kiGold` when Super Saiyan is unlocked), with the active chamber slot highlighted and a tabular readout (`3 / 8` · `1 loop today`).
-2. **3-Pair Superset Track (Active Strength):** Three grouped segments (`A` · `B` · `C`) with 6 discrete set pips each (18 sets total), showing completed sets and the active superset slot at a single glance.
+- **3-Pair Superset Track (Active Strength):** Three grouped segments (`A` · `B` · `C`) with 6 discrete set pips each (18 sets total), showing completed sets and the active superset slot at a single glance.
+- **Snacks Restraint:** The Snacks tab deliberately omits loop-completion progress bars and Super Saiyan styling—the goal is never to complete a full loop, and snack illustrations always remain in base form.
 
 ---
 

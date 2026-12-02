@@ -23,7 +23,7 @@
 
 - Before modifying existing screens or adding new UI, movements, or tabs, consult `PRODUCT.md` and `DESIGN.md` (and use the installed `impeccable` skill for design polish, audits, or critiques).
 - Follow the committed **Limestone Sanctuary & Burnished Ki** Material 3 design system in `Theme.kt`: use `MaterialTheme.colorScheme` roles and `ChamberTheme.extended` (`kiGold`, `readySurface`) instead of raw hex colors, and keep both Light and Dark themes first-class.
-- Reuse shared primitives from `ChamberComponents.kt` (`ChamberSectionCard`, `StatusPill`, `AmountKeyGrid`, `ChamberLoopMeter`, `SupersetTrackHeader`, `VisualRestTimerBanner`, `BulletDot`) and stroke vector icons from `AppIcons.kt`—never use Unicode glyphs (`↻`, `•`) as icons or stack default `ElevatedCard`s.
+- Reuse shared primitives from `ChamberComponents.kt` (`ChamberSectionCard`, `StatusPill`, `AmountKeyGrid`, `SupersetTrackHeader`, `VisualRestTimerBanner`, `BulletDot`) and stroke vector icons from `AppIcons.kt`—never use Unicode glyphs (`↻`, `•`) as icons or stack default `ElevatedCard`s.
 - Keep tabular numerals (`fontFeatureSettings = "tnum"`) on counters, timers, keypads, set ratios, and BPM stats; preserve ≥ `48.dp` touch targets, adaptive `NavigationBar`/`NavigationRail` layout, and `isReduceMotionEnabled()` checks for animations.
 - Any new `movement_*.webp` illustration must be a transparent RGBA WebP (with translucent golden ki aura on `_ssj` variants) so artwork blends cleanly onto native Light and Dark `surfaceContainerLow` cards with no opaque cutout box.
 - When changing UI, verify Light Mode, Dark Mode, and large system font scale on an Android emulator or device before finishing.

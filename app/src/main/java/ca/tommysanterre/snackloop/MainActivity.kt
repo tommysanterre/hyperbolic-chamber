@@ -97,7 +97,7 @@ private enum class AppTab(val label: String) {
     CARDIO("Cardio");
 
     fun icon(): ImageVector = when (this) {
-        SNACKS -> AppIcons.Loop
+        SNACKS -> AppIcons.Mobility
         STRENGTH -> AppIcons.Dumbbell
         CARDIO -> AppIcons.HeartPulse
     }
@@ -348,7 +348,11 @@ fun HyperbolicApp(
     }
 
     val subtitle = when (selectedTab) {
-        AppTab.SNACKS -> "Daily rotation · ${state.currentIndex + 1} of ${RoutineCatalog.exercises.size}"
+        AppTab.SNACKS -> when (state.snacksCompletedToday) {
+            0 -> "Mobility & posture breaks"
+            1 -> "1 snack today"
+            else -> "${state.snacksCompletedToday} snacks today"
+        }
         AppTab.STRENGTH -> state.activeStrength?.let {
             "${it.template.name} in progress"
         } ?: if (state.completedStrengthSessions == 1) {
@@ -374,7 +378,7 @@ fun HyperbolicApp(
             topBar = {
                 ChamberTopBar(
                     subtitle = subtitle,
-                    superSaiyan = state.superSaiyanUnlocked,
+                    superSaiyan = state.superSaiyanUnlocked && selectedTab == AppTab.STRENGTH,
                     canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
                     onCopyHistory = copyHistoryAction
                 )
@@ -423,10 +427,6 @@ fun HyperbolicApp(
                             }
                             ExerciseScreen(
                                 exercise = exercise,
-                                completedInLoop = state.exercisesInCurrentLoop,
-                                totalInLoop = RoutineCatalog.exercises.size,
-                                rotationsToday = state.rotationsToday,
-                                superSaiyan = state.superSaiyanUnlocked,
                                 canUndo = state.completions.isNotEmpty() && !state.storageUnavailable,
                                 storageUnavailable = state.storageUnavailable,
                                 recentNotes = recentNotes,
@@ -842,10 +842,6 @@ private fun AppUpdateDialog(
 @Composable
 private fun ExerciseScreen(
     exercise: Exercise,
-    completedInLoop: Int,
-    totalInLoop: Int,
-    rotationsToday: Int,
-    superSaiyan: Boolean,
     canUndo: Boolean,
     storageUnavailable: Boolean,
     recentNotes: List<ExerciseNote>,
@@ -894,13 +890,6 @@ private fun ExerciseScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                ChamberLoopMeter(
-                    completedInLoop = completedInLoop,
-                    totalInLoop = totalInLoop,
-                    rotationsToday = rotationsToday,
-                    superSaiyan = superSaiyan
-                )
-
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = current.name,
@@ -914,7 +903,7 @@ private fun ExerciseScreen(
                     )
                 }
 
-                MovementDiagram(current, superSaiyan)
+                MovementDiagram(current, superSaiyan = false)
 
                 Text(
                     text = current.description,

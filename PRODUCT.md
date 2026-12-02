@@ -4,7 +4,7 @@
 
 **Hyperbolic Time Chamber** is a personal, offline-first Android training companion for one athlete moving through three complementary practices:
 
-1. **Snacks** — An 8-movement continuous daily mobility & posture rotation (dead hang, deep squat hold, band pull-aparts, three-point bridge, scapular pull-ups, kneeling lunge → hamstring rock-back, 90/90 hip switches, bear plank hold) spread across the day in 1–2 minute breaks.
+1. **Snacks** — An 8-movement daily mobility & posture queue (dead hang, deep squat hold, band pull-aparts, three-point bridge, scapular pull-ups, kneeling lunge → hamstring rock-back, 90/90 hip switches, bear plank hold) spread across the day in 1–2 minute breaks with no loop-completion goal and calm base-form illustrations.
 2. **Strength** — Guided 30-minute full-body superset sessions (**Strength A** ↔ **Strength B**, 2×/week, 18 working sets across Pairs A, B, and C) with visual-only rest timers, remembered setup progressions, double-progression readiness flags, and a Super Saiyan transformation celebration on completion.
 3. **Cardio** — Weekly 30-minute ProForm 765i treadmill Zone 2 sessions synced automatically via Android Health Connect (Galaxy Watch5) with optional treadmill incline/speed/effort tagging and manual fallback.
 
@@ -25,4 +25,4 @@
 
 ## Tone & Identity
 
-Calm, disciplined athletic sanctuary with understated Dragon Ball Z spirit: sunlit stone and burnished gold inspired by Kami's Lookout and the Hyperbolic Time Chamber, paired with custom Saiyan START / END form illustrations. Super Saiyan gold is earned through consistency (completing a full 8-snack loop or a strength session), never sprayed as decoration.
+Calm, disciplined athletic sanctuary with understated Dragon Ball Z spirit: sunlit stone and burnished gold inspired by Kami's Lookout and the Hyperbolic Time Chamber, paired with custom Saiyan START / END form illustrations. Movement snacks stay calm and grounded in base form with no loop-completion pressure; Super Saiyan gold is earned strictly by completing a Strength session and lives exclusively in the Strength tab.

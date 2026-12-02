@@ -19,6 +19,8 @@ class HistoryExportTest {
             entry(4, "lunge_hamstring_rock_back", 6)
         ), now)
 
+        assertTrue(report.contains("Completed snacks (all time): 3."))
+        assertFalse(report.contains("Completed loops"))
         assertTrue(report.contains("Completed movements: 3. Skips: 1. Days with a completed movement: 1."))
         assertTrue(report.contains("| Scapular pull-ups | reps | 2 | 1 | 4.0 | 3–5 |"))
         assertTrue(report.contains("2026-11-26: 3; 2026-11-26: skip; 2026-11-26: 5"))

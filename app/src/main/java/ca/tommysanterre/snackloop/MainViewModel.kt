@@ -27,9 +27,7 @@ import java.time.ZonedDateTime
 data class UiState(
     val completions: List<Completion> = emptyList(),
     val currentIndex: Int = 0,
-    val rotationsToday: Int = 0,
-    val completedRotations: Int = 0,
-    val exercisesInCurrentLoop: Int = 0,
+    val snacksCompletedToday: Int = 0,
     val workoutDay: LocalDate = workoutDate(ZonedDateTime.now()),
     val strengthSessions: List<StrengthSession> = emptyList(),
     val strengthSetLogs: List<StrengthSetLog> = emptyList(),
@@ -43,7 +41,7 @@ data class UiState(
     val pendingTransformation: TransformationCelebration? = null,
     val storageUnavailable: Boolean = false
 ) {
-    val superSaiyanUnlocked: Boolean get() = completedRotations > 0 || completedStrengthSessions > 0
+    val superSaiyanUnlocked: Boolean get() = completedStrengthSessions > 0
     val hasAnyHistory: Boolean get() =
         completions.isNotEmpty() ||
             completedStrengthSessions > 0 ||
@@ -145,9 +143,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         UiState(
             completions = completions,
             currentIndex = rotation.currentIndex,
-            rotationsToday = rotation.rotationsOnDate,
-            completedRotations = rotation.completedRotations,
-            exercisesInCurrentLoop = rotation.exercisesInCurrentLoop,
+            snacksCompletedToday = rotation.completedOnDate,
             workoutDay = today,
             strengthSessions = sessions,
             strengthSetLogs = logs,

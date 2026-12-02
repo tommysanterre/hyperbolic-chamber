@@ -369,7 +369,7 @@ fun TransformationSplash(
                     )
                     if (celebration.newlyUnlockedSuperSaiyan) {
                         Text(
-                            text = "Super Saiyan artwork unlocked across the app",
+                            text = "Super Saiyan artwork unlocked for Strength",
                             style = MaterialTheme.typography.labelLarge,
                             color = goldBright,
                             textAlign = TextAlign.Center

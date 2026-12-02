@@ -14,25 +14,19 @@ fun nextWorkoutDayStart(time: ZonedDateTime): ZonedDateTime =
 
 data class RotationState(
     val currentIndex: Int,
-    val rotationsOnDate: Int,
-    val completedRotations: Int,
-    val exercisesInCurrentLoop: Int = 0
+    val completedOnDate: Int = 0
 )
 
-/** Reconstructs the queue and completed rotations exclusively from persisted history. */
+/** Reconstructs the next snack in the queue and daily completed count from persisted history. */
 fun rotationState(
     completions: List<Completion>,
     date: LocalDate,
     zoneId: ZoneId,
     exercises: List<Exercise> = RoutineCatalog.exercises
 ): RotationState {
-    if (exercises.isEmpty()) return RotationState(0, 0, 0, 0)
-    var expectedIndex = 0
+    if (exercises.isEmpty()) return RotationState(0, 0)
     var currentIndex = 0
-    var rotationsOnDate = 0
-    var completedRotations = 0
-    var activeDate: LocalDate? = null
-    var exercisesInLoop = 0
+    var completedOnDate = 0
 
     completions
         .sortedWith(compareBy<Completion> { it.completedAt }.thenBy { it.id })
@@ -42,24 +36,11 @@ fun rotationState(
             val completionDate = workoutDate(
                 Instant.ofEpochMilli(completion.completedAt).atZone(zoneId)
             )
-            if (completionDate != activeDate || completedIndex != expectedIndex) {
-                // Each day starts a new loop at its first recorded exercise. A broken
-                // sequence also starts over, while the queue still follows history.
-                exercisesInLoop = 0
-                activeDate = completionDate
+            if (completion.amount > 0 && completionDate == date) {
+                completedOnDate++
             }
-
-            // Skipping advances the queue, but cannot contribute to a completed loop.
-            exercisesInLoop = if (completion.amount > 0) exercisesInLoop + 1 else 0
-            expectedIndex = (completedIndex + 1) % exercises.size
-            currentIndex = expectedIndex
-            if (exercisesInLoop == exercises.size) {
-                completedRotations++
-                if (completionDate == date) rotationsOnDate++
-                exercisesInLoop = 0
-            }
+            currentIndex = (completedIndex + 1) % exercises.size
         }
 
-    val currentLoopProgress = if (activeDate == date) exercisesInLoop else 0
-    return RotationState(currentIndex, rotationsOnDate, completedRotations, currentLoopProgress)
+    return RotationState(currentIndex, completedOnDate)
 }

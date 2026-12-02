@@ -2,33 +2,29 @@ package ca.tommysanterre.snackloop
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MovementDiagramTest {
     @Test
-    fun `one completed loop or strength session unlocks super saiyan even on a later day`() {
+    fun `only completed strength sessions unlock super saiyan, never snacks`() {
         assertFalse(UiState().superSaiyanUnlocked)
-        assertTrue(UiState(rotationsToday = 1, completedRotations = 1).superSaiyanUnlocked)
-        assertTrue(UiState(rotationsToday = 0, completedRotations = 1).superSaiyanUnlocked)
+        assertFalse(UiState(snacksCompletedToday = RoutineCatalog.exercises.size).superSaiyanUnlocked)
         assertTrue(UiState(completedStrengthSessions = 1).superSaiyanUnlocked)
     }
 
     @Test
-    fun `every exercise has its own artwork in both forms`() {
-        listOf(false, true).forEach { superSaiyan ->
-            val art = RoutineCatalog.exercises.map { exercise ->
-                exercise.artwork.drawable(superSaiyan)
-            }
-            assertEquals(art.size, art.distinct().size)
+    fun `every snack exercise has its own base-form artwork`() {
+        val art = RoutineCatalog.exercises.map { exercise ->
+            exercise.artwork.drawable(superSaiyan = false)
         }
+        assertEquals(art.size, art.distinct().size)
     }
 
     @Test
-    fun `every active movement transforms in super saiyan mode`() {
+    fun `snack exercises never transform into super saiyan mode`() {
         RoutineCatalog.exercises.forEach { exercise ->
-            assertNotEquals(
+            assertEquals(
                 exercise.id,
                 exercise.artwork.drawable(superSaiyan = false),
                 exercise.artwork.drawable(superSaiyan = true)
