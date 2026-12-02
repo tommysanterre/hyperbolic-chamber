@@ -1,6 +1,9 @@
 package ca.tommysanterre.snackloop
 
+import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -26,6 +29,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +39,69 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+
+private val ThumbnailInnerPadding = 3.dp
+
+internal data class PanelSourceBounds(
+    val left: Int,
+    val width: Int,
+    val height: Int
+)
+
+internal fun panelSourceBounds(
+    imageWidth: Int,
+    imageHeight: Int,
+    panel: Int,
+    split: Int
+): PanelSourceBounds {
+    // Omit the separator itself so it does not appear at the edge of either card.
+    val sourceLeft = if (panel == 0) 0 else (split + 3).coerceAtMost((imageWidth - 1).coerceAtLeast(0))
+    val sourceWidth = if (panel == 0) {
+        (split - 3).coerceAtLeast(1)
+    } else {
+        (imageWidth - sourceLeft).coerceAtLeast(1)
+    }
+    return PanelSourceBounds(left = sourceLeft, width = sourceWidth, height = imageHeight)
+}
+
+internal fun fittedPanelSize(
+    sourceWidth: Int,
+    sourceHeight: Int,
+    maxWidth: Int,
+    maxHeight: Int
+): IntSize {
+    val safeMaxWidth = maxWidth.coerceAtLeast(1)
+    val safeMaxHeight = maxHeight.coerceAtLeast(1)
+    val scale = minOf(safeMaxWidth.toFloat() / sourceWidth, safeMaxHeight.toFloat() / sourceHeight)
+    return IntSize(
+        width = (sourceWidth * scale).roundToInt().coerceAtLeast(1),
+        height = (sourceHeight * scale).roundToInt().coerceAtLeast(1)
+    )
+}
+
+internal fun progressiveDownscaleSteps(
+    sourceWidth: Int,
+    sourceHeight: Int,
+    targetWidth: Int,
+    targetHeight: Int
+): List<IntSize> {
+    val safeTargetWidth = targetWidth.coerceAtLeast(1)
+    val safeTargetHeight = targetHeight.coerceAtLeast(1)
+    if (sourceWidth <= safeTargetWidth && sourceHeight <= safeTargetHeight) return emptyList()
+
+    val steps = mutableListOf<IntSize>()
+    var currentWidth = sourceWidth
+    var currentHeight = sourceHeight
+    while (currentWidth > safeTargetWidth * 2 || currentHeight > safeTargetHeight * 2) {
+        currentWidth = maxOf(safeTargetWidth, (currentWidth + 1) / 2)
+        currentHeight = maxOf(safeTargetHeight, (currentHeight + 1) / 2)
+        steps += IntSize(currentWidth, currentHeight)
+    }
+    if (currentWidth != safeTargetWidth || currentHeight != safeTargetHeight) {
+        steps += IntSize(safeTargetWidth, safeTargetHeight)
+    }
+    return steps
+}
 
 @Composable
 fun MovementDiagram(exercise: Exercise, superSaiyan: Boolean) {
@@ -50,16 +117,15 @@ fun MovementDiagram(
 ) {
     val context = LocalContext.current
     val drawableRes = artwork.drawable(superSaiyan)
-    val image = remember(drawableRes) {
-        BitmapFactory.decodeResource(context.resources, drawableRes).asImageBitmap()
+    val (startImage, endImage) = remember(drawableRes, artwork) {
+        decodePanelPair(context.resources, drawableRes, artwork)
     }
-    val split = artwork.splitX(image.width)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        PoseCard("START", name, image, 0, split, cardHeight, superSaiyan, Modifier.weight(1f))
-        PoseCard("END", name, image, 1, split, cardHeight, superSaiyan, Modifier.weight(1f))
+        PoseCard("START", name, startImage, panel = 0, cardHeight, superSaiyan, Modifier.weight(1f))
+        PoseCard("END", name, endImage, panel = 1, cardHeight, superSaiyan, Modifier.weight(1f))
     }
 }
 
@@ -72,11 +138,16 @@ fun MovementThumbnail(
     size: Dp = 56.dp
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     val drawableRes = artwork.drawable(superSaiyan)
-    val image = remember(drawableRes) {
-        BitmapFactory.decodeResource(context.resources, drawableRes).asImageBitmap()
+    val innerSizePx = remember(size, density) {
+        with(density) {
+            (size.roundToPx() - 2 * ThumbnailInnerPadding.roundToPx()).coerceAtLeast(1)
+        }
     }
-    val split = artwork.splitX(image.width)
+    val thumbnail = remember(drawableRes, artwork, innerSizePx) {
+        decodeThumbnailPanel(context.resources, drawableRes, artwork, innerSizePx)
+    }
     val chamber = ChamberTheme.extended
     val borderColor = if (superSaiyan) chamber.kiGold.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant
 
@@ -88,7 +159,9 @@ fun MovementThumbnail(
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, borderColor)
     ) {
-        Canvas(Modifier.fillMaxSize().padding(3.dp)) { drawPanel(image, panel = 1, split = split) }
+        Canvas(Modifier.fillMaxSize().padding(ThumbnailInnerPadding)) {
+            drawFittedImage(thumbnail)
+        }
     }
 }
 
@@ -98,7 +171,6 @@ private fun PoseCard(
     movement: String,
     image: ImageBitmap,
     panel: Int,
-    split: Int,
     cardHeight: Dp,
     superSaiyan: Boolean,
     modifier: Modifier = Modifier
@@ -139,22 +211,77 @@ private fun PoseCard(
                     color = badgeInk
                 )
             }
-            Canvas(Modifier.fillMaxWidth().weight(1f)) { drawPanel(image, panel, split) }
+            Canvas(Modifier.fillMaxWidth().weight(1f)) { drawFittedImage(image) }
         }
     }
 }
 
-private fun DrawScope.drawPanel(image: ImageBitmap, panel: Int, split: Int) {
-    // Omit the separator itself so it does not appear at the edge of either card.
-    val sourceLeft = if (panel == 0) 0 else split + 3
-    val sourceWidth = if (panel == 0) split - 3 else image.width - sourceLeft
-    val scale = minOf(size.width / sourceWidth, size.height / image.height)
-    val width = (sourceWidth * scale).roundToInt().coerceAtLeast(1)
+private fun decodePanelPair(
+    resources: Resources,
+    @DrawableRes drawableRes: Int,
+    artwork: MovementArtwork
+): Pair<ImageBitmap, ImageBitmap> {
+    val source = BitmapFactory.decodeResource(resources, drawableRes)
+    val split = artwork.splitX(source.width)
+    val startBitmap = cropPanelBitmap(source, panelSourceBounds(source.width, source.height, panel = 0, split = split))
+    val endBitmap = cropPanelBitmap(source, panelSourceBounds(source.width, source.height, panel = 1, split = split))
+    if (startBitmap !== source && endBitmap !== source) {
+        source.recycle()
+    }
+    startBitmap.setHasMipMap(true)
+    endBitmap.setHasMipMap(true)
+    startBitmap.prepareToDraw()
+    endBitmap.prepareToDraw()
+    return startBitmap.asImageBitmap() to endBitmap.asImageBitmap()
+}
+
+private fun decodeThumbnailPanel(
+    resources: Resources,
+    @DrawableRes drawableRes: Int,
+    artwork: MovementArtwork,
+    maxSizePx: Int
+): ImageBitmap {
+    val source = BitmapFactory.decodeResource(resources, drawableRes)
+    val split = artwork.splitX(source.width)
+    val bounds = panelSourceBounds(source.width, source.height, panel = 1, split = split)
+    val cropped = cropPanelBitmap(source, bounds)
+    if (cropped !== source) {
+        source.recycle()
+    }
+    val targetSize = fittedPanelSize(cropped.width, cropped.height, maxSizePx, maxSizePx)
+    val scaled = progressiveDownscaleBitmap(cropped, targetSize)
+    scaled.setHasMipMap(true)
+    scaled.prepareToDraw()
+    return scaled.asImageBitmap()
+}
+
+private fun cropPanelBitmap(source: Bitmap, bounds: PanelSourceBounds): Bitmap =
+    Bitmap.createBitmap(source, bounds.left, 0, bounds.width, bounds.height)
+
+private fun progressiveDownscaleBitmap(source: Bitmap, targetSize: IntSize): Bitmap {
+    val steps = progressiveDownscaleSteps(
+        sourceWidth = source.width,
+        sourceHeight = source.height,
+        targetWidth = targetSize.width,
+        targetHeight = targetSize.height
+    )
+    var current = source
+    for (step in steps) {
+        val next = Bitmap.createScaledBitmap(current, step.width, step.height, true)
+        if (next !== current) {
+            current.recycle()
+            current = next
+        }
+    }
+    return current
+}
+
+private fun DrawScope.drawFittedImage(image: ImageBitmap) {
+    val scale = minOf(size.width / image.width, size.height / image.height)
+    val width = (image.width * scale).roundToInt().coerceAtLeast(1)
     val height = (image.height * scale).roundToInt().coerceAtLeast(1)
     drawImage(
         image = image,
-        srcOffset = IntOffset(sourceLeft, 0),
-        srcSize = IntSize(sourceWidth, image.height),
         dstOffset = IntOffset(((size.width - width) / 2).roundToInt(), ((size.height - height) / 2).roundToInt()),
         dstSize = IntSize(width, height),
         filterQuality = FilterQuality.High
