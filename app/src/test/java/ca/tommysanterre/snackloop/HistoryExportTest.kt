@@ -2,6 +2,7 @@ package ca.tommysanterre.snackloop
 
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,86 +12,69 @@ class HistoryExportTest {
     private val now = ZonedDateTime.of(2026, 11, 26, 12, 0, 0, 0, zone)
 
     @Test
-    fun `summary excludes skips from averages and preserves per-side units`() {
-        val report = historyExport(listOf(
-            entry(1, "scapular_pullups", 3),
-            entry(2, "scapular_pullups", 0),
-            entry(3, "scapular_pullups", 5),
-            entry(4, "lunge_hamstring_rock_back", 6)
-        ), now)
-
-        assertTrue(report.contains("Completed snacks (all time): 3."))
-        assertFalse(report.contains("Completed loops"))
-        assertTrue(report.contains("Completed movements: 3. Skips: 1. Days with a completed movement: 1."))
-        assertTrue(report.contains("| Scapular pull-ups | reps | 2 | 1 | 4.0 | 3–5 |"))
-        assertTrue(report.contains("2026-11-26: 3; 2026-11-26: skip; 2026-11-26: 5"))
-        assertTrue(report.contains("| Kneeling lunge → hamstring rock-back | reps per side | 1 | 0 | 6.0 | 6–6 |"))
-        assertTrue(report.contains("| 90/90 hip switches | reps | 0 | 0 | — | — | — |"))
-    }
-
-    @Test
-    fun `recent window uses workout days and retains older records in full log`() {
-        val beforeFour = now.withHour(3)
-        // Before 4 AM on Nov 26, the 28-day window is Oct 29 through Nov 25.
-        val oldest = beforeFour.withMonth(10).withDayOfMonth(29).withHour(3).withMinute(59)
-        val included = oldest.withHour(4).withMinute(0)
-        val boundary = now.withHour(4).withMinute(0)
-        val report = historyExport(listOf(
-            entry(1, "scapular_pullups", 1, oldest),
-            entry(2, "scapular_pullups", 3, included),
-            entry(3, "scapular_pullups", 5, beforeFour.minusMinutes(1)),
-            entry(4, "scapular_pullups", 4, boundary)
-        ), beforeFour)
-
-        assertTrue(report.contains("2026-10-29 through 2026-11-25 (28 workout days)"))
-        assertTrue(report.contains("| Scapular pull-ups | reps | 2 | 0 | 4.0 | 3–5 |"))
-        assertTrue(report.contains("| 1 | 2026-10-29T03:59:00-04:00 | 2026-10-28 |"))
-        assertTrue(report.contains("| 4 | 2026-11-26T04:00:00-05:00 | 2026-11-26 |"))
-    }
-
-    @Test
-    fun `full log preserves deterministic chronology`() {
-        val report = historyExport(listOf(
-            entry(3, "band_pull_aparts", 12),
-            entry(2, "scapular_pullups", 4),
-            entry(1, "dead_hang", 0, now.minusDays(30))
-        ), now)
-
-        assertTrue(report.contains("| Dead hang | dead_hang | 0 | seconds | Skipped |"))
-        assertTrue(report.contains("| Scapular pull-ups | scapular_pullups | 4 | reps | Completed |"))
-        assertTrue(report.contains("| Band pull-aparts | band_pull_aparts | 12 | reps | Completed |"))
-        val log = report.substringAfter("## Complete saved log")
-        assertTrue(log.indexOf("| 1 |") < log.indexOf("| 2 |"))
-        assertTrue(log.indexOf("| 2 |") < log.indexOf("| 3 |"))
-        assertTrue(report.contains("Saved records: 3."))
-    }
-
-    @Test
-    fun `unknown movements remain exportable without breaking table rows`() {
-        val report = historyExport(listOf(entry(1, "unknown|movement\nname", 7)), now)
-
-        assertTrue(report.contains("unknown\\|movement name"))
-        assertTrue(report.contains("| 7 | units | Completed |"))
-        assertFalse(report.contains("unknown|movement\nname"))
-    }
-
-    @Test
-    fun `report includes routine targets recording limits and missing effort context even without history`() {
+    fun `empty export outputs compact header with zero boilerplate`() {
         val report = historyExport(emptyList(), now)
 
-        assertTrue(report.contains("| Dead hang | 20–30 seconds | 5, 10, 15, 20, 25, 30 seconds; 0 = skip |"))
-        assertTrue(report.contains("| Band pull-aparts | 10–15 reps | 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 reps; 0 = skip |"))
-        assertTrue(report.contains("| Scapular pull-ups | 3–5 reps | 1, 2, 3, 4, 5, 6, 7, 8 reps; 0 = skip |"))
-        assertTrue(report.contains("| Bear plank hold | 10–15 seconds |"))
-        assertTrue(report.contains("how many more clean reps or seconds"))
-        assertTrue(report.contains("any assistance, setup changes or discomfort"))
-        assertTrue(report.contains("Per-side amounts are recorded per side, not combined."))
-        assertTrue(report.contains("No saved movements yet."))
+        assertEquals(
+            "HTC v${RoutineCatalog.VERSION} | 2026-11-26T12:00-05:00 (America/Toronto) | strength:0 cardio:0 snacks:0",
+            report
+        )
+        assertFalse(report.contains("Current routine"))
+        assertFalse(report.contains("Current movement instructions"))
+        assertFalse(report.contains("Context to add"))
     }
 
     @Test
-    fun `report includes completed strength sessions with progression hints and notes`() {
-        val started = now.minusMinutes(29).toInstant().toEpochMilli()
+    fun `snacks group by workout day with compact units skips and chronology`() {
+        val report = historyExport(
+            listOf(
+                entry(3, "lunge_hamstring_rock_back", 6, now.withHour(14).withMinute(56)),
+                entry(2, "scapular_pullups", 0, now.withHour(14).withMinute(54)),
+                entry(1, "dead_hang", 20, now.minusDays(1).withHour(10).withMinute(16)),
+                entry(4, "scapular_pullups", 5, now.withHour(21).withMinute(10))
+            ),
+            now
+        )
+
+        assertTrue(report.contains("snacks:3(1skip)"))
+        assertTrue(report.contains("[snacks]"))
+        assertTrue(report.contains("2026-11-25: dead_hang 20s@10:16"))
+        assertTrue(
+            report.contains(
+                "2026-11-26: scapular_pullups skip@14:54, lunge_hamstring_rock_back 6/side@14:56, scapular_pullups 5@21:10"
+            )
+        )
+        val snacks = report.substringAfter("[snacks]")
+        assertTrue(snacks.indexOf("2026-11-25:") < snacks.indexOf("2026-11-26:"))
+    }
+
+    @Test
+    fun `snacks respect 4 AM workout day boundary`() {
+        val beforeFour = now.withMonth(10).withDayOfMonth(29).withHour(3).withMinute(59)
+        val afterFour = now.withMonth(10).withDayOfMonth(29).withHour(4).withMinute(0)
+        val report = historyExport(
+            listOf(
+                entry(1, "scapular_pullups", 1, beforeFour),
+                entry(2, "scapular_pullups", 3, afterFour)
+            ),
+            now
+        )
+
+        assertTrue(report.contains("2026-10-28: scapular_pullups 1@03:59"))
+        assertTrue(report.contains("2026-10-29: scapular_pullups 3@04:00"))
+    }
+
+    @Test
+    fun `unknown movement ids and multiline strings stay single-line`() {
+        val report = historyExport(listOf(entry(1, "unknown_move\nline2", 7)), now)
+
+        assertTrue(report.contains("2026-11-26: unknown_move line2 7@12:00"))
+        assertFalse(report.contains("unknown_move\nline2"))
+    }
+
+    @Test
+    fun `strength sessions export compactly with mixed settings units and inline notes`() {
+        val started = now.minusMinutes(27).toInstant().toEpochMilli()
         val finished = now.toInstant().toEpochMilli()
         val session = StrengthSession(
             id = 1,
@@ -100,22 +84,39 @@ class HistoryExportTest {
             note = "Shoulders felt solid, RIR 2"
         )
         val logs = listOf(
-            StrengthSetLog(id = 1, sessionId = 1, stepIndex = 1, exerciseId = "strength_incline_pushups", setNumber = 1, amount = 12, setting = "86 cm", completedAt = started + 60_000),
-            StrengthSetLog(id = 2, sessionId = 1, stepIndex = 3, exerciseId = "strength_incline_pushups", setNumber = 2, amount = 12, setting = "86 cm", completedAt = started + 180_000),
-            StrengthSetLog(id = 3, sessionId = 1, stepIndex = 5, exerciseId = "strength_incline_pushups", setNumber = 3, amount = 12, setting = "86 cm", completedAt = started + 300_000)
+            StrengthSetLog(1, 1, 0, "strength_incline_pushups", 1, 12, "93 cm", started + 60_000),
+            StrengthSetLog(2, 1, 2, "strength_incline_pushups", 2, 12, "93 cm", started + 180_000),
+            StrengthSetLog(3, 1, 4, "strength_incline_pushups", 3, 14, "93 cm", started + 300_000),
+            StrengthSetLog(4, 1, 6, "strength_ab_wheel_rollouts", 1, 11, "Short range", started + 420_000),
+            StrengthSetLog(5, 1, 8, "strength_ab_wheel_rollouts", 2, 8, "Medium range", started + 540_000),
+            StrengthSetLog(6, 1, 10, "strength_ab_wheel_rollouts", 3, 9, "Medium range", started + 660_000)
+        )
+        val notes = listOf(
+            ExerciseNote(
+                id = 2,
+                exerciseId = "strength_incline_pushups",
+                exerciseName = "Incline Push-ups",
+                sessionId = 1,
+                setting = "93 cm",
+                note = "Easy RIR 3\nFelt deep",
+                createdAt = started + 90_000
+            )
         )
 
-        val report = historyExport(emptyList(), now, listOf(session), logs)
+        val report = historyExport(emptyList(), now, listOf(session), logs, notes)
 
-        assertTrue(report.contains("Completed strength sessions (all time): 1."))
-        assertTrue(report.contains("## Strength sessions (oldest first)"))
-        assertTrue(report.contains("### 2026-11-26 — Strength A (~29 min)"))
-        assertTrue(report.contains("- Incline Push-ups @ 86 cm: 12, 12, 12 reps *(hit top of range — consider progressing to 79 cm)*"))
-        assertTrue(report.contains("- Notes: Shoulders felt solid, RIR 2"))
+        assertTrue(report.contains("strength:1 cardio:0 snacks:0"))
+        assertTrue(report.contains("[strength]"))
+        assertTrue(report.contains("2026-11-26 Strength A (~27m)"))
+        assertTrue(report.contains("  incline_pushups @ 93 cm: 12,12,14 | note: Easy RIR 3 Felt deep"))
+        assertTrue(report.contains("  ab_wheel_rollouts: 11 (Short range), 8 (Medium range), 9 (Medium range)"))
+        assertTrue(report.contains("  note: Shoulders felt solid, RIR 2"))
+        // Session notes are inline only—no duplicate [notes] section.
+        assertFalse(report.contains("[notes]"))
     }
 
     @Test
-    fun `report exports exercise notes for snacks and strength sessions with exercise names`() {
+    fun `standalone notes export once without duplicating finished strength session notes`() {
         val started = now.minusMinutes(25).toInstant().toEpochMilli()
         val finished = now.toInstant().toEpochMilli()
         val session = StrengthSession(
@@ -125,7 +126,7 @@ class HistoryExportTest {
             finishedAt = finished
         )
         val logs = listOf(
-            StrengthSetLog(id = 1, sessionId = 4, stepIndex = 1, exerciseId = "strength_incline_pushups", setNumber = 1, amount = 10, setting = "86 cm", completedAt = started + 60_000)
+            StrengthSetLog(1, 4, 1, "strength_incline_pushups", 1, 10, "86 cm", started + 60_000)
         )
         val notes = listOf(
             ExerciseNote(
@@ -134,14 +135,14 @@ class HistoryExportTest {
                 exerciseName = "Incline Push-ups",
                 sessionId = 4,
                 setting = "86 cm",
-                note = "Easy RIR 3\nReady to drop bar height",
+                note = "Session note",
                 createdAt = started + 90_000
             ),
             ExerciseNote(
                 id = 1,
                 exerciseId = "dead_hang",
                 exerciseName = "Dead hang",
-                note = "Left shoulder felt tight | stopped at 20s",
+                note = "Left shoulder felt tight",
                 createdAt = started - 600_000
             ),
             ExerciseNote(
@@ -161,15 +162,36 @@ class HistoryExportTest {
             exerciseNotes = notes
         )
 
-        assertTrue(report.contains("Saved exercise notes: 3."))
-        assertTrue(report.contains("  - Note: Easy RIR 3 Ready to drop bar height"))
-        assertTrue(report.contains("## Exercise notes (oldest first)"))
-        assertTrue(report.contains("| 1 | 2026-11-26T11:25:00-05:00 | 2026-11-26 | Dead hang | dead_hang | Snacks | Left shoulder felt tight \\| stopped at 20s |"))
-        assertTrue(report.contains("| 2 | 2026-11-26T11:36:30-05:00 | 2026-11-26 | Incline Push-ups | strength_incline_pushups | Strength A (86 cm) | Easy RIR 3 Ready to drop bar height |"))
-        assertTrue(report.contains("| 3 | 2026-11-26T12:01:00-05:00 | 2026-11-26 | Wall Angels | retired_move | Snacks | Felt good on upper back |"))
-        val notesSection = report.substringAfter("## Exercise notes (oldest first)")
-        assertTrue(notesSection.indexOf("| 1 |") < notesSection.indexOf("| 2 |"))
-        assertTrue(notesSection.indexOf("| 2 |") < notesSection.indexOf("| 3 |"))
+        assertTrue(report.contains("  incline_pushups @ 86 cm: 10 | note: Session note"))
+        assertTrue(report.contains("[notes]"))
+        val notesSection = report.substringAfter("[notes]")
+        assertFalse(notesSection.contains("Session note"))
+        assertTrue(notesSection.contains("2026-11-26 11:25 dead_hang: Left shoulder felt tight"))
+        assertTrue(notesSection.contains("2026-11-26 12:01 Wall Angels (retired_move): Felt good on upper back"))
+        assertTrue(notesSection.indexOf("dead_hang") < notesSection.indexOf("Wall Angels"))
+    }
+
+    @Test
+    fun `strength B preserves per-side and second unit suffixes`() {
+        val started = now.minusMinutes(26).toInstant().toEpochMilli()
+        val finished = now.toInstant().toEpochMilli()
+        val session = StrengthSession(
+            id = 2,
+            templateId = StrengthCatalog.STRENGTH_B_ID,
+            startedAt = started,
+            finishedAt = finished
+        )
+        val logs = listOf(
+            StrengthSetLog(1, 2, 0, "strength_single_leg_rdl", 1, 8, "Light support", started + 60_000),
+            StrengthSetLog(2, 2, 2, "strength_single_leg_rdl", 2, 8, "Light support", started + 180_000),
+            StrengthSetLog(3, 2, 12, "strength_tuck_l_sit", 1, 15, "Corength tall", started + 900_000),
+            StrengthSetLog(4, 2, 14, "strength_tuck_l_sit", 2, 18, "Corength tall", started + 1_020_000)
+        )
+
+        val report = historyExport(emptyList(), now, listOf(session), logs)
+
+        assertTrue(report.contains("  single_leg_rdl @ Light support: 8,8 /side"))
+        assertTrue(report.contains("  tuck_l_sit @ Corength tall: 15,18 s"))
     }
 
     @Test
@@ -199,12 +221,12 @@ class HistoryExportTest {
 
         val report = historyExport(emptyList(), now, listOf(session), logs)
 
-        assertTrue(report.contains("### 2026-11-26 — Strength A (~25 min)"))
-        assertFalse(report.contains("~2531 min"))
+        assertTrue(report.contains("2026-11-26 Strength A (~25m)"))
+        assertFalse(report.contains("~2531m"))
     }
 
     @Test
-    fun `report includes synced and manual cardio sessions with bpm and optional treadmill details`() {
+    fun `cardio sessions export as single compact lines`() {
         val started = now.minusMinutes(30).toInstant().toEpochMilli()
         val ended = now.toInstant().toEpochMilli()
         val synced = CardioSession(
@@ -227,12 +249,13 @@ class HistoryExportTest {
 
         val report = historyExport(emptyList(), now, cardioSessions = listOf(synced))
 
-        assertTrue(report.contains("Completed cardio sessions (all time): 1."))
-        assertTrue(report.contains("## Cardio sessions (oldest first)"))
-        assertTrue(report.contains("### 2026-11-26 — Treadmill (30 min · Health Connect)"))
-        assertTrue(report.contains("- Metrics: 132 avg bpm (max 144) · 2.41 km · 215 kcal"))
-        assertTrue(report.contains("- Treadmill / Effort: 5% incline · 3.0 mph · Zone 2"))
-        assertTrue(report.contains("- Notes: Steady talk test"))
+        assertTrue(report.contains("cardio:1"))
+        assertTrue(report.contains("[cardio]"))
+        assertTrue(
+            report.contains(
+                "2026-11-26 Treadmill 30m (HC) | 132/144bpm 2.41 km 215kcal | 5% 3.0 mph Zone 2 | note: Steady talk test"
+            )
+        )
     }
 
     private fun entry(id: Long, exerciseId: String, amount: Int, at: ZonedDateTime = now) = Completion(

@@ -303,7 +303,8 @@ internal fun WarmupCardScreen(
             listOf(pairA.first, pairA.second).forEach { exercise ->
                 val setting = defaultSettingForExercise(exercise, emptyList(), lastPerformance)
                 val perf = lastPerformance[exercise.id]
-                val subtitle = if (perf != null && perf.readyToProgress && perf.suggestedNextSetting != null) {
+                val planned = exercise.activePlannedSetting(perf)
+                val subtitle = if (planned == null && perf != null && perf.readyToProgress && perf.suggestedNextSetting != null) {
                     "Setup: $setting · Ready → ${perf.suggestedNextSetting}"
                 } else {
                     "Setup: $setting"
@@ -312,7 +313,7 @@ internal fun WarmupCardScreen(
                 StrengthExercisePreviewRow(
                     exercise = exercise,
                     subtitle = subtitle,
-                    highlightSubtitle = perf?.readyToProgress == true,
+                    highlightSubtitle = if (planned != null) planned != perf?.setting else perf?.readyToProgress == true,
                     superSaiyan = superSaiyan,
                     expanded = isExpanded,
                     onToggle = {
