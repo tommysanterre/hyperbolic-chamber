@@ -84,11 +84,12 @@ Update these baselines as you complete sessions so progression stays steady and 
 
 | Movement | Current Setting / Load | Notes |
 | --- | --- | --- |
-| Incline Push-ups | `TBD` (start at `93 cm` or `86 cm`) | Confirm height and clean rep count on first Strength A |
-| Parallel Bar Inverted Rows | `TBD` (start `86–93 cm`, knees bent) | Confirm bar height and stance on first Strength A |
-| Heel-Dig Bridges | Bodyweight (heels close) | Walk heels farther out as `3 × 12` gets easy |
-| Band Pull-Aparts | DYNASQUARE Red (10–35 lb), single strand | Adjust grip width so shoulders stay down without shrugging |
+| Tempo Bodyweight Squat | `3s lower` | `10, 12, 12` on 2026-11-29; one clean `3 × 12` away from `3s lower + pause` |
+| Incline Push-ups | `93 cm` (hold 1+ week) | `12, 12, 14` on 2026-11-29 felt hard (likely sinking too deep between the two bars); stay at `93 cm`, cap depth at chest-to-hand level with 1–2 RIR before dropping to `86 cm` |
+| Parallel Bar Inverted Rows | `93 cm` (knees bent) | `10, 9, 9` on 2026-11-29; legs felt taxed after squats, keeping setup and Pair B order as-is for now |
+| Heel-Dig Bridges | `Heels mid` (or `Heels far`) | `12, 12, 12` at `Heels close` on 2026-11-29 felt easy; jump to `Heels mid` (or straight to `Heels far` if still easy; next upgrades: Single-Leg Bridges or Nyamba exercise-ball leg curls) |
+| Band Pull-Aparts | DYNASQUARE Red (single strand, `wide`) | `14, 13, 13` on 2026-11-29; stay wide until `3 × 15` is clean with shoulders down |
+| Kneeling Ab Wheel Rollouts | `Full range` (testing next) | `11, 8, 9` at `Medium range` on 2026-11-29 with zero lower-back pain; progress to `Full range` (`3 × 5–8`) while keeping ribs tucked and zero low-back sag |
 | Band-Assisted Chin-ups | GoZone Orange (50–60 lb) *(+ Red if needed)* | Confirm assist band(s) and clean rep count on first Strength B |
 | Tuck L-Sit | Tall Corength bars | From v4 app baseline (`5–15s`) |
-| Kneeling Ab Wheel Rollouts | Short range | Stop immediately before any lower-back arch |
 | Treadmill Zone 2 (ProForm 765i) | `TBD` (start `3–6%` incline, conversational pace) | Calibrate steady speed, incline %, and Watch5 Zone 2 BPM band on first synced 30-min walk |

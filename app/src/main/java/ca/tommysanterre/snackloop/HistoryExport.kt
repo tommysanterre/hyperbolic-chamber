@@ -3,9 +3,11 @@ package ca.tommysanterre.snackloop
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-/** A portable text report: strength sessions, cardio sessions, exercise notes, recent snack amounts, and complete saved logs. */
+private val HEADER_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mmXXX")
+private val CLOCK_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+/** Compact, zero-redundancy training log export optimized for AI coaching review. */
 internal fun historyExport(
     completions: List<Completion>,
     generatedAt: ZonedDateTime = ZonedDateTime.now(),
@@ -15,191 +17,186 @@ internal fun historyExport(
     cardioSessions: List<CardioSession> = emptyList()
 ): String = buildString {
     val zone = generatedAt.zone
-    val today = workoutDate(generatedAt)
-    val start = today.minusDays(27)
-    val ordered = completions.sortedWith(compareBy<Completion> { it.completedAt }.thenBy { it.id })
+    val orderedSnacks = completions.sortedWith(compareBy<Completion> { it.completedAt }.thenBy { it.id })
     val orderedNotes = exerciseNotes.sortedWith(compareBy<ExerciseNote> { it.createdAt }.thenBy { it.id })
-    fun Long.workoutDay() = workoutDate(Instant.ofEpochMilli(this).atZone(zone))
-    fun Completion.day() = completedAt.workoutDay()
-    fun ExerciseNote.day() = createdAt.workoutDay()
-    fun ExerciseNote.resolvedName() =
-        RoutineCatalog.exerciseForId(exerciseId)?.name
-            ?: StrengthCatalog.exerciseForId(exerciseId)?.name
-            ?: exerciseName.ifBlank { exerciseId }
-    val recent = ordered.filter { it.day() in start..today }
     val finishedStrength = strengthSessions
         .filter { it.finishedAt != null }
         .sortedWith(compareBy<StrengthSession> { it.startedAt }.thenBy { it.id })
-    val sessionsById = strengthSessions.associateBy { it.id }
+    val finishedSessionIds = finishedStrength.map { it.id }.toSet()
     val logsBySession = strengthSetLogs
         .sortedWith(compareBy<StrengthSetLog> { it.stepIndex }.thenBy { it.id })
         .groupBy { it.sessionId }
     val notesBySession = orderedNotes
-        .filter { it.sessionId != null }
+        .filter { it.sessionId != null && it.sessionId in finishedSessionIds }
         .groupBy { it.sessionId!! }
+    val standaloneNotes = orderedNotes
+        .filter { it.sessionId == null || it.sessionId !in finishedSessionIds }
     val orderedCardio = cardioSessions
         .sortedWith(compareBy<CardioSession> { it.startedAt }.thenBy { it.id })
 
-    fun ExerciseNote.contextLabel(): String {
-        val base = when {
-            sessionId != null -> {
-                val session = sessionsById[sessionId]
-                session?.let { StrengthCatalog.templateForId(it.templateId)?.name ?: it.templateId } ?: "Strength"
-            }
-            StrengthCatalog.exerciseForId(exerciseId) != null -> "Strength"
-            else -> "Snacks"
-        }
-        return if (setting.isNotBlank()) "$base ($setting)" else base
+    fun Long.zoned(): ZonedDateTime = Instant.ofEpochMilli(this).atZone(zone)
+    fun Long.workoutDay() = workoutDate(zoned())
+    fun Long.clockTime() = zoned().format(CLOCK_TIME_FORMAT)
+
+    val completedSnackCount = orderedSnacks.count { it.amount > 0 }
+    val skippedSnackCount = orderedSnacks.count { it.amount == 0 }
+    val snackSummary = if (skippedSnackCount > 0) {
+        "snacks:$completedSnackCount(${skippedSnackCount}skip)"
+    } else {
+        "snacks:$completedSnackCount"
     }
 
-    val exercises = RoutineCatalog.exercises
+    appendLine(
+        "HTC v${RoutineCatalog.VERSION} | ${generatedAt.format(HEADER_TIME_FORMAT)} ($zone) | " +
+            "strength:${finishedStrength.size} cardio:${orderedCardio.size} $snackSummary"
+    )
 
-    appendLine("# Hyperbolic Time Chamber — workout history")
-    appendLine()
-    appendLine("Exported: ${generatedAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)}")
-    appendLine("Time zone: $zone. Workout days run from 4 AM to 4 AM in this zone.")
-    appendLine("Current routine: ${RoutineCatalog.VERSION}. Saved records: ${ordered.size}.")
-    appendLine("Completed snacks (all time): ${ordered.count { it.amount > 0 }}. Completed strength sessions (all time): ${finishedStrength.size}. Completed cardio sessions (all time): ${orderedCardio.size}.")
-    if (orderedNotes.isNotEmpty()) {
-        appendLine("Saved exercise notes: ${orderedNotes.size}.")
-    }
-    appendLine()
-    appendLine("## Context to add when asking about difficulty")
-    appendLine()
-    appendLine("Share how hard each movement felt, how many more clean reps or seconds you could manage, and any assistance, setup changes or discomfort. These details are not recorded by the app.")
-    appendLine("Amounts are self-reported. A skip does not explain why a movement was skipped. Reaching the highest recording button does not by itself mean a movement is ready to progress.")
-    appendLine("Per-side amounts are recorded per side, not combined. Undone entries are no longer in the saved log.")
-    appendLine()
     if (finishedStrength.isNotEmpty()) {
-        appendLine("## Strength sessions (oldest first)")
         appendLine()
+        appendLine("[strength]")
         finishedStrength.forEach { session ->
             val template = StrengthCatalog.templateForId(session.templateId)
             val sessionDate = (session.finishedAt ?: session.startedAt).workoutDay()
             val sessionLogs = logsBySession[session.id].orEmpty()
             val durationMin = estimateStrengthSessionDurationMinutes(session, sessionLogs)
-            appendLine("### $sessionDate — ${(template?.name ?: session.templateId).cell()} (~$durationMin min)")
+            appendLine("$sessionDate ${(template?.name ?: session.templateId).clean()} (~${durationMin}m)")
+
             val byExercise = sessionLogs.groupBy { it.exerciseId }
             val sessionNotesByExercise = notesBySession[session.id].orEmpty().groupBy { it.exerciseId }
             val extraIds = (byExercise.keys + sessionNotesByExercise.keys).distinct()
             val orderedIds = template?.exercises?.map { it.id }
                 ?.plus(extraIds.filter { id -> template.exercises.none { it.id == id } })
                 ?: extraIds
+
             orderedIds.forEach { exerciseId ->
                 val entries = byExercise[exerciseId].orEmpty()
                 val exNotes = sessionNotesByExercise[exerciseId].orEmpty()
                 if (entries.isEmpty() && exNotes.isEmpty()) return@forEach
+
                 val meta = StrengthCatalog.exerciseForId(exerciseId)
+                val label = exerciseId.removePrefix("strength_").clean()
+
                 if (entries.isNotEmpty()) {
-                    val setting = entries.lastOrNull { it.setting.isNotBlank() }?.setting.orEmpty()
-                    val setsText = entries.joinToString(", ") { if (it.amount == 0) "skip" else it.amount.toString() }
-                    val unitLabel = meta?.unit?.historyLabel(2) ?: "units"
-                    val settingPart = if (setting.isNotBlank()) " @ ${setting.cell()}" else ""
-                    val completed = entries.filter { it.amount > 0 }
-                    val readyNote = if (meta != null && completed.size >= 3 && completed.all { it.amount >= meta.targetTop && it.setting == setting }) {
-                        val next = meta.nextSetting(setting)
-                        if (next != null) " *(hit top of range — consider progressing to $next)*" else " *(hit top of range)*"
-                    } else ""
-                    appendLine("- ${(meta?.name ?: exerciseId).cell()}$settingPart: $setsText $unitLabel$readyNote")
-                    exNotes.forEach { exNote ->
-                        val noteSetting = if (exNote.setting.isNotBlank() && exNote.setting != setting) {
-                            " (${exNote.setting.cell()})"
-                        } else ""
-                        appendLine("  - Note$noteSetting: ${exNote.note.cell()}")
+                    val distinctSettings = entries.map { it.setting }.filter { it.isNotBlank() }.distinct()
+                    val singleSetting = distinctSettings.singleOrNull().orEmpty()
+                    val settingPart = if (singleSetting.isNotBlank()) " @ ${singleSetting.clean()}" else ""
+                    val setsText = if (distinctSettings.size > 1) {
+                        entries.joinToString(", ") { entry ->
+                            val amt = if (entry.amount == 0) "skip" else entry.amount.toString()
+                            if (entry.setting.isNotBlank()) "$amt (${entry.setting.clean()})" else amt
+                        }
+                    } else {
+                        entries.joinToString(",") { if (it.amount == 0) "skip" else it.amount.toString() }
                     }
+                    val unitSuffix = meta?.unit.compactSetUnitSuffix()
+                    val notesPart = formatInlineNotes(exNotes, singleSetting)
+                    appendLine("  $label$settingPart: $setsText$unitSuffix$notesPart")
                 } else {
                     exNotes.forEach { exNote ->
-                        val settingPart = if (exNote.setting.isNotBlank()) " @ ${exNote.setting.cell()}" else ""
-                        appendLine("- ${(meta?.name ?: exNote.resolvedName()).cell()}$settingPart — Note: ${exNote.note.cell()}")
+                        val settingPart = if (exNote.setting.isNotBlank()) " @ ${exNote.setting.clean()}" else ""
+                        appendLine("  $label$settingPart | note: ${exNote.note.clean()}")
                     }
                 }
             }
+
             if (session.note.isNotBlank()) {
-                appendLine("- Notes: ${session.note.cell()}")
+                appendLine("  note: ${session.note.clean()}")
             }
-            appendLine()
         }
     }
+
     if (orderedCardio.isNotEmpty()) {
-        appendLine("## Cardio sessions (oldest first)")
         appendLine()
+        appendLine("[cardio]")
         orderedCardio.forEach { session ->
             val sessionDate = session.startedAt.workoutDay()
-            val sourceLabel = if (session.source == CARDIO_SOURCE_HEALTH_CONNECT) "Health Connect" else "Manual"
-            appendLine("### $sessionDate — ${session.activityType.cell()} (${session.durationMinutes} min · $sourceLabel)")
-            val metrics = buildList {
-                formatBpmSummary(session.avgBpm, session.maxBpm)?.let(::add)
-                formatDistanceMeters(session.distanceMeters)?.let(::add)
-                session.caloriesKcal?.takeIf { it > 0 }?.let { add("$it kcal") }
+            val sourceLabel = if (session.source == CARDIO_SOURCE_HEALTH_CONNECT) "HC" else "manual"
+            val parts = buildList {
+                add("$sessionDate ${session.activityType.clean()} ${session.durationMinutes}m ($sourceLabel)")
+                val metrics = buildList {
+                    compactBpm(session.avgBpm, session.maxBpm)?.let(::add)
+                    formatDistanceMeters(session.distanceMeters)?.let(::add)
+                    session.caloriesKcal?.takeIf { it > 0 }?.let { add("${it}kcal") }
+                }
+                if (metrics.isNotEmpty()) add(metrics.joinToString(" "))
+                val details = listOf(session.inclinePercent, session.speedSetting, session.effort)
+                    .map { it.clean() }
+                    .filter { it.isNotEmpty() }
+                if (details.isNotEmpty()) add(details.joinToString(" "))
+                if (session.note.isNotBlank()) add("note: ${session.note.clean()}")
             }
-            if (metrics.isNotEmpty()) {
-                appendLine("- Metrics: ${metrics.joinToString(" · ")}")
-            }
-            formatTreadmillDetails(session)?.let { details ->
-                appendLine("- Treadmill / Effort: ${details.cell()}")
-            }
-            if (session.note.isNotBlank()) {
-                appendLine("- Notes: ${session.note.cell()}")
-            }
-            appendLine()
+            appendLine(parts.joinToString(" | "))
         }
     }
-    if (orderedNotes.isNotEmpty()) {
-        appendLine("## Exercise notes (oldest first)")
+
+    if (standaloneNotes.isNotEmpty()) {
         appendLine()
-        appendLine("| Note | Timestamp | Workout day | Movement | Movement ID | Context | Note text |")
-        appendLine("| --- | --- | --- | --- | --- | --- | --- |")
-        orderedNotes.forEach { item ->
-            val time = Instant.ofEpochMilli(item.createdAt).atZone(zone).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-            appendLine("| ${item.id} | $time | ${item.day()} | ${item.resolvedName().cell()} | ${item.exerciseId.cell()} | ${item.contextLabel().cell()} | ${item.note.cell()} |")
+        appendLine("[notes]")
+        standaloneNotes.forEach { item ->
+            val isKnown = RoutineCatalog.exerciseForId(item.exerciseId) != null ||
+                StrengthCatalog.exerciseForId(item.exerciseId) != null
+            val label = when {
+                isKnown -> item.exerciseId.removePrefix("strength_").clean()
+                item.exerciseName.isNotBlank() && item.exerciseName != item.exerciseId ->
+                    "${item.exerciseName.clean()} (${item.exerciseId.clean()})"
+                else -> item.exerciseId.clean()
+            }
+            val settingPart = if (item.setting.isNotBlank()) " @ ${item.setting.clean()}" else ""
+            appendLine("${item.createdAt.workoutDay()} ${item.createdAt.clockTime()} $label$settingPart: ${item.note.clean()}")
         }
+    }
+
+    if (orderedSnacks.isNotEmpty()) {
         appendLine()
+        appendLine("[snacks]")
+        orderedSnacks
+            .groupBy { it.completedAt.workoutDay() }
+            .forEach { (day, entries) ->
+                val line = entries.joinToString(", ") { item ->
+                    val unit = RoutineCatalog.exerciseForId(item.exerciseId)?.unit
+                    val amountText = if (item.amount == 0) {
+                        "skip"
+                    } else {
+                        "${item.amount}${unit.compactInlineUnit()}"
+                    }
+                    "${item.exerciseId.clean()} $amountText@${item.completedAt.clockTime()}"
+                }
+                appendLine("$day: $line")
+            }
     }
-    appendLine("## Current routine")
-    appendLine()
-    appendLine("| Movement | Target | Available recording amounts |")
-    appendLine("| --- | --- | --- |")
-    exercises.forEach { exercise ->
-        appendLine("| ${exercise.name.cell()} | ${exercise.target.cell()} | ${exercise.amounts.joinToString(", ")} ${exercise.unit.historyLabel(2)}; 0 = skip |")
-    }
-    appendLine()
-    appendLine("### Current movement instructions")
-    appendLine()
-    exercises.forEach { appendLine("- ${it.name}: ${it.description}") }
-    appendLine()
-    appendLine("## Recent summary: $start through $today (28 workout days)")
-    appendLine()
-    appendLine("Completed movements: ${recent.count { it.amount > 0 }}. Skips: ${recent.count { it.amount == 0 }}. Days with a completed movement: ${recent.filter { it.amount > 0 }.map { it.day() }.distinct().size}.")
-    appendLine("Averages and ranges exclude skips. Latest entries run oldest to newest.")
-    appendLine()
-    appendLine("| Movement | Unit | Completed | Skipped | Average | Range | Latest 5 entries |")
-    appendLine("| --- | --- | --- | --- | --- | --- | --- |")
-    val groups = recent.groupBy { it.exerciseId }
-    val ids = exercises.map { it.id } + groups.keys.filter { id -> exercises.none { it.id == id } }
-    ids.forEach { id ->
-        val entries = groups[id].orEmpty()
-        val metadata = RoutineCatalog.exerciseForId(id)
-        val amounts = entries.filter { it.amount > 0 }.map { it.amount }
-        val average = if (amounts.isEmpty()) "—" else String.format(Locale.ROOT, "%.1f", amounts.average())
-        val range = if (amounts.isEmpty()) "—" else "${amounts.min()}–${amounts.max()}"
-        val latest = entries.takeLast(5).joinToString("; ") {
-            "${it.day()}: ${if (it.amount == 0) "skip" else it.amount.toString()}"
-        }.ifEmpty { "—" }
-        appendLine("| ${(metadata?.name ?: id).cell()} | ${metadata?.unit?.historyLabel(2) ?: "units"} | ${amounts.size} | ${entries.count { it.amount == 0 }} | $average | $range | $latest |")
-    }
-    appendLine()
-    appendLine("## Complete saved log (oldest first)")
-    appendLine()
-    appendLine("Timestamps include UTC offsets; workout dates use the export time zone.")
-    appendLine()
-    appendLine("| Record | Timestamp | Workout day | Movement | Movement ID | Amount | Unit | Result |")
-    appendLine("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    ordered.forEach { item ->
-        val metadata = RoutineCatalog.exerciseForId(item.exerciseId)
-        val time = Instant.ofEpochMilli(item.completedAt).atZone(zone).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-        appendLine("| ${item.id} | $time | ${item.day()} | ${(metadata?.name ?: item.exerciseId).cell()} | ${item.exerciseId.cell()} | ${item.amount} | ${metadata?.unit?.historyLabel(item.amount) ?: "units"} | ${if (item.amount == 0) "Skipped" else "Completed"} |")
-    }
-    if (ordered.isEmpty()) appendLine("No saved movements yet.")
+}.trimEnd()
+
+private fun UnitType?.compactSetUnitSuffix(): String = when (this) {
+    UnitType.SECONDS -> " s"
+    UnitType.REPS_PER_SIDE -> " /side"
+    UnitType.SECONDS_PER_SIDE -> " s/side"
+    UnitType.REPS, null -> ""
 }
 
-private fun String.cell() = replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+private fun UnitType?.compactInlineUnit(): String = when (this) {
+    UnitType.SECONDS -> "s"
+    UnitType.REPS_PER_SIDE -> "/side"
+    UnitType.SECONDS_PER_SIDE -> "s/side"
+    UnitType.REPS, null -> ""
+}
+
+private fun compactBpm(avgBpm: Int?, maxBpm: Int?): String? = when {
+    avgBpm != null && maxBpm != null && maxBpm > avgBpm -> "$avgBpm/${maxBpm}bpm"
+    avgBpm != null -> "${avgBpm}bpm"
+    maxBpm != null -> "max${maxBpm}bpm"
+    else -> null
+}
+
+private fun formatInlineNotes(notes: List<ExerciseNote>, exerciseSetting: String): String {
+    if (notes.isEmpty()) return ""
+    val formatted = notes.joinToString("; ") { note ->
+        if (note.setting.isNotBlank() && note.setting != exerciseSetting) {
+            "(${note.setting.clean()}) ${note.note.clean()}"
+        } else {
+            note.note.clean()
+        }
+    }
+    return " | note: $formatted"
+}
+
+private fun String.clean(): String = replace(Regex("[\\r\\n]+"), " ").trim()

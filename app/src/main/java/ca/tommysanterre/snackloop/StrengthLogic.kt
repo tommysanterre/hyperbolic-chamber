@@ -22,7 +22,8 @@ data class ExerciseLastPerformance(
     val setting: String,
     val amounts: List<Int>,
     val readyToProgress: Boolean,
-    val suggestedNextSetting: String?
+    val suggestedNextSetting: String?,
+    val finishedAtMs: Long = 0L
 )
 
 data class ActiveRestTimer(
@@ -160,13 +161,12 @@ fun lastPerformanceByExercise(
     templates.flatMap { it.exercises }.forEach { exercise ->
         val logs = logsByExercise[exercise.id].orEmpty()
         if (logs.isEmpty()) return@forEach
-        val latestSessionId = logs
+        val latestSession = logs
             .mapNotNull { finishedSessionsById[it.sessionId] }
             .maxWithOrNull(compareBy<StrengthSession> { it.finishedAt }.thenBy { it.id })
-            ?.id
             ?: return@forEach
         val latestLogs = logs
-            .filter { it.sessionId == latestSessionId }
+            .filter { it.sessionId == latestSession.id }
             .sortedWith(compareBy<StrengthSetLog> { it.setNumber }.thenBy { it.id })
         val completed = latestLogs.filter { it.amount > 0 }
         if (completed.isEmpty()) return@forEach
@@ -177,13 +177,18 @@ fun lastPerformanceByExercise(
             setting = setting,
             amounts = latestLogs.map { it.amount },
             readyToProgress = readyToProgress,
-            suggestedNextSetting = if (readyToProgress) exercise.nextSetting(setting) else null
+            suggestedNextSetting = if (readyToProgress) exercise.nextSetting(setting) else null,
+            finishedAtMs = latestSession.finishedAt ?: latestSession.startedAt
         )
     }
     return result
 }
 
-/** Chooses the default progression setting for the current set: earlier set in this session, else last finished session, else catalog default. */
+/**
+ * Chooses the default progression setting for the current set:
+ * earlier set in this session, else active coached planned setting,
+ * else last finished session, else catalog default.
+ */
 fun defaultSettingForExercise(
     exercise: StrengthExercise,
     currentSessionLogs: List<StrengthSetLog>,
@@ -192,7 +197,9 @@ fun defaultSettingForExercise(
     currentSessionLogs
         .lastOrNull { it.exerciseId == exercise.id && it.setting.isNotBlank() }
         ?.let { return it.setting }
-    lastPerformance[exercise.id]?.setting?.takeIf { it in exercise.settings }?.let { return it }
+    val lastPerf = lastPerformance[exercise.id]
+    exercise.activePlannedSetting(lastPerf)?.let { return it }
+    lastPerf?.setting?.takeIf { it in exercise.settings }?.let { return it }
     return exercise.defaultSetting
 }
 

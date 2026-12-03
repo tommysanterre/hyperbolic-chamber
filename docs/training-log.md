@@ -35,9 +35,15 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
 - **Next step:** Enable **Samsung Health → Settings → Health Connect**, connect Health Connect in the app's **Cardio** tab, and run the first 30-min treadmill walk to calibrate starting speed, incline %, and Zone 2 BPM.
 
 ### 2026-11-29 — Strength A
-- **Duration / Feel:** ~25 min (18 of 18 working sets completed; app displayed `~2531 min` due to stale session start timestamp before Set 1).
-- **Work completed:** Full Strength A (18/18 sets) completed via app; individual reps/settings not yet exported.
-- **Notes / Next time:** Share the app's **Copy history** export whenever ready so we can record exact starting settings/reps in [training-plan.md](training-plan.md). Next strength session is **Strength B**.
+- **Duration / Feel:** ~27 min (18 of 18 working sets completed; details backfilled from 2026-12-02 history export).
+- **Work completed:**
+  - **A1 — Tempo Bodyweight Squat** @ `3s lower`: `10, 12, 12` reps *(target `3 × 8–12`)*
+  - **A2 — Incline Push-ups** @ `93 cm`: `12, 12, 14` reps *(target `3 × 6–12`; hit/exceeded top of range)*
+  - **B1 — Parallel Bar Inverted Rows** @ `93 cm bent`: `10, 9, 9` reps *(target `3 × 8–12`)* — *Note: "Variation hard on legs after squat"*
+  - **B2 — Heel-Dig Bridges** @ `Heels close`: `12, 12, 12` reps *(target `3 × 8–12`; hit top of range)*
+  - **C1 — Band Pull-Aparts** @ `Red (wide)`: `14, 13, 13` reps *(target `3 × 12–15`)*
+  - **C2 — Kneeling Ab Wheel Rollouts** @ `Medium range`: `11, 8, 9` reps *(target `3 × 5–8`; exceeded top of range)*
+- **Notes / Next time:** Baselines recorded in [training-plan.md](training-plan.md). Next Strength A targets: test `86 cm` on Incline Push-ups and `Heels mid` on Heel-Dig Bridges (if clean/pain-free), adjust bent-knee row foot placement so quads aren't the limiter after squats, and confirm low-back comfort on Ab Wheel before progressing range.
 
 ### 2026-11-30 — Coaching Adjustment (Daily Movement Snack Loop)
 - **Context:** Athlete confirmed priority on usable functional strength paired with active mobility (GMB-style efficiency).
@@ -51,3 +57,17 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
 - **Updates:**
   - Removed loop-completion progress bars, daily loop counts, and loop-based Super Saiyan unlocks from the **Snacks** tab and history export; snacks now show a simple, zero-pressure daily count and keep all snack illustrations in base form.
   - Kept Super Saiyan unlocks and transformation celebrations exclusively in the **Strength** tab.
+
+### 2026-12-02 — History Export Review
+- **Export summary:** Routine v6; 1 strength session (`2026-11-29` Strength A), 0 cardio sessions, 5 completed snacks + 2 skips across 2 snack days (`2026-11-30`, `2026-12-02`).
+- **Snacks logged:**
+  - `2026-11-30`: Dead hang `10s` *(target `20–30s`)*.
+  - `2026-12-02`: Deep squat hold `20s` *(target `20–30s`)*, Three-point bridge `5 reps/side` *(top of `3–5`)*, Kneeling lunge → hamstring rock-back `3 reps/side` *(target `5–6`)*, 90/90 hip switches `4 reps` *(target `6–8`)*. Skipped Band pull-aparts and Scapular pull-ups during the midday floor-mobility cluster.
+- **Coaching takeaways & next steps:**
+  - Recorded exact Strength A starting baselines in [training-plan.md](training-plan.md).
+  - **Athlete feel & target adjustments:**
+    - **Kneeling Ab Wheel Rollouts:** Zero lower-back pain on `11, 8, 9` @ `Medium range` → progress to **`Full range`** (`3 × 5–8`) next Strength A while keeping ribs tucked.
+    - **Incline Push-ups:** `93 cm` felt hard and potentially too deep (easy to sink past hand level between two separate Corength bars) → stay at **`93 cm`** for another week, stopping cleanly around chest-to-hand level with 1–2 RIR.
+    - **Heel-Dig Bridges:** `Heels close` felt easy → move up to **`Heels mid`** (or straight to **`Heels far`** if `Heels mid` still feels easy; Single-Leg Bridges or Nyamba 65 cm exercise-ball leg curls available as next step).
+    - **Parallel Bar Inverted Rows:** Keeping `93 cm bent` and Pair B order as-is for now.
+  - Still to complete for the week: first **Cardio (30 min ProForm 765i Zone 2)** calibration walk and first **Strength B** session.

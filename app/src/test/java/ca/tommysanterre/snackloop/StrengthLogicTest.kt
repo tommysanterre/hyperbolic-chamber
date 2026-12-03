@@ -1,5 +1,6 @@
 package ca.tommysanterre.snackloop
 
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -94,7 +95,8 @@ class StrengthLogicTest {
 
     @Test
     fun `double progression triggers only when all 3 sets hit targetTop at the same setting`() {
-        val session = StrengthSession(id = 1, templateId = StrengthCatalog.STRENGTH_A_ID, startedAt = 1_000L, finishedAt = 2_000L)
+        val afterPlan = Instant.parse("2026-12-10T12:00:00Z").toEpochMilli()
+        val session = StrengthSession(id = 1, templateId = StrengthCatalog.STRENGTH_A_ID, startedAt = afterPlan - 1_500_000L, finishedAt = afterPlan)
         val pushups = StrengthCatalog.exerciseForId("strength_incline_pushups")!!
 
         val belowTopLogs = listOf(
@@ -117,13 +119,74 @@ class StrengthLogicTest {
         assertTrue(ready.readyToProgress)
         assertEquals("79 cm", ready.suggestedNextSetting)
 
-        // Setting resolution prefers current session first, then previous finished session, then default
+        // Setting resolution prefers current session first, then previous finished session (when newer than plannedSetting), then default
         assertEquals("86 cm", defaultSettingForExercise(pushups, emptyList(), mapOf(pushups.id to ready)))
         val inSessionOverride = listOf(
             StrengthSetLog(id = 4, sessionId = 2, stepIndex = 1, exerciseId = pushups.id, setNumber = 1, amount = 8, setting = "79 cm")
         )
         assertEquals("79 cm", defaultSettingForExercise(pushups, inSessionOverride, mapOf(pushups.id to ready)))
         assertEquals("93 cm", defaultSettingForExercise(pushups, emptyList(), emptyMap()))
+    }
+
+    @Test
+    fun `planned setting pre-selects coached variants for next Strength A and yields after a newer session`() {
+        val nov29Finish = Instant.parse("2026-11-29T20:00:00Z").toEpochMilli()
+        val prevSession = StrengthSession(
+            id = 1,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = nov29Finish - 1_620_000L,
+            finishedAt = nov29Finish
+        )
+        val prevLogs = listOf(
+            StrengthSetLog(1, 1, 0, "strength_tempo_squat", 1, 10, "3s lower"),
+            StrengthSetLog(2, 1, 1, "strength_incline_pushups", 1, 12, "93 cm"),
+            StrengthSetLog(3, 1, 3, "strength_incline_pushups", 2, 12, "93 cm"),
+            StrengthSetLog(4, 1, 5, "strength_incline_pushups", 3, 14, "93 cm"),
+            StrengthSetLog(5, 1, 6, "strength_parallel_bar_rows", 1, 10, "93 cm bent"),
+            StrengthSetLog(6, 1, 7, "strength_heel_dig_bridges", 1, 12, "Heels close"),
+            StrengthSetLog(7, 1, 9, "strength_heel_dig_bridges", 2, 12, "Heels close"),
+            StrengthSetLog(8, 1, 11, "strength_heel_dig_bridges", 3, 12, "Heels close"),
+            StrengthSetLog(9, 1, 12, "strength_band_pull_aparts", 1, 14, "Red (wide)"),
+            StrengthSetLog(10, 1, 13, "strength_ab_wheel_rollouts", 1, 11, "Medium range"),
+            StrengthSetLog(11, 1, 15, "strength_ab_wheel_rollouts", 2, 8, "Medium range"),
+            StrengthSetLog(12, 1, 17, "strength_ab_wheel_rollouts", 3, 9, "Medium range")
+        )
+        val lastPerf = lastPerformanceByExercise(listOf(prevSession), prevLogs)
+
+        val pushups = StrengthCatalog.exerciseForId("strength_incline_pushups")!!
+        val rows = StrengthCatalog.exerciseForId("strength_parallel_bar_rows")!!
+        val bridges = StrengthCatalog.exerciseForId("strength_heel_dig_bridges")!!
+        val abWheel = StrengthCatalog.exerciseForId("strength_ab_wheel_rollouts")!!
+
+        // Coached next-session variants are pre-selected automatically
+        assertEquals("93 cm", defaultSettingForExercise(pushups, emptyList(), lastPerf))
+        assertEquals("93 cm", pushups.activePlannedSetting(lastPerf[pushups.id]))
+        assertEquals("93 cm bent", defaultSettingForExercise(rows, emptyList(), lastPerf))
+        assertEquals("Heels mid", defaultSettingForExercise(bridges, emptyList(), lastPerf))
+        assertEquals("Full range", defaultSettingForExercise(abWheel, emptyList(), lastPerf))
+
+        // Mid-session adjustment overrides plannedSetting for remaining sets in that session
+        val set1Override = listOf(
+            StrengthSetLog(20, 2, 7, bridges.id, 1, 10, "Heels far")
+        )
+        assertEquals("Heels far", defaultSettingForExercise(bridges, set1Override, lastPerf))
+
+        // Once a newer Strength A session finishes, plannedSetting yields to the newly logged setting
+        val dec06Finish = Instant.parse("2026-12-06T20:00:00Z").toEpochMilli()
+        val newerSession = StrengthSession(
+            id = 2,
+            templateId = StrengthCatalog.STRENGTH_A_ID,
+            startedAt = dec06Finish - 1_620_000L,
+            finishedAt = dec06Finish
+        )
+        val newerLogs = listOf(
+            StrengthSetLog(21, 2, 7, bridges.id, 1, 10, "Heels far"),
+            StrengthSetLog(22, 2, 9, bridges.id, 2, 10, "Heels far"),
+            StrengthSetLog(23, 2, 11, bridges.id, 3, 10, "Heels far")
+        )
+        val updatedPerf = lastPerformanceByExercise(listOf(prevSession, newerSession), prevLogs + newerLogs)
+        assertNull(bridges.activePlannedSetting(updatedPerf[bridges.id]))
+        assertEquals("Heels far", defaultSettingForExercise(bridges, emptyList(), updatedPerf))
     }
 
     @Test

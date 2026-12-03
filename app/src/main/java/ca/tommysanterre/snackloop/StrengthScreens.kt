@@ -226,22 +226,31 @@ private fun StrengthLauncherScreen(
                     )
                     listOf(pair.first, pair.second).forEach { exercise ->
                         val perf = lastPerformance[exercise.id]
+                        val planned = exercise.activePlannedSetting(perf)
                         val isExpanded = expandedExerciseId == exercise.id
                         val subtitle = if (perf != null) {
                             val repsSummary = perf.amounts.joinToString(", ") {
                                 if (it == 0) "skip" else it.toString()
                             }
-                            val hint = if (perf.readyToProgress && perf.suggestedNextSetting != null) {
-                                " · Ready → ${perf.suggestedNextSetting}"
-                            } else ""
+                            val hint = when {
+                                planned != null && planned != perf.setting -> " · Next → $planned"
+                                planned != null -> " · Hold at $planned"
+                                perf.readyToProgress && perf.suggestedNextSetting != null ->
+                                    " · Ready → ${perf.suggestedNextSetting}"
+                                else -> ""
+                            }
                             "Last (${perf.setting}): $repsSummary$hint"
                         } else {
-                            "Setup: ${exercise.defaultSetting}"
+                            "Setup: ${planned ?: exercise.defaultSetting}"
+                        }
+                        val highlightSubtitle = when {
+                            planned != null -> planned != perf?.setting
+                            else -> perf?.readyToProgress == true
                         }
                         StrengthExercisePreviewRow(
                             exercise = exercise,
                             subtitle = subtitle,
-                            highlightSubtitle = perf?.readyToProgress == true,
+                            highlightSubtitle = highlightSubtitle,
                             superSaiyan = superSaiyan,
                             expanded = isExpanded,
                             onToggle = {
@@ -449,7 +458,8 @@ private fun ActiveStrengthScreen(
                                 )
                             }
                         }
-                        if (perf != null && perf.readyToProgress && perf.suggestedNextSetting != null) {
+                        val plannedSetting = exercise.activePlannedSetting(perf)
+                        if (plannedSetting == null && perf != null && perf.readyToProgress && perf.suggestedNextSetting != null && selectedSetting != perf.suggestedNextSetting) {
                             Surface(
                                 color = chamber.kiGoldContainer,
                                 shape = MaterialTheme.shapes.small,

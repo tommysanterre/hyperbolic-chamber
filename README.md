@@ -39,11 +39,17 @@ Switch to the **Cardio** tab to track the 30-minute ProForm 765i treadmill Zone 
 - **Optional treadmill details:** Tap **Add treadmill details** on any imported session to tag incline %, belt speed (`mph` or `km/h`), talk-test effort, or a short note without affecting future syncs.
 - **Manual fallback:** Log a session manually whenever you train without your watch.
 
-## Copy history for a difficulty review
+## Copy history for coaching review
 
-Tap **Copy history** in the top bar to copy a Markdown report directly to your clipboard so you can paste it into a chat. Copying works offline and includes completed strength sessions (with sets, setup/progression, duration, per-exercise and session notes, and double-progression readiness), synced and manual cardio sessions (duration, avg/max BPM, distance, calories, and optional treadmill details), saved exercise notes (from both Snacks and Strength, tagged with the exercise name and timestamp), the current snack routine, targets, available recording amounts and movement cues; a summary of the last 28 workout days; and the complete saved snack log with timestamps, amounts and skips. Recent averages exclude skips. Per-side amounts stay per side. Undone entries are absent because they were removed from history.
+Tap **Copy history** in the top bar to copy a compact, zero-redundancy plain-text workout log to your clipboard for pasting straight into chat. Copying works offline and exports only actual logged data (omitting static routine targets, movement instructions, and duplicate summaries):
 
-When sharing the report to adjust difficulty, also describe how hard each exercise felt, roughly how many more clean reps or seconds you could have done, any assistance or setup changes, and any discomfort. The app does not record those details, and reaching a target or recording limit alone does not establish readiness to progress. Workout dates use the export device's current time zone and the app's 4 AM boundary. History remains in the app after copying.
+- A one-line header with routine version, export timestamp, time zone, and session/snack counts.
+- `[strength]` — Completed strength sessions (oldest first) with active duration, settings, sets, per-side/second units, inline exercise notes, and session notes.
+- `[cardio]` — Synced and manual cardio sessions with duration, source, BPM, distance, calories, treadmill/effort tags, and notes.
+- `[notes]` — Standalone exercise notes (e.g., Snacks or retired movements) not already attached to a finished strength session.
+- `[snacks]` — Saved snack completions and skips grouped one line per workout day (`4 AM` boundary) with local `HH:mm` timestamps.
+
+Per-side amounts stay per side, undone entries are absent because they were removed from history, and history remains in the app after copying.
 
 ## Movement illustrations
 

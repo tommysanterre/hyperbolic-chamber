@@ -1,5 +1,17 @@
 package ca.tommysanterre.snackloop
 
+import java.time.Instant
+
+/**
+ * An explicit coached setting override for the athlete's next session on an exercise.
+ * Applies whenever no finished session exists at or after [effectiveAtMs], and yields
+ * once a newer session completes or a set is logged in the current session.
+ */
+data class PlannedSetting(
+    val setting: String,
+    val effectiveAtMs: Long
+)
+
 data class StrengthGuideItem(
     val title: String,
     val detail: String? = null,
@@ -17,7 +29,8 @@ data class StrengthExercise(
     val description: String,
     val artwork: MovementArtwork,
     val amounts: List<Int>,
-    val settings: List<String>
+    val settings: List<String>,
+    val plannedSetting: PlannedSetting? = null
 ) {
     val defaultSetting: String get() = settings.first()
 
@@ -30,6 +43,16 @@ data class StrengthExercise(
     fun nextSetting(currentSetting: String): String? {
         val index = settings.indexOf(currentSetting)
         return if (index in 0 until settings.lastIndex) settings[index + 1] else null
+    }
+
+    fun activePlannedSetting(lastPerf: ExerciseLastPerformance?): String? {
+        val planned = plannedSetting ?: return null
+        if (planned.setting !in settings) return null
+        return if (lastPerf == null || lastPerf.finishedAtMs < planned.effectiveAtMs) {
+            planned.setting
+        } else {
+            null
+        }
     }
 }
 
@@ -62,6 +85,9 @@ data class StrengthTemplate(
 object StrengthCatalog {
     const val STRENGTH_A_ID = "strength_a"
     const val STRENGTH_B_ID = "strength_b"
+
+    /** Timestamp of the 2026-12-02 Strength A coaching review. */
+    private val PLAN_2026_12_02_MS: Long = Instant.parse("2026-12-03T02:45:00Z").toEpochMilli()
 
     val strengthA = StrengthTemplate(
         id = STRENGTH_A_ID,
@@ -123,10 +149,11 @@ object StrengthCatalog {
                     target = "3 × 6–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hands on Corength bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower chest with control, and press back up.",
+                    description = "Hands on Corength bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower with control to chest-to-hand level without sinking too deep between the bars, and press back up.",
                     artwork = MovementArtwork(R.drawable.movement_incline_pushups, R.drawable.movement_incline_pushups_ssj),
                     amounts = (4..15).toList(),
-                    settings = listOf("93 cm", "86 cm", "79 cm", "72 cm", "Knee (Bitor)", "Full (Bitor)")
+                    settings = listOf("93 cm", "86 cm", "79 cm", "72 cm", "Knee (Bitor)", "Full (Bitor)"),
+                    plannedSetting = PlannedSetting("93 cm", PLAN_2026_12_02_MS)
                 )
             ),
             SupersetPair(
@@ -150,10 +177,11 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Lie on your back with heels planted and toes up. Drive through your heels to lift hips into a straight line without arching your lower back; walk heels farther out to progress.",
+                    description = "Lie on your back with heels planted and toes up. Drive through your heels to lift hips into a straight line without arching your lower back; walk heels farther out or move to single-leg to progress.",
                     artwork = MovementArtwork(R.drawable.movement_heel_dig_bridges, R.drawable.movement_heel_dig_bridges_ssj),
                     amounts = (5..15).toList(),
-                    settings = listOf("Heels close", "Heels mid", "Heels far")
+                    settings = listOf("Heels close", "Heels mid", "Heels far", "Single-leg"),
+                    plannedSetting = PlannedSetting("Heels mid", PLAN_2026_12_02_MS)
                 )
             ),
             SupersetPair(
@@ -177,10 +205,11 @@ object StrengthCatalog {
                     target = "3 × 5–8",
                     targetTop = 8,
                     unit = UnitType.REPS,
-                    description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward only through a short controlled range with zero lower-back sag; swap to Bear Plank Hold if low back feels stressed.",
+                    description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward with full control and zero lower-back sag; swap to Bear Plank Hold if low back feels stressed.",
                     artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
                     amounts = (3..12).toList(),
-                    settings = listOf("Short range", "Medium range", "Full range")
+                    settings = listOf("Short range", "Medium range", "Full range"),
+                    plannedSetting = PlannedSetting("Full range", PLAN_2026_12_02_MS)
                 )
             )
         ),
@@ -345,6 +374,11 @@ object StrengthCatalog {
             }
             check(exercise.settings.isNotEmpty()) {
                 "Progression settings for ${exercise.id} must not be empty"
+            }
+            exercise.plannedSetting?.let { planned ->
+                check(planned.setting in exercise.settings) {
+                    "Planned setting '${planned.setting}' for ${exercise.id} must be in ${exercise.settings}"
+                }
             }
         }
     }
