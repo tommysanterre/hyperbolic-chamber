@@ -1,9 +1,10 @@
-# Training Plan
+# Training Plan — Tommy
 
-Living document maintained together with [equipment-inventory.md](equipment-inventory.md) and [training-log.md](training-log.md).
+Living document maintained together with [equipment-inventory.md](../../equipment-inventory.md) and [training-log.md](training-log.md).
 
 ## Athlete Profile & Priorities
 
+- **Athlete:** Tommy (Android app: *Hyperbolic Time Chamber* in `app/`)
 - **Primary goals:** Living pain-free, functional strength, joint resilience, and general cardiovascular fitness.
 - **Time budget:** Strict **3 × 30 minutes/week** of dedicated workouts (2× full-body strength + 1× cardio), plus optional low-fatigue daily movement snacks.
 - **Cardio baseline:** Starting from zero structured cardio.

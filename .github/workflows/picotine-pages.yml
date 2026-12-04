@@ -1,0 +1,58 @@
+name: Picotine PWA deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'picotine/**'
+      - '.github/workflows/picotine-pages.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'picotine/**'
+      - '.github/workflows/picotine-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-picotine
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Picotine unit tests
+        run: node --test picotine/test/logic.test.mjs
+      - name: Verify offline asset manifest
+        run: node picotine/test/verify-sw.mjs
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage static PWA bundle
+        run: |
+          mkdir -p _site/stephanie
+          cp -r picotine/. _site/stephanie/
+          rm -rf _site/stephanie/test _site/stephanie/assets/raw _site/stephanie/PRODUCT.md _site/stephanie/DESIGN.md
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
