@@ -1,8 +1,30 @@
-# Hyperbolic Time Chamber
+# Hyperbolic Time Chamber & Le Jardin de Picotine
+
+This repository hosts **two independent athletes** in Québec, Canada, each with their own training plan, training log, and offline-first mobile app, backed by a shared household equipment inventory ([docs/equipment-inventory.md](docs/equipment-inventory.md)):
+
+| Athlete | App | Platform & Language | Theme | Training Docs |
+| --- | --- | --- | --- | --- |
+| **Tommy** | **Hyperbolic Time Chamber** (`app/`) | Android (Kotlin / Compose), English | Dragon Ball Z | [training-plan.md](docs/athletes/tommy/training-plan.md) · [training-log.md](docs/athletes/tommy/training-log.md) |
+| **Stéphanie** | **Le Jardin de Picotine** (`picotine/`) | iPhone offline PWA (GitHub Pages), French (`fr-CA`) | *Picotine* (1970s Radio-Canada) | [training-plan.md](docs/athletes/stephanie/training-plan.md) · [training-log.md](docs/athletes/stephanie/training-log.md) |
+
+---
+
+## Stéphanie — Le Jardin de Picotine (iPhone PWA, français)
+
+**Le Jardin de Picotine** (`picotine/`) is a 100% offline-first iPhone web app (PWA) in Québec French, themed around the 1970s Radio-Canada children's television series *Picotine* (*Le jardin du ciel*), designed around chronic-pain-friendly, zero-setup daily movement snacks with zero arm weight-bearing and one-handed operation when interrupted by a 16-month-old.
+
+- **Routine v1 (8 gentle bodyweight snacks):** Respiration calme & roulements d'épaules, Assis-debout contrôlé (*Picotine*), Bascules des genoux au sol, Pont fessier doux (*Fantoche*), Bascules du bassin, Montées sur pointes (*Poil de Pluche*), Mobilité douce de la nuque, Glissés de talon au sol (*Jujube*).
+- **Zero-pressure logging:** Continuous queue persisting across days, `4 h` local workout-day boundary, 1-tap numeric keypad with distinct `0 · Passer` skip, instant **Annuler**, per-movement notes, and **Copier l'historique** for coaching reviews.
+- **100% offline on iPhone:** Open the deployed GitHub Pages URL (`https://tommysanterre.github.io/hyperbolic-chamber/stephanie`) once in iOS Safari and tap **Partager → Sur l'écran d'accueil**. A Service Worker caches the entire app (code, self-hosted fonts, and character illustrations) while all history lives on-device in IndexedDB.
+- **Independent CI/CD:** Pushes to `main` touching `picotine/**` run unit tests (`node --test picotine/test/logic.test.mjs`) and deploy to GitHub Pages via `.github/workflows/picotine-pages.yml` without triggering Android APK releases. *(Enable GitHub Pages → Source: **GitHub Actions** once in repository Settings → Pages.)*
+
+---
+
+## Tommy — Hyperbolic Time Chamber (Android)
 
 Hyperbolic Time Chamber is a tiny offline-first Android app for moving through a continuous rotation of movement snacks, guided 30-minute strength workouts, and watch-synced cardio sessions, named after the Hyperbolic Time Chamber in Dragon Ball Z.
 
-## Snacks
+### Snacks
 
 1. Dead hang — 20–30 seconds
 2. Deep squat hold — 20–30 seconds
@@ -13,7 +35,7 @@ Hyperbolic Time Chamber is a tiny offline-first Android app for moving through a
 7. 90/90 hip switches — 6–8 reps
 8. Bear plank hold — 10–15 seconds
 
-Routine version 6 refines the daily movement snacks for active, usable mobility (upgrading the static hip-flexor stretch into a kneeling lunge → hamstring rock-back flow and swapping plain squats for 90/90 hip switches) while keeping low-fatigue, owned-gear posture and joint hygiene paired with the 3 × 30-minute weekly strength and cardio program tracked in [docs/training-plan.md](docs/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/training-log.md](docs/training-log.md) for the personal-training inventory and session log.
+Routine version 6 refines the daily movement snacks for active, usable mobility (upgrading the static hip-flexor stretch into a kneeling lunge → hamstring rock-back flow and swapping plain squats for 90/90 hip switches) while keeping low-fatigue, owned-gear posture and joint hygiene paired with the 3 × 30-minute weekly strength and cardio program tracked in [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/athletes/tommy/training-log.md](docs/athletes/tommy/training-log.md) for the personal-training inventory and session log.
 
 Spread 1–2 snacks at a time across the day—primarily on non-workout days—and stop well short of failure. Complete the movement shown, record the amount, and Hyperbolic Time Chamber advances to the next movement so you get natural variety over time. There is no goal to complete a full loop, and no daily completion requirement or limit.
 
@@ -23,7 +45,7 @@ A workout day runs from **4 AM to 4 AM in your local time**. Your position in th
 
 ## Strength (2 × 30 min/week)
 
-Switch to the **Strength** tab to run the owned-gear **Strength A** and **Strength B** sessions from [docs/training-plan.md](docs/training-plan.md):
+Switch to the **Strength** tab to run the owned-gear **Strength A** and **Strength B** sessions from [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md):
 
 - **Alternating launcher:** Automatically recommends the next session (`Strength A` ↔ `Strength B`) based on your last finished session, while letting you choose either.
 - **Guided superset queue:** Starts with a 4-minute warm-up checklist, steps through all 18 working sets in antagonist superset order (`A1/A2 × 3`, `B1/B2 × 3`, `C1/C2 × 3`), and finishes with a 2-minute cooldown and optional session note.
@@ -33,7 +55,7 @@ Switch to the **Strength** tab to run the owned-gear **Strength A** and **Streng
 
 ## Cardio (1 × 30 min/week, Health Connect)
 
-Switch to the **Cardio** tab to track the 30-minute ProForm 765i treadmill Zone 2 sessions from [docs/training-plan.md](docs/training-plan.md):
+Switch to the **Cardio** tab to track the 30-minute ProForm 765i treadmill Zone 2 sessions from [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md):
 
 - **Zero-typing Health Connect sync:** Connects on-device to Android Health Connect (such as Samsung Galaxy Watch5 via Samsung Health) to automatically import cardio sessions (≥ 5 min) with duration, average/max BPM, distance, and calories. Importing does not trigger a Super Saiyan transformation splash.
 - **Optional treadmill details:** Tap **Add treadmill details** on any imported session to tag incline %, belt speed (`mph` or `km/h`), talk-test effort, or a short note without affecting future syncs.
@@ -76,7 +98,7 @@ On launch, the app checks the public GitHub Releases API and shows a dismissible
 
 ### Publish a release
 
-Every push to `main` that changes app or build files (commits touching only `docs/**` or top-level `*.md` files are skipped), including a merged pull request, automatically publishes a release of the pushed commit. The Android workflow selects the next patch version after the highest stable `vMAJOR.MINOR.PATCH` tag (for example, `v0.3.13` becomes `v0.3.14`), runs unit tests, builds and verifies the signed APK, then pushes the tag and publishes the release. Failed tests or signing checks prevent tagging and publication. Release runs queue sequentially, with room for up to 100 pending runs, so nearby pushes do not compete for the same version.
+Every push to `main` that changes Android app or build files (commits touching only `docs/**`, `picotine/**`, or top-level `*.md` files are skipped), including a merged pull request, automatically publishes a release of the pushed commit. The Android workflow selects the next patch version after the highest stable `vMAJOR.MINOR.PATCH` tag (for example, `v0.3.13` becomes `v0.3.14`), runs unit tests, builds and verifies the signed APK, then pushes the tag and publishes the release. Failed tests or signing checks prevent tagging and publication. Release runs queue sequentially, with room for up to 100 pending runs, so nearby pushes do not compete for the same version.
 
 No extra access token or release secret is needed: the workflow uses its built-in `GITHUB_TOKEN` with write permission only in the release job. A tag pushed with that token does not start another workflow; the same run publishes the APK it already verified. Retrying a run reuses any stable version tag already attached to that commit and replaces that release's APK.
 

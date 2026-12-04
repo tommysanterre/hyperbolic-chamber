@@ -1,6 +1,6 @@
-# Training Log
+# Training Log — Tommy
 
-Chronological record of workout sessions, snack-history reviews, discomfort notes, and coaching adjustments.
+Chronological record of Tommy's workout sessions, snack-history reviews, discomfort notes, and coaching adjustments.
 
 ## Entry Template
 
@@ -20,15 +20,15 @@ Chronological record of workout sessions, snack-history reviews, discomfort note
 - **Context:** Transitioning from exercise snacks alone (app Routine v4) to a strict **3 × 30 min/week** plan (**2× full-body strength + 1× cardio**) paired with a lighter daily mobility/posture snack loop.
 - **Goals recorded:** Living pain-free, functional strength, and general fitness; adding cardio from a baseline of zero structured cardio.
 - **Equipment changes:**
-  - Inventoried owned gear (with setup/preference notes) in [equipment-inventory.md](equipment-inventory.md): pull-up bar (rings removed), Corength adjustable parallel bars (`72–93 cm`), Bitor low wooden parallettes, ab wheel, **DYNASQUARE Red resistance band (`●○○○`, ~10–35 lb)**, **GoZone Orange Medium Power Band (50–60 lb)**, **2 foam knee pads (GLITZ ribbed + smooth wider mat)**, wooden gymnastic rings (removed from bar), **GLITZ Nordic hamstring curl strap** (disliked), **5BILLION FITNESS 6-pack hand grip & finger stretcher kit** (3 grip rings incl. confirmed `80 lb` black + 3 Orange/Grey/Black finger stretchers, rarely used), **resistance band door anchor**, and **So iLL Iron Palm hangboard** (not installed).
+  - Inventoried owned gear (with setup/preference notes) in [equipment-inventory.md](../../equipment-inventory.md): pull-up bar (rings removed), Corength adjustable parallel bars (`72–93 cm`), Bitor low wooden parallettes, ab wheel, **DYNASQUARE Red resistance band (`●○○○`, ~10–35 lb)**, **GoZone Orange Medium Power Band (50–60 lb)**, **2 foam knee pads (GLITZ ribbed + smooth wider mat)**, wooden gymnastic rings (removed from bar), **GLITZ Nordic hamstring curl strap** (disliked), **5BILLION FITNESS 6-pack hand grip & finger stretcher kit** (3 grip rings incl. confirmed `80 lb` black + 3 Orange/Grey/Black finger stretchers, rarely used), **resistance band door anchor**, and **So iLL Iron Palm hangboard** (not installed).
   - Logged NÜOBELL 580 dumbbells and rowing machine under **Wishlist** (not yet owned).
   - Activated **Band Pull-Aparts** (DYNASQUARE Red, single strand) in Strength A and the 8-movement daily snack loop, and **Band-Assisted Chin-ups** (GoZone Orange, optional stack with Red) in Strength B.
 - **Next step:** Run the first week of owned-gear sessions and log starting heights/reps in [training-plan.md](training-plan.md). App snack loop updated to Routine v5 (8 low-fatigue mobility/posture movements matching [training-plan.md](training-plan.md)).
 
 ### 2026-11-29 — Treadmill Cardio & Galaxy Watch5 Integration
 - **Equipment changes:**
-  - Promoted the **ProForm 765i** folding treadmill (`PFTL9922`) from soft-no to active Day 2 cardio equipment in [equipment-inventory.md](equipment-inventory.md).
-  - Added **Samsung Galaxy Watch5** (44 mm, `SM-R910`) to [equipment-inventory.md](equipment-inventory.md) for live Zone 2 BPM tracking and automatic Android Health Connect sync.
+  - Promoted the **ProForm 765i** folding treadmill (`PFTL9922`) from soft-no to active Day 2 cardio equipment in [equipment-inventory.md](../../equipment-inventory.md).
+  - Added **Samsung Galaxy Watch5** (44 mm, `SM-R910`) to [equipment-inventory.md](../../equipment-inventory.md) for live Zone 2 BPM tracking and automatic Android Health Connect sync.
 - **Program & app updates:**
   - Updated Day 2 in [training-plan.md](training-plan.md) to a 30-min ProForm 765i Zone 2 incline-walking protocol (5 min warm-up → 20 min steady Zone 2 → 5 min cooldown, progressing to optional Week 5+ incline intervals).
   - Added a **Cardio** tab to the Android app backed by on-device Android Health Connect sync (imports Treadmill/Walking duration, avg/max BPM, distance, and calories automatically with no typing and no Super Saiyan splash on import, plus optional 1-tap ProForm incline/speed tags and manual fallback).

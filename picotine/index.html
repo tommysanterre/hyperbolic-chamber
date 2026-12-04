@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Le Jardin de Picotine</title>
+    <meta
+      name="description"
+      content="Pauses mouvement douces au quotidien, hors ligne, inspirées de Picotine."
+    />
+    <meta
+      name="theme-color"
+      content="#FAF6EC"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#171512"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <!-- iPhone PWA / Add to Home Screen -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Picotine" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img
+            class="brand-mark"
+            src="./assets/icon-192.png"
+            alt=""
+            width="34"
+            height="34"
+          />
+          <div class="brand-text">
+            <span class="brand-title">Le Jardin de Picotine</span>
+            <span id="todayCount" class="brand-count tnum">0 pause aujourd’hui</span>
+          </div>
+        </div>
+        <button
+          id="copyHistoryBtn"
+          class="topbar-btn"
+          type="button"
+          aria-label="Copier l’historique pour le suivi"
+        >
+          <span id="copyIconSlot"></span>
+          <span>Copier</span>
+        </button>
+      </header>
+
+      <aside id="installBanner" class="install-banner" hidden>
+        <p style="margin: 0">
+          Pour l’utiliser <strong>100 % hors ligne</strong> sur iPhone : touche
+          <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.
+        </p>
+        <button
+          id="dismissInstallBtn"
+          class="install-dismiss"
+          type="button"
+          aria-label="Fermer l’astuce d’installation"
+        ></button>
+      </aside>
+
+      <main id="movementCard" class="movement-card" aria-live="polite">
+        <div class="artwork-stage">
+          <img
+            id="movementArtwork"
+            class="artwork-img"
+            src="./assets/movement_respiration_epaules.webp"
+            alt=""
+            decoding="async"
+          />
+        </div>
+
+        <div class="movement-header">
+          <h1 id="movementTitle" class="movement-title"></h1>
+          <div class="meta-row">
+            <span id="characterPill" class="pill pill-character"></span>
+            <span id="targetPill" class="pill pill-target tnum"></span>
+            <span id="positionMeta" class="meta-position"></span>
+          </div>
+        </div>
+
+        <p id="movementCue" class="movement-cue"></p>
+
+        <div class="note-row">
+          <button id="openNoteBtn" class="note-trigger" type="button">
+            <span id="noteIconSlot"></span>
+            <span id="noteBtnLabel">Ajouter une note</span>
+          </button>
+          <span id="notePreview" class="note-preview"></span>
+        </div>
+
+        <section class="keypad-section" aria-label="Enregistrer la pause">
+          <div class="keypad-header">
+            <span id="keypadLabel" class="keypad-label">Répétitions faites</span>
+            <span class="keypad-hint">1 geste · 0 pour passer</span>
+          </div>
+          <div id="keypadGrid" class="keypad-grid"></div>
+        </section>
+      </main>
+
+      <div class="utility-row">
+        <button id="undoBtn" class="undo-btn" type="button" disabled>
+          <span id="undoIconSlot"></span>
+          <span>Annuler</span>
+        </button>
+        <span id="nextPreview" class="next-preview"></span>
+      </div>
+
+      <details id="historyDetails" class="history-details">
+        <summary class="history-summary">
+          <span class="history-summary-left">
+            <span id="historyIconSlot"></span>
+            <span id="historySummaryLabel">Journal récent</span>
+          </span>
+          <span id="historyChevronSlot" class="history-chevron"></span>
+        </summary>
+        <div id="historyBody" class="history-body"></div>
+      </details>
+    </div>
+
+    <!-- Note Bottom Sheet -->
+    <div id="noteSheet" class="sheet-backdrop" hidden>
+      <div
+        class="sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="noteSheetTitle"
+      >
+        <div class="sheet-header">
+          <h2 id="noteSheetTitle" class="sheet-title">Note sur ce mouvement</h2>
+          <button
+            id="closeNoteBtn"
+            class="sheet-close"
+            type="button"
+            aria-label="Fermer"
+          ></button>
+        </div>
+        <p id="noteSheetSubtitle" class="sheet-subtitle"></p>
+        <textarea
+          id="noteInput"
+          class="sheet-textarea"
+          placeholder="Ex. : épaule gauche plus détendue aujourd’hui, interrompue par bébé…"
+          maxlength="280"
+        ></textarea>
+        <ul id="noteHistoryList" class="note-history-list" hidden></ul>
+        <div class="sheet-actions">
+          <button id="cancelNoteBtn" class="btn-secondary" type="button">
+            Fermer
+          </button>
+          <button id="saveNoteBtn" class="btn-primary" type="button">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Fallback Sheet (if Safari blocks direct clipboard) -->
+    <div id="exportSheet" class="sheet-backdrop" hidden>
+      <div
+        class="sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="exportSheetTitle"
+      >
+        <div class="sheet-header">
+          <h2 id="exportSheetTitle" class="sheet-title">Historique prêt à copier</h2>
+          <button
+            id="closeExportBtn"
+            class="sheet-close"
+            type="button"
+            aria-label="Fermer"
+          ></button>
+        </div>
+        <p class="sheet-subtitle">
+          Sélectionne le texte ci-dessous pour le coller dans la conversation.
+        </p>
+        <textarea id="exportTextarea" class="sheet-textarea is-mono" readonly></textarea>
+        <div class="sheet-actions">
+          <button id="closeExportActionBtn" class="btn-primary" type="button">
+            Terminer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toastText"></span>
+      <button id="toastAction" class="toast-action" type="button" hidden></button>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
