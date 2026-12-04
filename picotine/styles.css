@@ -184,31 +184,31 @@ summary:focus-visible {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 0 18px;
+  padding: 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   object-fit: cover;
   flex-shrink: 0;
@@ -243,7 +243,7 @@ summary:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 13px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
@@ -251,6 +251,7 @@ summary:focus-visible {
   color: var(--ink);
   font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
@@ -313,10 +314,10 @@ summary:focus-visible {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 18px 18px 16px;
+  padding: 15px 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .movement-card.is-transitioning {
@@ -335,11 +336,55 @@ summary:focus-visible {
 }
 
 .artwork-stage {
-  height: 196px;
-  display: flex;
+  padding: 2px 0;
+}
+
+.artwork-stage.is-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  gap: 6px;
+}
+
+.artwork-stage.is-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.pose-frame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.artwork-stage.is-stack .pose-frame {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.artwork-stage.is-stack .pose-caption {
+  order: -1;
+  text-align: left;
+}
+
+.pose-media {
+  width: 100%;
+  height: 162px;
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
-  padding: 4px 8px;
+}
+
+.artwork-stage.is-stack .pose-media {
+  height: 86px;
+  align-items: center;
 }
 
 .artwork-img {
@@ -351,6 +396,28 @@ summary:focus-visible {
   display: block;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.pose-caption {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
+.pose-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  opacity: 0.72;
+  padding-bottom: 18px;
+}
+
+.artwork-stage.is-stack .pose-arrow {
+  padding-bottom: 0;
+  padding-left: 52px;
 }
 
 .movement-header {
@@ -388,11 +455,6 @@ summary:focus-visible {
   line-height: 1.25;
 }
 
-.pill-character {
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-}
-
 .pill-target {
   background: var(--primary-soft);
   color: var(--primary-soft-ink);
@@ -425,7 +487,7 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 6px 12px;
   border-radius: 11px;
   border: 1px solid var(--border);

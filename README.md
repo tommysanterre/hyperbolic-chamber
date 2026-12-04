@@ -1,21 +1,23 @@
 # Hyperbolic Time Chamber & Le Jardin de Picotine
 
+**Quick access — Le Jardin de Picotine (iPhone PWA):** [tommysanterre.github.io/hyperbolic-chamber/stephanie/](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/)
+
 This repository hosts **two independent athletes** in Québec, Canada, each with their own training plan, training log, and offline-first mobile app, backed by a shared household equipment inventory ([docs/equipment-inventory.md](docs/equipment-inventory.md)):
 
 | Athlete | App | Platform & Language | Theme | Training Docs |
 | --- | --- | --- | --- | --- |
 | **Tommy** | **Hyperbolic Time Chamber** (`app/`) | Android (Kotlin / Compose), English | Dragon Ball Z | [training-plan.md](docs/athletes/tommy/training-plan.md) · [training-log.md](docs/athletes/tommy/training-log.md) |
-| **Stéphanie** | **Le Jardin de Picotine** (`picotine/`) | iPhone offline PWA (GitHub Pages), French (`fr-CA`) | *Picotine* (1970s Radio-Canada) | [training-plan.md](docs/athletes/stephanie/training-plan.md) · [training-log.md](docs/athletes/stephanie/training-log.md) |
+| **Stéphanie** | **[Le Jardin de Picotine](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/)** (`picotine/`) | iPhone offline PWA (GitHub Pages), French (`fr-CA`) | *Picotine* (1970s Radio-Canada) | [training-plan.md](docs/athletes/stephanie/training-plan.md) · [training-log.md](docs/athletes/stephanie/training-log.md) |
 
 ---
 
 ## Stéphanie — Le Jardin de Picotine (iPhone PWA, français)
 
-**Le Jardin de Picotine** (`picotine/`) is a 100% offline-first iPhone web app (PWA) in Québec French, themed around the 1970s Radio-Canada children's television series *Picotine* (*Le jardin du ciel*), designed around chronic-pain-friendly, zero-setup daily movement snacks with zero arm weight-bearing and one-handed operation when interrupted by a 16-month-old.
+**Le Jardin de Picotine** (`picotine/`) is a 100% offline-first iPhone web app (PWA) in Québec French, themed around the 1970s Radio-Canada children's television series *Picotine* (*Le jardin du ciel*), designed around chronic-pain-friendly, zero-setup daily movement snacks with zero arm weight-bearing and effortless one-handed operation.
 
-- **Routine v1 (8 gentle bodyweight snacks):** Respiration calme & roulements d'épaules, Assis-debout contrôlé (*Picotine*), Bascules des genoux au sol, Pont fessier doux (*Fantoche*), Bascules du bassin, Montées sur pointes (*Poil de Pluche*), Mobilité douce de la nuque, Glissés de talon au sol (*Jujube*).
-- **Zero-pressure logging:** Continuous queue persisting across days, `4 h` local workout-day boundary, 1-tap numeric keypad with distinct `0 · Passer` skip, instant **Annuler**, per-movement notes, and **Copier l'historique** for coaching reviews.
-- **100% offline on iPhone:** Open the deployed GitHub Pages URL (`https://tommysanterre.github.io/hyperbolic-chamber/stephanie`) once in iOS Safari and tap **Partager → Sur l'écran d'accueil**. A Service Worker caches the entire app (code, self-hosted fonts, and character illustrations) while all history lives on-device in IndexedDB.
+- **Routine v1 (8 gentle bodyweight snacks):** Respiration calme & roulements d'épaules, Assis-debout contrôlé (*Picotine*), Bascules des genoux au sol, Pont fessier doux (*Fantoche*), Bascules du bassin, Montées sur pointes (*Poil de Pluche*), Mobilité douce de la nuque, Glissés de talon au sol (*Jujube*) — each illustrated with paired start and end poses.
+- **Zero-pressure logging:** Continuous queue persisting across days, `4 h` local workout-day boundary, 1-tap numeric keypad with distinct `0 · Passer` skip, instant **Annuler**, per-movement notes, and **Exporter** to copy the log for coaching reviews.
+- **100% offline on iPhone:** Open [https://tommysanterre.github.io/hyperbolic-chamber/stephanie/](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/) once in iOS Safari and tap **Partager → Sur l'écran d'accueil**. A Service Worker caches the entire app (code, self-hosted fonts, and character illustrations) while all history lives on-device in IndexedDB.
 - **Independent CI/CD:** Pushes to `main` touching `picotine/**` run unit tests (`node --test picotine/test/logic.test.mjs`) and deploy to GitHub Pages via `.github/workflows/picotine-pages.yml` without triggering Android APK releases. *(Enable GitHub Pages → Source: **GitHub Actions** once in repository Settings → Pages.)*
 
 ---

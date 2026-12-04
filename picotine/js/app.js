@@ -32,9 +32,11 @@ const els = {
   installBanner: document.getElementById("installBanner"),
   dismissInstallBtn: document.getElementById("dismissInstallBtn"),
   movementCard: document.getElementById("movementCard"),
-  movementArtwork: document.getElementById("movementArtwork"),
+  artworkStage: document.getElementById("artworkStage"),
+  movementArtworkStart: document.getElementById("movementArtworkStart"),
+  movementArtworkEnd: document.getElementById("movementArtworkEnd"),
+  poseArrowSlot: document.getElementById("poseArrowSlot"),
   movementTitle: document.getElementById("movementTitle"),
-  characterPill: document.getElementById("characterPill"),
   targetPill: document.getElementById("targetPill"),
   positionMeta: document.getElementById("positionMeta"),
   movementCue: document.getElementById("movementCue"),
@@ -69,7 +71,7 @@ const els = {
 };
 
 function mountIcons() {
-  els.copyIconSlot.replaceChildren(createIcon("copy", 16));
+  els.copyIconSlot.replaceChildren(createIcon("share", 16));
   els.noteIconSlot.replaceChildren(createIcon("note", 16));
   els.undoIconSlot.replaceChildren(createIcon("undo", 16));
   els.historyIconSlot.replaceChildren(createIcon("history", 16));
@@ -147,10 +149,17 @@ function render({ animateCard = false } = {}) {
   }
 
   // Active movement details
-  els.movementArtwork.src = currentExercise.artwork;
-  els.movementArtwork.alt = currentExercise.artworkAlt;
+  const isStack = currentExercise.artworkLayout === "stack";
+  els.artworkStage.classList.toggle("is-stack", isStack);
+  els.artworkStage.classList.toggle("is-pair", !isStack);
+  els.poseArrowSlot.replaceChildren(
+    createIcon(isStack ? "arrowDown" : "arrowRight", isStack ? 16 : 18)
+  );
+  els.movementArtworkStart.src = currentExercise.artworkStart;
+  els.movementArtworkStart.alt = currentExercise.artworkStartAlt;
+  els.movementArtworkEnd.src = currentExercise.artworkEnd;
+  els.movementArtworkEnd.alt = currentExercise.artworkEndAlt;
   els.movementTitle.textContent = currentExercise.name;
-  els.characterPill.textContent = currentExercise.character;
   els.targetPill.textContent = currentExercise.target;
   els.positionMeta.textContent = currentExercise.position;
   els.movementCue.textContent = currentExercise.description;
@@ -321,7 +330,7 @@ async function handleUndo() {
 
 function openNoteSheet() {
   const { currentExercise } = getCurrentRotation();
-  els.noteSheetSubtitle.textContent = `${currentExercise.name} (${currentExercise.character})`;
+  els.noteSheetSubtitle.textContent = currentExercise.name;
   els.noteInput.value = "";
 
   const exNotes = state.notes
@@ -385,7 +394,7 @@ async function handleCopyHistory() {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Historique copié dans le presse-papiers");
+      showToast("Journal copié dans le presse-papiers");
       return;
     } catch {
       // Fallback below for iOS Safari contexts blocking clipboard API

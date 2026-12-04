@@ -34,6 +34,14 @@ const PATHS = {
     { tag: "path", attrs: { d: "M8 7.5l4-4 4 4" } },
     { tag: "path", attrs: { d: "M5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6" } },
   ],
+  arrowRight: [
+    { tag: "path", attrs: { d: "M5 12h14" } },
+    { tag: "path", attrs: { d: "M13 6l6 6-6 6" } },
+  ],
+  arrowDown: [
+    { tag: "path", attrs: { d: "M12 5v14" } },
+    { tag: "path", attrs: { d: "M6 13l6 6 6-6" } },
+  ],
 };
 
 export function createIcon(name, size = 18) {

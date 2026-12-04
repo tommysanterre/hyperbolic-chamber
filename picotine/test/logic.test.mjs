@@ -14,6 +14,8 @@ test("routine catalog has 8 unique gentle movements with positive amounts", () =
   const ids = new Set(EXERCISES.map((e) => e.id));
   assert.equal(ids.size, 8);
   for (const ex of EXERCISES) {
+    assert.ok(ex.artworkStart && ex.artworkEnd, `${ex.id} should have begin and end illustrations`);
+    assert.notEqual(ex.artworkStart, ex.artworkEnd, `${ex.id} begin and end illustrations must differ`);
     assert.ok(ex.amounts.length >= 5, `${ex.id} should offer keypad amounts`);
     assert.ok(
       ex.amounts.every((n) => Number.isInteger(n) && n > 0),

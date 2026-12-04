@@ -1,4 +1,4 @@
-const CACHE_NAME = "picotine-v2";
+const CACHE_NAME = "picotine-v3";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -18,14 +18,22 @@ const PRECACHE_ASSETS = [
   "./assets/fonts/fraunces-latin-ext.woff2",
   "./assets/fonts/plus-jakarta-sans-latin.woff2",
   "./assets/fonts/plus-jakarta-sans-latin-ext.woff2",
-  "./assets/movement_respiration_epaules.webp",
-  "./assets/movement_assis_debout.webp",
-  "./assets/movement_bascules_genoux.webp",
-  "./assets/movement_pont_fessier.webp",
-  "./assets/movement_bascules_bassin.webp",
-  "./assets/movement_montees_pointes.webp",
-  "./assets/movement_mobilite_nuque.webp",
-  "./assets/movement_glisses_talon.webp",
+  "./assets/movement_respiration_epaules_debut.webp",
+  "./assets/movement_respiration_epaules_fin.webp",
+  "./assets/movement_assis_debout_debut.webp",
+  "./assets/movement_assis_debout_fin.webp",
+  "./assets/movement_bascules_genoux_debut.webp",
+  "./assets/movement_bascules_genoux_fin.webp",
+  "./assets/movement_pont_fessier_debut.webp",
+  "./assets/movement_pont_fessier_fin.webp",
+  "./assets/movement_bascules_bassin_debut.webp",
+  "./assets/movement_bascules_bassin_fin.webp",
+  "./assets/movement_montees_pointes_debut.webp",
+  "./assets/movement_montees_pointes_fin.webp",
+  "./assets/movement_mobilite_nuque_debut.webp",
+  "./assets/movement_mobilite_nuque_fin.webp",
+  "./assets/movement_glisses_talon_debut.webp",
+  "./assets/movement_glisses_talon_fin.webp",
 ];
 
 self.addEventListener("install", (event) => {

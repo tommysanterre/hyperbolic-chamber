@@ -52,10 +52,10 @@
           id="copyHistoryBtn"
           class="topbar-btn"
           type="button"
-          aria-label="Copier l’historique pour le suivi"
+          aria-label="Exporter l’historique"
         >
           <span id="copyIconSlot"></span>
-          <span>Copier</span>
+          <span>Exporter</span>
         </button>
       </header>
 
@@ -73,20 +73,37 @@
       </aside>
 
       <main id="movementCard" class="movement-card" aria-live="polite">
-        <div class="artwork-stage">
-          <img
-            id="movementArtwork"
-            class="artwork-img"
-            src="./assets/movement_respiration_epaules.webp"
-            alt=""
-            decoding="async"
-          />
+        <div id="artworkStage" class="artwork-stage is-pair">
+          <figure class="pose-frame">
+            <div class="pose-media">
+              <img
+                id="movementArtworkStart"
+                class="artwork-img"
+                src="./assets/movement_respiration_epaules_debut.webp"
+                alt=""
+                decoding="async"
+              />
+            </div>
+            <figcaption class="pose-caption">Début</figcaption>
+          </figure>
+          <span id="poseArrowSlot" class="pose-arrow" aria-hidden="true"></span>
+          <figure class="pose-frame">
+            <div class="pose-media">
+              <img
+                id="movementArtworkEnd"
+                class="artwork-img"
+                src="./assets/movement_respiration_epaules_fin.webp"
+                alt=""
+                decoding="async"
+              />
+            </div>
+            <figcaption class="pose-caption">Fin</figcaption>
+          </figure>
         </div>
 
         <div class="movement-header">
           <h1 id="movementTitle" class="movement-title"></h1>
           <div class="meta-row">
-            <span id="characterPill" class="pill pill-character"></span>
             <span id="targetPill" class="pill pill-target tnum"></span>
             <span id="positionMeta" class="meta-position"></span>
           </div>
@@ -152,7 +169,7 @@
         <textarea
           id="noteInput"
           class="sheet-textarea"
-          placeholder="Ex. : épaule gauche plus détendue aujourd’hui, interrompue par bébé…"
+          placeholder="Ex. : épaule gauche plus détendue aujourd’hui…"
           maxlength="280"
         ></textarea>
         <ul id="noteHistoryList" class="note-history-list" hidden></ul>
@@ -176,7 +193,7 @@
         aria-labelledby="exportSheetTitle"
       >
         <div class="sheet-header">
-          <h2 id="exportSheetTitle" class="sheet-title">Historique prêt à copier</h2>
+          <h2 id="exportSheetTitle" class="sheet-title">Journal prêt à copier</h2>
           <button
             id="closeExportBtn"
             class="sheet-close"

@@ -23,8 +23,11 @@ for (const rel of assets) {
 }
 
 for (const ex of EXERCISES) {
-  if (!assets.includes(ex.artwork)) {
-    missing.push(`(not precached) ${ex.artwork}`);
+  for (const field of ["artworkStart", "artworkEnd"]) {
+    const asset = ex[field];
+    if (!asset || !assets.includes(asset)) {
+      missing.push(`(not precached) ${ex.id}.${field}: ${asset}`);
+    }
   }
 }
 
