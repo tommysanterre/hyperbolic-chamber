@@ -216,6 +216,7 @@ abstract class SnackLoopDatabase : RoomDatabase() {
     abstract fun cardioDao(): CardioDao
 
     companion object {
+        const val DATABASE_NAME = "snackloop.db"
         const val VERSION = 8
 
         val MIGRATION_5_6 = object : Migration(5, 6) {
@@ -305,12 +306,36 @@ abstract class SnackLoopDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATIONS: Array<Migration> = arrayOf(
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+            MIGRATION_7_8
+        )
+
+        internal fun migrationEdges(): List<MigrationEdge> =
+            MIGRATIONS.map { MigrationEdge(it.startVersion, it.endVersion) }
+
         @Volatile private var instance: SnackLoopDatabase? = null
+
+        internal fun existingOpenInstance(): SnackLoopDatabase? =
+            instance?.takeIf { it.isOpen }
+
         fun get(context: Context): SnackLoopDatabase = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(context.applicationContext, SnackLoopDatabase::class.java, "snackloop.db")
-                .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
-                .fallbackToDestructiveMigration(dropAllTables = true)
-                .build().also { instance = it }
+            instance ?: Room.databaseBuilder(
+                context.applicationContext,
+                SnackLoopDatabase::class.java,
+                DATABASE_NAME
+            )
+                .addMigrations(*MIGRATIONS)
+                .build()
+                .also { instance = it }
+        }
+
+        internal fun closeAndClearInstance() = synchronized(this) {
+            instance?.let { db ->
+                runCatching { db.close() }
+            }
+            instance = null
         }
     }
 }

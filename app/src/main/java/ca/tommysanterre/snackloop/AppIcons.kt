@@ -280,4 +280,49 @@ object AppIcons {
             }
         }
     }
+
+    val AlertTriangle: ImageVector by lazy {
+        strokeIcon("AlertTriangle") {
+            strokePath {
+                moveTo(10.3f, 4.3f)
+                lineTo(2.7f, 17.5f)
+                arcTo(2f, 2f, 0f, false, false, 4.4f, 20.5f)
+                horizontalLineTo(19.6f)
+                arcTo(2f, 2f, 0f, false, false, 21.3f, 17.5f)
+                lineTo(13.7f, 4.3f)
+                arcTo(2f, 2f, 0f, false, false, 10.3f, 4.3f)
+                close()
+            }
+            strokePath {
+                moveTo(12f, 9.5f)
+                verticalLineTo(13.5f)
+            }
+            strokePath {
+                moveTo(12f, 16.8f)
+                horizontalLineTo(12.01f)
+            }
+        }
+    }
+
+    val Download: ImageVector by lazy {
+        strokeIcon("Download") {
+            strokePath {
+                moveTo(12f, 4f)
+                verticalLineTo(14.5f)
+            }
+            strokePath {
+                moveTo(7.5f, 10.5f)
+                lineTo(12f, 15f)
+                lineTo(16.5f, 10.5f)
+            }
+            strokePath {
+                moveTo(4f, 17f)
+                verticalLineTo(18.5f)
+                arcTo(1.5f, 1.5f, 0f, false, false, 5.5f, 20f)
+                horizontalLineTo(18.5f)
+                arcTo(1.5f, 1.5f, 0f, false, false, 20f, 18.5f)
+                verticalLineTo(17f)
+            }
+        }
+    }
 }

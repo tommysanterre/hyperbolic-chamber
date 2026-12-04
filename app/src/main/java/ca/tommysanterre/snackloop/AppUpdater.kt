@@ -56,7 +56,8 @@ sealed interface AppUpdateUiState {
     ) : AppUpdateUiState
     data class Failed(
         val update: AvailableUpdate,
-        val message: String
+        val message: String,
+        val offerLogExport: Boolean = false
     ) : AppUpdateUiState
 }
 
@@ -379,7 +380,7 @@ internal fun parsePackageInstallResult(intent: Intent?): PackageInstallResult? {
 internal fun formatInstallFailureMessage(status: Int, statusMessage: String? = null): String =
     when (status) {
         PackageInstaller.STATUS_FAILURE_CONFLICT ->
-            "Update conflicts with the installed app (different signing key)."
+            "Update conflicts with the installed app (different signing key). Export your log before uninstalling so you don't lose your history."
         PackageInstaller.STATUS_FAILURE_STORAGE ->
             "Not enough free storage space to install the update."
         PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->

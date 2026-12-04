@@ -1,11 +1,13 @@
 package ca.tommysanterre.snackloop
 
 import android.app.Application
+import android.content.pm.PackageInstaller
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -49,9 +52,19 @@ data class UiState(
             cardioSessions.isNotEmpty()
 }
 
+sealed interface DatabaseGateState {
+    data object Loading : DatabaseGateState
+    data object Ready : DatabaseGateState
+    data class WipeRequired(val pending: PendingDatabaseWipe) : DatabaseGateState
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val storageUnavailable = MutableStateFlow(false)
     private val pendingTransformation = MutableStateFlow<TransformationCelebration?>(null)
+    private val _databaseGate = MutableStateFlow<DatabaseGateState>(DatabaseGateState.Loading)
+    val databaseGate: StateFlow<DatabaseGateState> = _databaseGate.asStateFlow()
+    private val databaseFlow = MutableStateFlow<SnackLoopDatabase?>(null)
     private val _updateState = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
     val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
     private val _updateMessage = MutableStateFlow<String?>(null)
@@ -62,13 +75,76 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val healthConnectState = MutableStateFlow(
         HealthConnectUiState(availability = HealthConnectCardioSync.availability(application))
     )
-    private val database = runCatching { SnackLoopDatabase.get(application) }
-        .onFailure(::reportStorageFailure)
-        .getOrNull()
-    private val completionDao = database?.completionDao()
-    private val strengthDao = database?.strengthDao()
-    private val exerciseNoteDao = database?.exerciseNoteDao()
-    private val cardioDao = database?.cardioDao()
+    private val completionDao: CompletionDao? get() = databaseFlow.value?.completionDao()
+    private val strengthDao: StrengthDao? get() = databaseFlow.value?.strengthDao()
+    private val exerciseNoteDao: ExerciseNoteDao? get() = databaseFlow.value?.exerciseNoteDao()
+    private val cardioDao: CardioDao? get() = databaseFlow.value?.cardioDao()
+
+    init {
+        initializeDatabase()
+    }
+
+    private fun initializeDatabase() {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                openDatabaseSafely(getApplication())
+            }
+            when (result) {
+                is DatabaseOpenResult.Ready -> {
+                    storageUnavailable.value = false
+                    databaseFlow.value = result.database
+                    _databaseGate.value = DatabaseGateState.Ready
+                }
+                is DatabaseOpenResult.WipeRequired -> {
+                    databaseFlow.value = null
+                    _databaseGate.value = DatabaseGateState.WipeRequired(result.pending)
+                }
+                is DatabaseOpenResult.Unavailable -> {
+                    databaseFlow.value = null
+                    reportStorageFailure(result.error)
+                    _databaseGate.value = DatabaseGateState.Ready
+                }
+            }
+        }
+    }
+
+    fun markPendingWipeLogExported(statusNote: String) {
+        val current = _databaseGate.value as? DatabaseGateState.WipeRequired ?: return
+        _databaseGate.value = DatabaseGateState.WipeRequired(
+            current.pending.copy(
+                hasExported = true,
+                exportStatusNote = statusNote
+            )
+        )
+    }
+
+    fun confirmDatabaseWipe() {
+        val current = _databaseGate.value as? DatabaseGateState.WipeRequired ?: return
+        if (current.pending.isWiping) return
+        _databaseGate.value = DatabaseGateState.WipeRequired(
+            current.pending.copy(isWiping = true, errorMessage = null)
+        )
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    wipeAndReopenDatabase(getApplication())
+                }
+            }.onSuccess { freshDb ->
+                storageUnavailable.value = false
+                databaseFlow.value = freshDb
+                _databaseGate.value = DatabaseGateState.Ready
+                _updateMessage.value = "App data wiped. Ready to train."
+            }.onFailure { error ->
+                Log.e(TAG, "Failed to wipe and reopen database", error)
+                _databaseGate.value = DatabaseGateState.WipeRequired(
+                    current.pending.copy(
+                        isWiping = false,
+                        errorMessage = "Couldn't reset app storage. Try restarting the app."
+                    )
+                )
+            }
+        }
+    }
 
     private val localDate = flow {
         while (true) {
@@ -80,40 +156,50 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val history = completionDao?.observeAll()
-        ?.catch {
-            reportStorageFailure(it)
-            emit(emptyList())
-        }
-        ?: flowOf(emptyList())
+    private val history = databaseFlow.flatMapLatest { db ->
+        db?.completionDao()?.observeAll()
+            ?.catch {
+                reportStorageFailure(it)
+                emit(emptyList())
+            }
+            ?: flowOf(emptyList())
+    }
 
-    private val strengthSessions = strengthDao?.observeSessions()
-        ?.catch {
-            reportStorageFailure(it)
-            emit(emptyList())
-        }
-        ?: flowOf(emptyList())
+    private val strengthSessions = databaseFlow.flatMapLatest { db ->
+        db?.strengthDao()?.observeSessions()
+            ?.catch {
+                reportStorageFailure(it)
+                emit(emptyList())
+            }
+            ?: flowOf(emptyList())
+    }
 
-    private val strengthSetLogs = strengthDao?.observeSetLogs()
-        ?.catch {
-            reportStorageFailure(it)
-            emit(emptyList())
-        }
-        ?: flowOf(emptyList())
+    private val strengthSetLogs = databaseFlow.flatMapLatest { db ->
+        db?.strengthDao()?.observeSetLogs()
+            ?.catch {
+                reportStorageFailure(it)
+                emit(emptyList())
+            }
+            ?: flowOf(emptyList())
+    }
 
-    private val exerciseNotes = exerciseNoteDao?.observeAll()
-        ?.catch {
-            reportStorageFailure(it)
-            emit(emptyList())
-        }
-        ?: flowOf(emptyList())
+    private val exerciseNotes = databaseFlow.flatMapLatest { db ->
+        db?.exerciseNoteDao()?.observeAll()
+            ?.catch {
+                reportStorageFailure(it)
+                emit(emptyList())
+            }
+            ?: flowOf(emptyList())
+    }
 
-    private val cardioSessions = cardioDao?.observeAll()
-        ?.catch {
-            reportStorageFailure(it)
-            emit(emptyList())
-        }
-        ?: flowOf(emptyList())
+    private val cardioSessions = databaseFlow.flatMapLatest { db ->
+        db?.cardioDao()?.observeAll()
+            ?.catch {
+                reportStorageFailure(it)
+                emit(emptyList())
+            }
+            ?: flowOf(emptyList())
+    }
 
     private val snackAndDate = combine(history, localDate) { completions, today ->
         completions to today
@@ -583,7 +669,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 updateJob = null
                 val update = activeUpdate
                 if (update != null) {
-                    _updateState.value = AppUpdateUiState.Failed(update, result.message)
+                    _updateState.value = AppUpdateUiState.Failed(
+                        update = update,
+                        message = result.message,
+                        offerLogExport = result.status == PackageInstaller.STATUS_FAILURE_CONFLICT
+                    )
                 } else {
                     _updateState.value = AppUpdateUiState.Idle
                     _updateMessage.value = result.message

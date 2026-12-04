@@ -230,6 +230,7 @@ fun HyperbolicApp(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val databaseGate by vm.databaseGate.collectAsState()
     val state by vm.state.collectAsState()
     val updateState by vm.updateState.collectAsState()
     val updateMessage by vm.updateMessage.collectAsState()
@@ -310,18 +311,24 @@ fun HyperbolicApp(
         }
     }
 
-    LaunchedEffect(Unit) {
-        vm.checkForAppUpdate()
+    val isDatabaseReady = databaseGate is DatabaseGateState.Ready
+
+    LaunchedEffect(isDatabaseReady) {
+        if (isDatabaseReady) {
+            vm.checkForAppUpdate()
+        }
     }
 
-    LaunchedEffect(updateMessage) {
+    LaunchedEffect(isDatabaseReady, updateMessage) {
+        if (!isDatabaseReady) return@LaunchedEffect
         val message = updateMessage ?: return@LaunchedEffect
         snackbarHostState.currentSnackbarData?.dismiss()
         snackbarHostState.showSnackbar(message)
         vm.consumeUpdateMessage()
     }
 
-    LaunchedEffect(updateState) {
+    LaunchedEffect(isDatabaseReady, updateState) {
+        if (!isDatabaseReady) return@LaunchedEffect
         val available = updateState as? AppUpdateUiState.Available ?: return@LaunchedEffect
         val update = available.update
         val result = snackbarHostState.showSnackbar(
@@ -340,6 +347,25 @@ fun HyperbolicApp(
         } else {
             vm.dismissUpdatePrompt()
         }
+    }
+
+    when (val gate = databaseGate) {
+        DatabaseGateState.Loading -> {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier.fillMaxSize()
+            ) {}
+            return
+        }
+        is DatabaseGateState.WipeRequired -> {
+            DatabaseResetScreen(
+                pending = gate.pending,
+                onLogExported = vm::markPendingWipeLogExported,
+                onConfirmWipe = vm::confirmDatabaseWipe
+            )
+            return
+        }
+        DatabaseGateState.Ready -> Unit
     }
 
     if (isInPictureInPictureMode) {
@@ -474,6 +500,8 @@ fun HyperbolicApp(
 
     AppUpdateDialog(
         updateState = updateState,
+        canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
+        onCopyHistory = copyHistoryAction,
         onOpenInstallPermissionSettings = { update ->
             vm.onInstallPermissionSettingsOpened(update)
             try {
@@ -677,6 +705,8 @@ private fun ChamberNavigationRail(
 @Composable
 private fun AppUpdateDialog(
     updateState: AppUpdateUiState,
+    canCopyHistory: Boolean,
+    onCopyHistory: () -> Unit,
     onOpenInstallPermissionSettings: (AvailableUpdate) -> Unit,
     onRetry: (AvailableUpdate) -> Unit,
     onCancel: () -> Unit,
@@ -809,6 +839,7 @@ private fun AppUpdateDialog(
 
         is AppUpdateUiState.Failed -> {
             val update = updateState.update
+            var copiedLog by remember(updateState) { mutableStateOf(false) }
             AlertDialog(
                 onDismissRequest = onDismiss,
                 containerColor = dialogContainer,
@@ -816,6 +847,26 @@ private fun AppUpdateDialog(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(updateState.message)
+                        if (updateState.offerLogExport && canCopyHistory) {
+                            OutlinedButton(
+                                onClick = {
+                                    onCopyHistory()
+                                    copiedLog = true
+                                },
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (copiedLog) AppIcons.Check else AppIcons.Copy,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.size(6.dp))
+                                Text(if (copiedLog) "Log copied" else "Copy log")
+                            }
+                        }
                         TextButton(
                             onClick = { onOpenReleasePage(update.releaseUrl) },
                             contentPadding = PaddingValues(0.dp)
