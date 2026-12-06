@@ -76,7 +76,7 @@ Offline bundled fonts (`app/src/main/res/font/`, SIL OFL 1.1):
 ## Layout, Navigation & Density
 
 - **Adaptive Material 3 Shell:**
-  - Compact width (`< 600 dp`): Bottom `NavigationBar` with 3 primary destinations (`Snacks`, `Strength`, `Cardio`) in the thumb zone, plus a slim `TopAppBar` carrying screen context and **Copy history**.
+  - Compact width (`< 600 dp`): Bottom `NavigationBar` with 3 primary destinations (`Snacks`, `Strength`, `Cardio`) in the thumb zone, plus a slim `TopAppBar` carrying screen context and **Workout sync**.
   - Expanded width (`≥ 600 dp`): Leading `NavigationRail` paired with a centered max-width content column (`680 dp`) so tablet and landscape layouts never stretch uncomfortably.
 - **Spacing scale:** Strict `4 / 8 / 12 / 16 / 20 / 24 dp` rhythm; `20 dp` screen horizontal margin; `48×48 dp` minimum touch targets with `≥ 8 dp` separation.
 - **Tonal elevation:** Cards use `surfaceContainerLow` + `1 dp` `outlineVariant` borders instead of stacked Material 3 drop shadows.

@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -43,8 +44,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -88,7 +87,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -115,6 +117,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mainViewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                ArchiveSync.statusChanges(this@MainActivity).collect {
+                    if (ArchiveSync.takeFailureNotice(this@MainActivity)) {
+                        Toast.makeText(this@MainActivity, "Workout sync failed", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
         if (savedInstanceState == null) {
             handleInstallResultIntent(intent)
         }
@@ -288,21 +299,20 @@ fun HyperbolicApp(
         }
     }
 
-    val copyHistoryAction: (HistoryRange) -> Unit = { range ->
+    val copyRecoveryLog: () -> Unit = {
         val report = historyExport(
             completions = state.completions,
             strengthSessions = state.strengthSessions,
             strengthSetLogs = state.strengthSetLogs,
             exerciseNotes = state.exerciseNotes,
-            cardioSessions = state.cardioSessions,
-            range = range
+            cardioSessions = state.cardioSessions
         )
         val clipboard = context.getSystemService(ClipboardManager::class.java)
         clipboard?.setPrimaryClip(ClipData.newPlainText("Workout history", report))
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(
-                if (clipboard != null) "${range.label} copied" else "Clipboard unavailable"
+                if (clipboard != null) "Workout log copied" else "Clipboard unavailable"
             )
         }
     }
@@ -412,8 +422,6 @@ fun HyperbolicApp(
                 ChamberTopBar(
                     subtitle = subtitle,
                     superSaiyan = state.superSaiyanUnlocked && selectedTab == AppTab.STRENGTH,
-                    canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
-                    onCopyHistory = copyHistoryAction,
                     onArchiveSettings = { showArchiveSettings = true }
                 )
             },
@@ -513,7 +521,7 @@ fun HyperbolicApp(
     AppUpdateDialog(
         updateState = updateState,
         canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
-        onCopyHistory = { copyHistoryAction(HistoryRange.ALL) },
+        onCopyHistory = copyRecoveryLog,
         onOpenInstallPermissionSettings = { update ->
             vm.onInstallPermissionSettingsOpened(update)
             try {
@@ -538,12 +546,9 @@ fun HyperbolicApp(
 private fun ChamberTopBar(
     subtitle: String,
     superSaiyan: Boolean,
-    canCopyHistory: Boolean,
-    onCopyHistory: (HistoryRange) -> Unit,
     onArchiveSettings: () -> Unit
 ) {
     val chamber = ChamberTheme.extended
-    var showHistoryRanges by rememberSaveable { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(
             modifier = Modifier
@@ -590,43 +595,12 @@ private fun ChamberTopBar(
                         )
                     }
                 }
-                Box {
-                    TextButton(
-                        onClick = { showHistoryRanges = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Copy,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.size(6.dp))
-                        Text("Copy history", style = MaterialTheme.typography.labelLarge)
-                    }
-                    DropdownMenu(
-                        expanded = showHistoryRanges,
-                        onDismissRequest = { showHistoryRanges = false }
-                    ) {
-                        HistoryRange.entries.forEach { range ->
-                            DropdownMenuItem(
-                                text = { Text(range.label) },
-                                enabled = canCopyHistory,
-                                onClick = {
-                                    showHistoryRanges = false
-                                    onCopyHistory(range)
-                                }
-                            )
-                        }
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text("Workout sync") },
-                            onClick = {
-                                showHistoryRanges = false
-                                onArchiveSettings()
-                            }
-                        )
-                    }
+                TextButton(
+                    onClick = onArchiveSettings,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Workout sync", style = MaterialTheme.typography.labelLarge)
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

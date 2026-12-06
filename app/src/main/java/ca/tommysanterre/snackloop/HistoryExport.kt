@@ -7,11 +7,6 @@ import java.time.format.DateTimeFormatter
 private val HEADER_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mmXXX")
 private val CLOCK_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-internal enum class HistoryRange(val label: String, val workoutDays: Long?) {
-    RECENT("Last 90 days", 90),
-    ALL("All history", null)
-}
-
 /** Compact, zero-redundancy training log export optimized for AI coaching review. */
 internal fun historyExport(
     completions: List<Completion>,
@@ -19,25 +14,15 @@ internal fun historyExport(
     strengthSessions: List<StrengthSession> = emptyList(),
     strengthSetLogs: List<StrengthSetLog> = emptyList(),
     exerciseNotes: List<ExerciseNote> = emptyList(),
-    cardioSessions: List<CardioSession> = emptyList(),
-    range: HistoryRange = HistoryRange.ALL
+    cardioSessions: List<CardioSession> = emptyList()
 ): String = buildString {
     val zone = generatedAt.zone
-    val firstDay = range.workoutDays?.let { workoutDate(generatedAt).minusDays(it - 1) }
-    fun Long.zoned(): ZonedDateTime = Instant.ofEpochMilli(this).atZone(zone)
-    fun Long.workoutDay() = workoutDate(zoned())
-    fun Long.clockTime() = zoned().format(CLOCK_TIME_FORMAT)
-    fun Long.inRange() = firstDay == null || workoutDay() >= firstDay
-
-    val orderedSnacks = completions.filter { it.completedAt.inRange() }
-        .sortedWith(compareBy<Completion> { it.completedAt }.thenBy { it.id })
+    val orderedSnacks = completions.sortedWith(compareBy<Completion> { it.completedAt }.thenBy { it.id })
     val orderedNotes = exerciseNotes.sortedWith(compareBy<ExerciseNote> { it.createdAt }.thenBy { it.id })
-    val finishedSessionIds = strengthSessions.mapNotNull { session ->
-        session.id.takeIf { session.finishedAt != null }
-    }.toSet()
     val finishedStrength = strengthSessions
-        .filter { it.finishedAt?.inRange() == true }
+        .filter { it.finishedAt != null }
         .sortedWith(compareBy<StrengthSession> { it.startedAt }.thenBy { it.id })
+    val finishedSessionIds = finishedStrength.map { it.id }.toSet()
     val logsBySession = strengthSetLogs
         .sortedWith(compareBy<StrengthSetLog> { it.stepIndex }.thenBy { it.id })
         .groupBy { it.sessionId }
@@ -45,10 +30,13 @@ internal fun historyExport(
         .filter { it.sessionId != null && it.sessionId in finishedSessionIds }
         .groupBy { it.sessionId!! }
     val standaloneNotes = orderedNotes
-        .filter { it.createdAt.inRange() && it.sessionId !in finishedSessionIds }
+        .filter { it.sessionId == null || it.sessionId !in finishedSessionIds }
     val orderedCardio = cardioSessions
-        .filter { it.startedAt.inRange() }
         .sortedWith(compareBy<CardioSession> { it.startedAt }.thenBy { it.id })
+
+    fun Long.zoned(): ZonedDateTime = Instant.ofEpochMilli(this).atZone(zone)
+    fun Long.workoutDay() = workoutDate(zoned())
+    fun Long.clockTime() = zoned().format(CLOCK_TIME_FORMAT)
 
     val completedSnackCount = orderedSnacks.count { it.amount > 0 }
     val skippedSnackCount = orderedSnacks.count { it.amount == 0 }
@@ -60,8 +48,7 @@ internal fun historyExport(
 
     appendLine(
         "HTC v${RoutineCatalog.VERSION} | ${generatedAt.format(HEADER_TIME_FORMAT)} ($zone) | " +
-            "strength:${finishedStrength.size} cardio:${orderedCardio.size} $snackSummary" +
-            (firstDay?.let { " | since:$it" } ?: "")
+            "strength:${finishedStrength.size} cardio:${orderedCardio.size} $snackSummary"
     )
 
     if (finishedStrength.isNotEmpty()) {

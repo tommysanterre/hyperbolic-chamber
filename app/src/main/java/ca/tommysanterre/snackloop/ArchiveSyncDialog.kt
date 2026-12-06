@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -34,7 +36,9 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val existing = remember { ArchiveSync.connection(context) }
-    val lastStatus = remember(existing) { existing?.let { ArchiveSync.status(context) } }
+    val lastStatus by remember(context) {
+        ArchiveSync.statusChanges(context).map { existing?.let { ArchiveSync.status(context) } }
+    }.collectAsState(initial = existing?.let { ArchiveSync.status(context) })
     var address by remember { mutableStateOf(existing?.origin.orEmpty()) }
     var token by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -50,7 +54,7 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("Sync past and future completed Strength workouts to your private archive when it’s reachable.")
-                if (lastStatus != null) Text(lastStatus, style = MaterialTheme.typography.bodySmall)
+                lastStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 OutlinedTextField(
                     value = address,
                     onValueChange = {

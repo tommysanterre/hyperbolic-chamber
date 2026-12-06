@@ -49,7 +49,7 @@ class PermissionsRationaleActivity : ComponentActivity() {
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "All health data stays strictly on your device in the app's local database. Nothing is uploaded, shared, or sent to any server unless you explicitly tap Copy history to copy your own Markdown summary.",
+                                text = "The app stores your Health Connect data on this device. If you enable Workout sync, the app sends completed Strength sessions to your private archive.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
