@@ -36,6 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -393,7 +394,8 @@ private fun ActiveStrengthScreen(
             }
 
             val perf = lastPerformance[exercise.id]
-            val amounts = exercise.recordingAmounts()
+            val isHold = exercise.unit == UnitType.SECONDS
+            val isRepSet = exercise.unit == UnitType.REPS || exercise.unit == UnitType.REPS_PER_SIDE
             val chamber = ChamberTheme.extended
 
             Column(modifier = modifier.fillMaxSize()) {
@@ -487,7 +489,16 @@ private fun ActiveStrengthScreen(
                         }
                     }
 
-                    MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Form cues", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = exercise.formCue,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    if (!isHold) MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
 
                     if (exercise.settings.size > 1) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -515,30 +526,30 @@ private fun ActiveStrengthScreen(
                         }
                     }
 
-                    Text(
-                        text = exercise.description,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = exercise.description,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (isRepSet) {
                             Text(
-                                text = exercise.unit.inputLabel(),
-                                style = MaterialTheme.typography.titleMedium,
+                                text = "Finish with 1–2 clean reps left in the tank.",
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            Text(
-                                text = "Tap a number to record Set ${step.setNumber}/${step.totalSets}, or 0 to skip",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
-                        AmountKeyGrid(
-                            amounts = amounts,
+                    }
+
+                    key(active.session.id, step.stepIndex) {
+                        MovementRecording(
+                            exerciseId = exercise.id,
+                            unit = exercise.unit,
+                            manualHint = "Tap a number to record Set ${step.setNumber}/${step.totalSets}, or 0 to skip",
+                            amounts = exercise.recordingAmounts(),
                             enabled = !storageUnavailable && !submitting,
                             actionDescription = exercise::recordingActionDescription,
-                            onSelect = { amount ->
+                            onRecord = { amount ->
                                 if (!submitting && !storageUnavailable) {
                                     submitting = true
                                     onRecordSet(amount, selectedSetting)
@@ -546,6 +557,8 @@ private fun ActiveStrengthScreen(
                             }
                         )
                     }
+
+                    if (isHold) MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
 
                     Spacer(Modifier.height(8.dp))
                 }

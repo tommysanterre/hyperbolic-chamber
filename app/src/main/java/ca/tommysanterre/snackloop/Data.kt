@@ -99,6 +99,12 @@ interface StrengthDao {
     @Query("SELECT * FROM strength_set_logs ORDER BY completedAt ASC, id ASC")
     fun observeSetLogs(): Flow<List<StrengthSetLog>>
 
+    @Query("SELECT * FROM strength_sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt ASC, id ASC")
+    suspend fun completedSessions(): List<StrengthSession>
+
+    @Query("SELECT * FROM strength_set_logs WHERE sessionId = :sessionId ORDER BY stepIndex ASC, id ASC")
+    suspend fun setLogsForSession(sessionId: Long): List<StrengthSetLog>
+
     @Insert suspend fun insertSession(session: StrengthSession): Long
 
     @Query("UPDATE strength_sessions SET startedAt = :startedAt WHERE id = :sessionId")
@@ -131,6 +137,9 @@ interface StrengthDao {
 interface ExerciseNoteDao {
     @Query("SELECT * FROM exercise_notes ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<ExerciseNote>>
+
+    @Query("SELECT * FROM exercise_notes WHERE sessionId = :sessionId ORDER BY createdAt ASC, id ASC")
+    suspend fun notesForSession(sessionId: Long): List<ExerciseNote>
 
     @Insert suspend fun insert(note: ExerciseNote)
 

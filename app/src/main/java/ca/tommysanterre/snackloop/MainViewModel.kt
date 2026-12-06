@@ -5,6 +5,7 @@ import android.content.pm.PackageInstaller
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.ExistingWorkPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -94,6 +95,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     storageUnavailable.value = false
                     databaseFlow.value = result.database
                     _databaseGate.value = DatabaseGateState.Ready
+                    reconcileArchive(ExistingWorkPolicy.REPLACE)
                 }
                 is DatabaseOpenResult.WipeRequired -> {
                     databaseFlow.value = null
@@ -353,8 +355,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     durationMinutes = durationMin,
                     newlyUnlockedSuperSaiyan = !wasUnlocked
                 )
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
+    }
+
+    private fun reconcileArchive(policy: ExistingWorkPolicy) = viewModelScope.launch(Dispatchers.IO) {
+        runCatching { ArchiveSync.schedule(getApplication(), policy) }
+            .onFailure { Log.w(TAG, "Could not schedule workout archive sync", it) }
     }
 
     fun dismissTransformation() {

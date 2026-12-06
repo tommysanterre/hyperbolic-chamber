@@ -65,15 +65,22 @@ Switch to the **Cardio** tab to track the 30-minute ProForm 765i treadmill Zone 
 
 ## Copy history for coaching review
 
-Tap **Copy history** in the top bar to copy a compact, zero-redundancy plain-text workout log to your clipboard for pasting straight into chat. Copying works offline and exports only actual logged data (omitting static routine targets, movement instructions, and duplicate summaries):
+Open **Copy history** and choose **Last 90 days** or **All history** to copy a compact workout log for coaching review. The export works offline and includes:
 
 - A one-line header with routine version, export timestamp, time zone, and session/snack counts.
 - `[strength]` — Completed strength sessions (oldest first) with active duration, settings, sets, per-side/second units, inline exercise notes, and session notes.
 - `[cardio]` — Synced and manual cardio sessions with duration, source, BPM, distance, calories, treadmill/effort tags, and notes.
+
 - `[notes]` — Standalone exercise notes (e.g., Snacks or retired movements) not already attached to a finished strength session.
 - `[snacks]` — Saved snack completions and skips grouped one line per workout day (`4 AM` boundary) with local `HH:mm` timestamps.
 
 Per-side amounts stay per side, undone entries are absent because they were removed from history, and history remains in the app after copying.
+
+### Private workout sync
+
+Open **Copy history → Workout sync** and enter the private HTTPS address and Tommy's upload token to enable automatic export of completed Strength workouts. The app queues a check when you finish a session and when you open the app. Android retries if the archive is unreachable.
+
+The receiver writes one versioned JSON file per workout to the dedicated host's disk. The `pull-workouts` skill uses a separate read-only token to review new or revised records. The Hyperbolic Chamber release workflow builds the receiver and the host pulls the published image. See the [receiver definition](training-archive/compose.yaml) for its settings.
 
 ## Movement illustrations
 

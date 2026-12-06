@@ -65,6 +65,43 @@ class HistoryExportTest {
     }
 
     @Test
+    fun `recent export keeps complete sessions and filters snacks cardio and standalone notes by workout day`() {
+        val cutoff = now.minusDays(89).withHour(4)
+        val oldMs = cutoff.minusMinutes(1).toInstant().toEpochMilli()
+        val recentMs = cutoff.toInstant().toEpochMilli()
+        val oldSession = StrengthSession(1, StrengthCatalog.STRENGTH_A_ID, oldMs - 60_000, oldMs)
+        val recentSession = StrengthSession(2, StrengthCatalog.STRENGTH_B_ID, oldMs, recentMs)
+        val sessions = listOf(oldSession, recentSession)
+        val logs = listOf(StrengthSetLog(1, 2, 0, "strength_single_leg_rdl", 1, 6, "Light support", oldMs))
+        val snacks = listOf(entry(1, "dead_hang", 5, cutoff.minusMinutes(1)), entry(2, "dead_hang", 0, cutoff))
+        val notes = listOf(
+            ExerciseNote(1, "dead_hang", "Dead hang", note = "old standalone", createdAt = oldMs),
+            ExerciseNote(2, "dead_hang", "Dead hang", note = "recent standalone", createdAt = recentMs),
+            ExerciseNote(3, "strength_single_leg_rdl", "RDL", 2, note = "keep with session", createdAt = oldMs),
+            ExerciseNote(4, "strength_tempo_squat", "Squat", 1, note = "belongs to old session", createdAt = recentMs)
+        )
+        val cardio = listOf(
+            CardioSession(id = 1, activityType = "Old cardio", startedAt = oldMs, endedAt = recentMs, durationMinutes = 1),
+            CardioSession(id = 2, activityType = "Recent cardio", startedAt = recentMs, endedAt = recentMs + 60_000, durationMinutes = 1)
+        )
+
+        val recent = historyExport(snacks, now, sessions, logs, notes, cardio, HistoryRange.RECENT)
+        val full = historyExport(snacks, now, sessions, logs, notes, cardio, HistoryRange.ALL)
+
+        assertTrue(recent.contains("strength:1 cardio:1 snacks:0(1skip) | since:${cutoff.toLocalDate()}"))
+        assertTrue(recent.contains("${cutoff.toLocalDate()} Strength B"))
+        assertTrue(recent.contains("single_leg_rdl @ Light support: 6 /side | note: keep with session"))
+        assertTrue(recent.contains("recent standalone"))
+        assertTrue(recent.contains("Recent cardio"))
+        assertFalse(recent.contains("old standalone"))
+        assertFalse(recent.contains("belongs to old session"))
+        assertFalse(recent.contains("Old cardio"))
+        assertFalse(recent.contains("dead_hang 5s"))
+        assertTrue(full.contains("strength:2 cardio:2 snacks:1(1skip)"))
+        assertTrue(full.contains("belongs to old session"))
+    }
+
+    @Test
     fun `unknown movement ids and multiline strings stay single-line`() {
         val report = historyExport(listOf(entry(1, "unknown_move\nline2", 7)), now)
 

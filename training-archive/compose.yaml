@@ -1,0 +1,28 @@
+services:
+  receiver:
+    image: ${TRAINING_ARCHIVE_IMAGE:?Set an immutable image digest}
+    restart: unless-stopped
+    user: "${ARCHIVE_UID:-1000}:${ARCHIVE_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:8781:8080"
+    environment:
+      ARCHIVE_DIRECTORY: /archive
+      TOMMY_UPLOAD_TOKEN: ${TOMMY_UPLOAD_TOKEN:?Configure Tommy's upload token}
+      TOMMY_READ_TOKEN: ${TOMMY_READ_TOKEN:?Configure Tommy's read-only token}
+      STEPHANIE_UPLOAD_TOKEN: ${STEPHANIE_UPLOAD_TOKEN:-}
+      STEPHANIE_READ_TOKEN: ${STEPHANIE_READ_TOKEN:-}
+      PWA_ORIGIN: ${PWA_ORIGIN:-}
+    volumes:
+      - type: bind
+        source: ${WORKOUT_ARCHIVE_DIRECTORY:?Set the host workout archive directory}
+        target: /archive
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>{if(!r.ok)process.exitCode=1}).catch(()=>{process.exitCode=1})"]
+      interval: 5s
+      timeout: 4s
+      retries: 4
