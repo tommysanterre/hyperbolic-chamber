@@ -36,6 +36,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 ### Day 2 — Cardio (30 min)
 
+- **Temporary adjustment (2026-12-06):** Pause treadmill sessions while the ankle is still symptomatic. Skip strength sets and snacks that bring on pain. Once everyday level walking is comfortable without a limp, try 5–10 min at `0%` incline and an easy pace below `3.4 mph`. Stop if pain returns. If the ankle feels fine that evening and the next morning, build duration gradually before adding incline. Keep intervals on hold while rebuilding.
 - **Active (ProForm 765i Treadmill + Galaxy Watch5 `SM-R910`):**
   - Track as a **Treadmill** or **Walking** workout on your Galaxy Watch5 so duration, avg/max BPM, distance, and calories sync automatically into the app's **Cardio** tab via Samsung Health → Android Health Connect.
   - **Weeks 1–4 (Base Builder — Steady Zone 2):**
@@ -90,7 +91,7 @@ Update these baselines as you complete sessions so progression stays steady and 
 | Parallel Bar Inverted Rows | `93 cm` (knees bent) | `10, 9, 9` on 2026-11-29; legs felt taxed after squats, keeping setup and Pair B order as-is for now |
 | Heel-Dig Bridges | `Heels mid` (or `Heels far`) | `12, 12, 12` at `Heels close` on 2026-11-29 felt easy; jump to `Heels mid` (or straight to `Heels far` if still easy; next upgrades: Single-Leg Bridges or Nyamba exercise-ball leg curls) |
 | Band Pull-Aparts | DYNASQUARE Red (single strand, `wide`) | `14, 13, 13` on 2026-11-29; stay wide until `3 × 15` is clean with shoulders down |
-| Kneeling Ab Wheel Rollouts | `Full range` (testing next) | `11, 8, 9` at `Medium range` on 2026-11-29 with zero lower-back pain; progress to `Full range` (`3 × 5–8`) while keeping ribs tucked and zero low-back sag |
+| Kneeling Ab Wheel Rollouts | `Full range` (testing next) | `11` at `Short range`, then `8, 9` at `Medium range` on 2026-11-29 with zero lower-back pain; progress to `Full range` (`3 × 5–8`) while keeping ribs tucked and zero low-back sag |
 | Band-Assisted Chin-ups | GoZone Orange (50–60 lb) *(+ Red if needed)* | Confirm assist band(s) and clean rep count on first Strength B |
 | Tuck L-Sit | Tall Corength bars | From v4 app baseline (`5–15s`) |
-| Treadmill Zone 2 (ProForm 765i) | `TBD` (start `3–6%` incline, conversational pace) | Calibrate steady speed, incline %, and Watch5 Zone 2 BPM band on first synced 30-min walk |
+| Treadmill Zone 2 (ProForm 765i) | Dec 4 manual entry: `30 min` at `2.5%` and `3.4 mph` | Mild ankle pain reported two days later. Follow the temporary Day 2 adjustment before resuming Zone 2 calibration. |

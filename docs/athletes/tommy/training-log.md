@@ -42,7 +42,7 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
   - **B1 — Parallel Bar Inverted Rows** @ `93 cm bent`: `10, 9, 9` reps *(target `3 × 8–12`)* — *Note: "Variation hard on legs after squat"*
   - **B2 — Heel-Dig Bridges** @ `Heels close`: `12, 12, 12` reps *(target `3 × 8–12`; hit top of range)*
   - **C1 — Band Pull-Aparts** @ `Red (wide)`: `14, 13, 13` reps *(target `3 × 12–15`)*
-  - **C2 — Kneeling Ab Wheel Rollouts** @ `Medium range`: `11, 8, 9` reps *(target `3 × 5–8`; exceeded top of range)*
+  - **C2 — Kneeling Ab Wheel Rollouts:** `11` reps at `Short range`, then `8, 9` reps at `Medium range` *(target `3 × 5–8`)*
 - **Notes / Next time:** Baselines recorded in [training-plan.md](training-plan.md). Next Strength A targets: test `86 cm` on Incline Push-ups and `Heels mid` on Heel-Dig Bridges (if clean/pain-free), adjust bent-knee row foot placement so quads aren't the limiter after squats, and confirm low-back comfort on Ab Wheel before progressing range.
 
 ### 2026-11-30 — Coaching Adjustment (Daily Movement Snack Loop)
@@ -66,8 +66,23 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Coaching takeaways & next steps:**
   - Recorded exact Strength A starting baselines in [training-plan.md](training-plan.md).
   - **Athlete feel & target adjustments:**
-    - **Kneeling Ab Wheel Rollouts:** Zero lower-back pain on `11, 8, 9` @ `Medium range` → progress to **`Full range`** (`3 × 5–8`) next Strength A while keeping ribs tucked.
+    - **Kneeling Ab Wheel Rollouts:** Zero lower-back pain reported → progress to **`Full range`** (`3 × 5–8`) next Strength A while keeping ribs tucked. The Dec 6 export specifies `11` reps at `Short range` and `8, 9` at `Medium range`.
     - **Incline Push-ups:** `93 cm` felt hard and potentially too deep (easy to sink past hand level between two separate Corength bars) → stay at **`93 cm`** for another week, stopping cleanly around chest-to-hand level with 1–2 RIR.
     - **Heel-Dig Bridges:** `Heels close` felt easy → move up to **`Heels mid`** (or straight to **`Heels far`** if `Heels mid` still feels easy; Single-Leg Bridges or Nyamba 65 cm exercise-ball leg curls available as next step).
     - **Parallel Bar Inverted Rows:** Keeping `93 cm bent` and Pair B order as-is for now.
   - Still to complete for the week: first **Cardio (30 min ProForm 765i Zone 2)** calibration walk and first **Strength B** session.
+
+### 2026-12-04 — Treadmill Cardio
+- **Duration / Intensity:** 30 min, Zone 2, entered manually in Hyperbolic Time Chamber.
+- **Settings:** `2.5%` incline at `3.4 mph`.
+- **During the walk:** Tommy noticed a sensation in his right hip.
+- **Follow-up:** Mild ankle pain still present two days later. See the Dec 6 check-in.
+
+### 2026-12-06 — History Export Review & Ankle Check-in
+- **Export summary:** HTC v6 at 08:21 Toronto time. One Strength A session (Nov 29, already logged), one treadmill session (Dec 4), and seven completed snacks plus two skips across Nov 30, Dec 2, and Dec 4.
+- **New snack entries (Dec 4):** Bear plank hold `15s` at `10:37` and dead hang `10s` at `11:49`.
+- **Right ankle:** Tommy rates the pain on the outside of the right ankle at `2/10` two days after treadmill walking. He can walk normally without a limp and reports no swelling. He has a slight, pre-existing deviation on the outer side of the right foot.
+- **Onset and trend:** Tommy first recalls noticing the ankle pain the next morning or later while putting the baby to sleep. Exact timing is uncertain. The pain has improved slightly since he first noticed it.
+- **Right hip:** Tommy noticed it during the Dec 4 walk and reports no current hip pain or sensation.
+- **Training adjustment:** Pause treadmill sessions and skip strength sets or snacks that reproduce the pain. Once everyday level walking is comfortable without a limp, try 5–10 min at `0%` incline and an easy pace below `3.4 mph`. Stop if pain returns, and check how the ankle feels that evening and the next morning before adding time.
+- **Strength B plan:** Tommy plans to do his regular Strength B session on Dec 6. Pre-workout check-in: pain on the outside of the right ankle is `2/10`, with normal walking and no limp.
