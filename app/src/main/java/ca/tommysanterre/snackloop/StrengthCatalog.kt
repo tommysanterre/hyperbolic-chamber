@@ -27,6 +27,7 @@ data class StrengthExercise(
     val targetTop: Int,
     val unit: UnitType,
     val description: String,
+    val formCue: String,
     val artwork: MovementArtwork,
     val amounts: List<Int>,
     val settings: List<String>,
@@ -137,7 +138,8 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Lower for a controlled 3 seconds to pain-free depth with a tall torso, then stand smoothly. Stop with 1–2 clean reps in reserve.",
+                    description = "Lower for a controlled 3 seconds to pain-free depth, then stand smoothly.",
+                    formCue = "Keep your whole foot planted and track your knees over your toes.",
                     artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj),
                     amounts = (5..15).toList(),
                     settings = listOf("3s lower", "3s lower + pause")
@@ -150,6 +152,7 @@ object StrengthCatalog {
                     targetTop = 12,
                     unit = UnitType.REPS,
                     description = "Hands on Corength bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower with control to chest-to-hand level without sinking too deep between the bars, and press back up.",
+                    formCue = "Move your chest and hips together. Stop with your chest about level with your hands.",
                     artwork = MovementArtwork(R.drawable.movement_incline_pushups, R.drawable.movement_incline_pushups_ssj),
                     amounts = (4..15).toList(),
                     settings = listOf("93 cm", "86 cm", "79 cm", "72 cm", "Knee (Bitor)", "Full (Bitor)"),
@@ -166,6 +169,7 @@ object StrengthCatalog {
                     targetTop = 12,
                     unit = UnitType.REPS,
                     description = "One hand on each Corength bar with a neutral grip, body between bars. Pull your chest straight up without shrugging; progress from knees bent to straight legs on heels.",
+                    formCue = "Keep your torso steady and drive your elbows back.",
                     artwork = MovementArtwork(R.drawable.movement_parallel_bar_rows, R.drawable.movement_parallel_bar_rows_ssj),
                     amounts = (5..15).toList(),
                     settings = listOf("93 cm bent", "86 cm bent", "93 cm straight", "86 cm straight")
@@ -178,6 +182,7 @@ object StrengthCatalog {
                     targetTop = 12,
                     unit = UnitType.REPS,
                     description = "Lie on your back with heels planted and toes up. Drive through your heels to lift hips into a straight line without arching your lower back; walk heels farther out or move to single-leg to progress.",
+                    formCue = "Dig your heels in and stop lifting when your hips line up with your shoulders and knees.",
                     artwork = MovementArtwork(R.drawable.movement_heel_dig_bridges, R.drawable.movement_heel_dig_bridges_ssj),
                     amounts = (5..15).toList(),
                     settings = listOf("Heels close", "Heels mid", "Heels far", "Single-leg"),
@@ -194,6 +199,7 @@ object StrengthCatalog {
                     targetTop = 15,
                     unit = UnitType.REPS,
                     description = "DYNASQUARE Red single strand held at chest height with straight arms, shoulders down and ribs tucked. Pull hands wide to your chest and return slowly.",
+                    formCue = "Keep your ribs down and let the band return under control.",
                     artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
                     amounts = (8..18).toList(),
                     settings = listOf("Red (wide)", "Red (medium)", "Red (narrow)")
@@ -206,6 +212,7 @@ object StrengthCatalog {
                     targetTop = 8,
                     unit = UnitType.REPS,
                     description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward with full control and zero lower-back sag; swap to Bear Plank Hold if low back feels stressed.",
+                    formCue = "Turn around before your lower back starts to arch.",
                     artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
                     amounts = (3..12).toList(),
                     settings = listOf("Short range", "Medium range", "Full range"),
@@ -260,6 +267,7 @@ object StrengthCatalog {
                     targetTop = 10,
                     unit = UnitType.REPS_PER_SIDE,
                     description = "One hand lightly on a sturdy support, soft standing knee, hips level, long flat back. Hinge hips backward smoothly, then drive through the standing heel to return.",
+                    formCue = "Reach your hips back with a soft standing knee and keep both hip bones facing the floor.",
                     artwork = MovementArtwork(
                         R.drawable.movement_single_leg_rdl,
                         R.drawable.movement_single_leg_rdl_ssj,
@@ -276,7 +284,8 @@ object StrengthCatalog {
                     target = "3 × 6–10 / side",
                     targetTop = 10,
                     unit = UnitType.REPS_PER_SIDE,
-                    description = "Hands on floor or Bitor parallettes with knees hovering 2–3 cm under hips. Tap the opposite shoulder slowly while keeping your hips completely quiet without rocking.",
+                    description = "Set your hands on the floor or Bitor parallettes and hover your knees 2–3 cm under your hips. Put your hand back down after each tap. Stop if you feel knee pain.",
+                    formCue = "Alternate hands and keep your hips still as you tap the opposite shoulder.",
                     artwork = MovementArtwork(
                         R.drawable.movement_bear_plank_shoulder_taps,
                         R.drawable.movement_bear_plank_shoulder_taps_ssj
@@ -294,7 +303,8 @@ object StrengthCatalog {
                     target = "3 × 4–8",
                     targetTop = 8,
                     unit = UnitType.REPS,
-                    description = "GoZone Orange band looped over the pull-up bar (knee or foot in band; stack Red if needed). Palms facing you, pull chin smoothly over the bar, and lower for 2–3 seconds.",
+                    description = "Loop GoZone Orange over the pull-up bar and stack Red if needed. Keep band placement consistent across sets. Pull your chin over the bar and lower for 2–3 seconds.",
+                    formCue = "Face your palms toward you and pull your elbows down without swinging.",
                     artwork = MovementArtwork(
                         R.drawable.movement_band_assisted_chinups,
                         R.drawable.movement_band_assisted_chinups_ssj
@@ -309,7 +319,8 @@ object StrengthCatalog {
                     target = "3 × 6–10 / side",
                     targetTop = 10,
                     unit = UnitType.REPS_PER_SIDE,
-                    description = "Step smoothly backward with an upright torso (gentler on knees than forward lunges), gently touch toward a foam pad, and drive through the front heel to stand.",
+                    description = "Step backward with an upright torso and use a comfortable depth. Use light hand support if you wobble. Count 6–10 reps on each side as one set.",
+                    formCue = "Keep your feet on two hip-width tracks and push through your front foot to stand.",
                     artwork = MovementArtwork(R.drawable.movement_reverse_lunges, R.drawable.movement_reverse_lunges_ssj),
                     amounts = (4..12).toList(),
                     settings = listOf("Bodyweight", "3s lower")
@@ -325,6 +336,7 @@ object StrengthCatalog {
                     targetTop = 20,
                     unit = UnitType.SECONDS,
                     description = "Tall Corength parallel bars with straight arms, shoulders depressed away from your ears, and knees tucked cleanly. Progress to low Bitor parallettes later.",
+                    formCue = "Push the bars down, keep your elbows straight, and breathe while holding the tuck.",
                     artwork = MovementArtwork(R.drawable.movement_tuck_l_sit, R.drawable.movement_tuck_l_sit_ssj),
                     amounts = listOf(5, 8, 10, 12, 15, 18, 20, 25),
                     settings = listOf("Corength tall", "Bitor low")
@@ -336,7 +348,8 @@ object StrengthCatalog {
                     target = "3 × 15–25s",
                     targetTop = 25,
                     unit = UnitType.SECONDS,
-                    description = "Knees hovering 2–3 cm directly under hips with a level back and steady breathing. Use Bitor parallettes for neutral wrists if preferred.",
+                    description = "Use the floor or Bitor parallettes for a neutral wrist position. The low handles slightly elevate your hands. Stop if you feel knee pain.",
+                    formCue = "Hover your knees just off the floor, keep your back level, and breathe steadily.",
                     artwork = MovementArtwork(R.drawable.movement_bear_plank, R.drawable.movement_bear_plank_ssj),
                     amounts = listOf(10, 15, 20, 25, 30),
                     settings = listOf("Floor", "Bitor parallettes")

@@ -83,6 +83,9 @@ interface CompletionDao {
     @Query("SELECT * FROM completions ORDER BY completedAt DESC, id DESC")
     fun observeAll(): Flow<List<Completion>>
 
+    @Query("SELECT * FROM completions ORDER BY completedAt ASC, id ASC")
+    suspend fun allCompletions(): List<Completion>
+
     @Insert suspend fun insert(completion: Completion)
 
     @Query("SELECT * FROM completions ORDER BY completedAt DESC, id DESC LIMIT 1")
@@ -98,6 +101,12 @@ interface StrengthDao {
 
     @Query("SELECT * FROM strength_set_logs ORDER BY completedAt ASC, id ASC")
     fun observeSetLogs(): Flow<List<StrengthSetLog>>
+
+    @Query("SELECT * FROM strength_sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt ASC, id ASC")
+    suspend fun completedSessions(): List<StrengthSession>
+
+    @Query("SELECT * FROM strength_set_logs WHERE sessionId = :sessionId ORDER BY stepIndex ASC, id ASC")
+    suspend fun setLogsForSession(sessionId: Long): List<StrengthSetLog>
 
     @Insert suspend fun insertSession(session: StrengthSession): Long
 
@@ -132,6 +141,12 @@ interface ExerciseNoteDao {
     @Query("SELECT * FROM exercise_notes ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<ExerciseNote>>
 
+    @Query("SELECT * FROM exercise_notes ORDER BY createdAt ASC, id ASC")
+    suspend fun allNotes(): List<ExerciseNote>
+
+    @Query("SELECT * FROM exercise_notes WHERE sessionId = :sessionId ORDER BY createdAt ASC, id ASC")
+    suspend fun notesForSession(sessionId: Long): List<ExerciseNote>
+
     @Insert suspend fun insert(note: ExerciseNote)
 
     @Delete suspend fun delete(note: ExerciseNote)
@@ -141,6 +156,9 @@ interface ExerciseNoteDao {
 interface CardioDao {
     @Query("SELECT * FROM cardio_sessions ORDER BY startedAt DESC, id DESC")
     fun observeAll(): Flow<List<CardioSession>>
+
+    @Query("SELECT * FROM cardio_sessions ORDER BY startedAt ASC, id ASC")
+    suspend fun allSessions(): List<CardioSession>
 
     @Query("SELECT * FROM cardio_sessions WHERE externalId = :externalId LIMIT 1")
     suspend fun findByExternalId(externalId: String): CardioSession?

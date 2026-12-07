@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -69,10 +70,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +87,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,6 +117,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mainViewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                ArchiveSync.statusChanges(this@MainActivity).collect {
+                    if (ArchiveSync.takeFailureNotice(this@MainActivity)) {
+                        Toast.makeText(this@MainActivity, "Workout sync failed", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
         if (savedInstanceState == null) {
             handleInstallResultIntent(intent)
         }
@@ -241,6 +256,8 @@ fun HyperbolicApp(
         vm.onInstallPermissionResult()
     }
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.SNACKS) }
+    var showArchiveSettings by rememberSaveable { mutableStateOf(false) }
+    val tabStates = rememberSaveableStateHolder()
     val exercise = RoutineCatalog.exerciseAt(state.currentIndex)
     val restTimer = remember(state.activeStrength) { activeRestTimer(state.activeStrength) }
     var isRestTimerRunning by remember(restTimer?.startedAtMs, restTimer?.durationSeconds) {
@@ -282,7 +299,7 @@ fun HyperbolicApp(
         }
     }
 
-    val copyHistoryAction: () -> Unit = {
+    val copyRecoveryLog: () -> Unit = {
         val report = historyExport(
             completions = state.completions,
             strengthSessions = state.strengthSessions,
@@ -295,7 +312,7 @@ fun HyperbolicApp(
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(
-                if (clipboard != null) "History copied" else "Clipboard unavailable"
+                if (clipboard != null) "Workout log copied" else "Clipboard unavailable"
             )
         }
     }
@@ -405,8 +422,7 @@ fun HyperbolicApp(
                 ChamberTopBar(
                     subtitle = subtitle,
                     superSaiyan = state.superSaiyanUnlocked && selectedTab == AppTab.STRENGTH,
-                    canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
-                    onCopyHistory = copyHistoryAction
+                    onArchiveSettings = { showArchiveSettings = true }
                 )
             },
             bottomBar = {
@@ -441,7 +457,7 @@ fun HyperbolicApp(
                         .widthIn(max = 680.dp)
 
                     when (selectedTab) {
-                        AppTab.SNACKS -> {
+                        AppTab.SNACKS -> tabStates.SaveableStateProvider(AppTab.SNACKS.name) {
                             val zone = ZoneId.systemDefault()
                             val recentNotes = remember(state.exerciseNotes, exercise.id) {
                                 state.exerciseNotes.filter { it.exerciseId == exercise.id }
@@ -465,17 +481,19 @@ fun HyperbolicApp(
                                 modifier = contentModifier
                             )
                         }
-                        AppTab.STRENGTH -> StrengthTabScreen(
-                            state = state,
-                            onStartSession = vm::startStrengthSession,
-                            onBeginWorkingSets = vm::beginStrengthWorkingSets,
-                            onRecordSet = vm::recordStrengthSet,
-                            onUndoSet = vm::undoStrengthSet,
-                            onAbandonSession = vm::abandonStrengthSession,
-                            onFinishSession = vm::finishStrengthSession,
-                            onAddExerciseNote = saveExerciseNote,
-                            modifier = contentModifier
-                        )
+                        AppTab.STRENGTH -> tabStates.SaveableStateProvider(AppTab.STRENGTH.name) {
+                            StrengthTabScreen(
+                                state = state,
+                                onStartSession = vm::startStrengthSession,
+                                onBeginWorkingSets = vm::beginStrengthWorkingSets,
+                                onRecordSet = vm::recordStrengthSet,
+                                onUndoSet = vm::undoStrengthSet,
+                                onAbandonSession = vm::abandonStrengthSession,
+                                onFinishSession = vm::finishStrengthSession,
+                                onAddExerciseNote = saveExerciseNote,
+                                modifier = contentModifier
+                            )
+                        }
                         AppTab.CARDIO -> CardioTabScreen(
                             state = state,
                             onRefreshHealthConnect = vm::refreshHealthConnect,
@@ -498,10 +516,12 @@ fun HyperbolicApp(
         )
     }
 
+    if (showArchiveSettings) ArchiveSyncDialog(onDismiss = { showArchiveSettings = false })
+
     AppUpdateDialog(
         updateState = updateState,
         canCopyHistory = state.hasAnyHistory && !state.storageUnavailable,
-        onCopyHistory = copyHistoryAction,
+        onCopyHistory = copyRecoveryLog,
         onOpenInstallPermissionSettings = { update ->
             vm.onInstallPermissionSettingsOpened(update)
             try {
@@ -526,8 +546,7 @@ fun HyperbolicApp(
 private fun ChamberTopBar(
     subtitle: String,
     superSaiyan: Boolean,
-    canCopyHistory: Boolean,
-    onCopyHistory: () -> Unit
+    onArchiveSettings: () -> Unit
 ) {
     val chamber = ChamberTheme.extended
     Surface(color = MaterialTheme.colorScheme.surface) {
@@ -577,18 +596,11 @@ private fun ChamberTopBar(
                     }
                 }
                 TextButton(
-                    onClick = onCopyHistory,
-                    enabled = canCopyHistory,
+                    onClick = onArchiveSettings,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Icon(
-                        imageVector = AppIcons.Copy,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.size(6.dp))
-                    Text("Copy history", style = MaterialTheme.typography.labelLarge)
+                    Text("Workout sync", style = MaterialTheme.typography.labelLarge)
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -933,7 +945,7 @@ private fun ExerciseScreen(
                 .fillMaxWidth()
                 .weight(1f)
         ) { current ->
-            val amounts = current.recordingAmounts()
+            val isHold = current.unit == UnitType.SECONDS
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -954,7 +966,7 @@ private fun ExerciseScreen(
                     )
                 }
 
-                MovementDiagram(current, superSaiyan = false)
+                if (!isHold) MovementDiagram(current, superSaiyan = false)
 
                 Text(
                     text = current.description,
@@ -962,31 +974,24 @@ private fun ExerciseScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = current.unit.inputLabel(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Tap an amount to log and advance, or 0 to skip",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    AmountKeyGrid(
-                        amounts = amounts,
-                        enabled = !storageUnavailable && !submitting,
+                key(current.id) {
+                    MovementRecording(
+                        exerciseId = current.id,
+                        unit = current.unit,
+                        manualHint = "Tap an amount to log and advance, or 0 to skip",
+                        amounts = current.recordingAmounts(),
+                        enabled = current.id == exercise.id && !storageUnavailable && !submitting,
                         actionDescription = current::recordingActionDescription,
-                        onSelect = { amount ->
-                            if (!submitting && !storageUnavailable) {
+                        onRecord = { amount ->
+                            if (current.id == exercise.id && !submitting && !storageUnavailable) {
                                 submitting = true
                                 onComplete(amount)
                             }
                         }
                     )
                 }
+
+                if (isHold) MovementDiagram(current, superSaiyan = false)
 
                 if (storageUnavailable) {
                     Surface(

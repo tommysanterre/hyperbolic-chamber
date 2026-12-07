@@ -5,6 +5,7 @@ import android.content.pm.PackageInstaller
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.ExistingWorkPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -94,6 +95,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     storageUnavailable.value = false
                     databaseFlow.value = result.database
                     _databaseGate.value = DatabaseGateState.Ready
+                    reconcileArchive(ExistingWorkPolicy.REPLACE)
                 }
                 is DatabaseOpenResult.WipeRequired -> {
                     databaseFlow.value = null
@@ -252,6 +254,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 completionDao?.insert(
                     Completion(exerciseId = RoutineCatalog.exerciseAt(state.value.currentIndex).id, amount = amount)
                 ) ?: error("Completion storage is unavailable")
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -259,7 +262,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun undo() = viewModelScope.launch {
         runCatching {
             val availableDao = completionDao ?: error("Completion storage is unavailable")
-            availableDao.last()?.let { availableDao.delete(it) }
+            availableDao.last()?.let {
+                availableDao.delete(it)
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
+            }
         }.onFailure(::reportStorageFailure)
     }
 
@@ -353,8 +359,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     durationMinutes = durationMin,
                     newlyUnlockedSuperSaiyan = !wasUnlocked
                 )
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
+    }
+
+    private fun reconcileArchive(policy: ExistingWorkPolicy) = viewModelScope.launch(Dispatchers.IO) {
+        runCatching { ArchiveSync.schedule(getApplication(), policy) }
+            .onFailure { Log.w(TAG, "Could not schedule workout archive sync", it) }
     }
 
     fun dismissTransformation() {
@@ -382,6 +394,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         note = trimmed
                     )
                 )
+                if (sessionId == null) reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -487,6 +500,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isSyncing = false,
                 lastSyncMessage = message
             )
+            if (records.isNotEmpty()) reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
         }.onFailure { error ->
             Log.e(TAG, "Health Connect sync failed", error)
             healthConnectState.value = healthConnectState.value.copy(
@@ -513,6 +527,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     effort = effort.trim(),
                     note = note.trim()
                 )
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -547,6 +562,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         note = note.trim()
                     )
                 )
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -556,6 +572,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             runCatching {
                 val dao = cardioDao ?: error("Cardio storage is unavailable")
                 dao.deleteById(sessionId)
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }

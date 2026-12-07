@@ -17,7 +17,7 @@
 - **Who:** Single athlete training at home in Québec, Canada with owned minimalist gear (pull-up bar, Corength parallel bars, Bitor parallettes, resistance bands, ab wheel, ProForm 765i treadmill).
 - **Where:** Home office (for movement snacks) and home gym space (for 30-minute strength and treadmill cardio), across bright daylight and dim evening lighting.
 - **Interaction constraints:**
-  - Offline-first with local Room persistence and compact clipboard export (**Copy history**).
+  - Offline-first with local Room persistence and optional **Workout sync** for Strength, Cardio, and Snack workouts.
   - Visual-only rest timers (no audio alarms or vibration interruptions).
   - One-tap numeric logging with explicit `0` skip support and instant undo.
   - Picture-in-Picture support while a strength rest timer is running.

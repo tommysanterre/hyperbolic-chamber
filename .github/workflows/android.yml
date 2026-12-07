@@ -7,6 +7,9 @@ on:
     paths-ignore:
       - 'docs/**'
       - 'picotine/**'
+      - 'training-archive/**'
+      - '.agents/skills/pull-workouts/**'
+      - '.github/workflows/training-archive.yml'
       - '*.md'
   pull_request:
     branches: [main]
