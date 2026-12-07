@@ -65,7 +65,7 @@ Switch to the **Cardio** tab to track the 30-minute ProForm 765i treadmill Zone 
 
 ## Private workout sync
 
-Open **Workout sync** in the top bar and enter the private HTTPS address and Tommy's upload token to enable automatic export of completed Strength workouts. The app queues a check when you finish a session and when you open the app. A toast reports sync failures, and the dialog shows the latest status. Android retries if the archive is unreachable.
+Open **Workout sync** in the top bar and enter the private HTTPS address and Tommy's upload token to enable automatic export of Strength, Cardio, and Snack workouts (including standalone notes). The app queues a check when you log or edit workouts and when you open the app. A toast reports sync failures, and the dialog shows the latest status. Android retries if the archive is unreachable.
 
 The receiver writes one versioned JSON file per workout to the dedicated host's disk. The `pull-workouts` skill uses a separate read-only token to review new or revised records. The Hyperbolic Chamber release workflow builds the receiver and the host pulls the published image. See the [receiver definition](training-archive/compose.yaml) for its settings.
 

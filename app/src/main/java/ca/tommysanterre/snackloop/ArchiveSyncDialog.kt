@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,14 +36,25 @@ import java.io.IOException
 internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
-    val existing = remember { ArchiveSync.connection(context) }
-    val lastStatus by remember(context) {
-        ArchiveSync.statusChanges(context).map { existing?.let { ArchiveSync.status(context) } }
-    }.collectAsState(initial = existing?.let { ArchiveSync.status(context) })
-    var address by remember { mutableStateOf(existing?.origin.orEmpty()) }
+    var loaded by remember { mutableStateOf(false) }
+    var existing by remember { mutableStateOf<ArchiveConnection?>(null) }
+    var address by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+
+    LaunchedEffect(context) {
+        val stored = withContext(Dispatchers.IO) { ArchiveSync.connection(context) }
+        existing = stored
+        address = stored?.origin.orEmpty()
+        loaded = true
+    }
+
+    val lastStatus by remember(context, existing) {
+        ArchiveSync.statusChanges(context).map { existing?.let { ArchiveSync.status(context) } }
+    }.collectAsState(initial = null)
+
+    val controlsEnabled = loaded && !saving
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -53,7 +65,7 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Sync past and future completed Strength workouts to your private archive when it’s reachable.")
+                Text("Sync past and future Strength, Cardio, and Snack workouts to your private archive when it’s reachable.")
                 lastStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 OutlinedTextField(
                     value = address,
@@ -65,7 +77,7 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     label = { Text("Private HTTPS address") },
-                    enabled = !saving
+                    enabled = controlsEnabled
                 )
                 OutlinedTextField(
                     value = token,
@@ -79,7 +91,7 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     label = { Text("Upload token") },
                     supportingText = { if (existing != null) Text("Leave blank to keep the token for this address.") },
-                    enabled = !saving
+                    enabled = controlsEnabled
                 )
                 if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                 if (existing != null) {
@@ -91,7 +103,7 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
                                 onDismiss()
                             }
                         },
-                        enabled = !saving,
+                        enabled = controlsEnabled,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text("Turn off sync") }
                 }
@@ -116,7 +128,7 @@ internal fun ArchiveSyncDialog(onDismiss: () -> Unit) {
                         }
                     }
                 },
-                enabled = !saving,
+                enabled = controlsEnabled,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) { Text("Save and sync") }
         },

@@ -32,7 +32,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLException
+
+private val ARCHIVE_ZONE: ZoneId = ZoneId.of("America/Toronto")
 
 internal data class ArchiveConnection(val origin: String, val token: String) {
     companion object {
@@ -46,6 +48,150 @@ internal data class ArchiveConnection(val origin: String, val token: String) {
         }
     }
 }
+
+internal data class ArchiveWorkout(
+    val id: String,
+    val kind: String,
+    val revision: Long,
+    val startedAt: String,
+    val report: String?
+) {
+    val contentHash: String = sha256Hex(
+        if (report == null) "$kind|withdrawn"
+        else "$kind|$startedAt|$report"
+    )
+}
+
+internal data class SyncedArchiveRecord(
+    val hash: String,
+    val revision: Long,
+    val kind: String,
+    val startedAt: String,
+    val withdrawn: Boolean
+)
+
+internal fun buildArchiveWorkouts(
+    strengthSessions: List<StrengthSession>,
+    strengthSetLogs: List<StrengthSetLog>,
+    cardioSessions: List<CardioSession>,
+    completions: List<Completion>,
+    exerciseNotes: List<ExerciseNote>,
+    zone: ZoneId = ARCHIVE_ZONE
+): List<ArchiveWorkout> {
+    val workouts = mutableListOf<ArchiveWorkout>()
+
+    val finishedStrength = strengthSessions
+        .filter { it.finishedAt != null }
+        .sortedWith(compareBy<StrengthSession> { it.startedAt }.thenBy { it.id })
+    val finishedSessionIds = finishedStrength.map { it.id }.toSet()
+    val logsBySession = strengthSetLogs
+        .sortedWith(compareBy<StrengthSetLog> { it.stepIndex }.thenBy { it.id })
+        .groupBy { it.sessionId }
+    val orderedNotes = exerciseNotes.sortedWith(compareBy<ExerciseNote> { it.createdAt }.thenBy { it.id })
+    val notesBySession = orderedNotes
+        .filter { it.sessionId != null && it.sessionId in finishedSessionIds }
+        .groupBy { it.sessionId!! }
+
+    for (session in finishedStrength) {
+        val finishedAt = checkNotNull(session.finishedAt)
+        val sessionNotes = notesBySession[session.id].orEmpty()
+        val revision = maxOf(finishedAt, sessionNotes.maxOfOrNull { it.createdAt } ?: 0L).coerceAtLeast(1L)
+        val id = "strength-${session.startedAt}-${session.id}"
+        val report = historyExport(
+            completions = emptyList(),
+            generatedAt = Instant.ofEpochMilli(finishedAt).atZone(zone),
+            strengthSessions = listOf(session),
+            strengthSetLogs = logsBySession[session.id].orEmpty(),
+            exerciseNotes = sessionNotes
+        )
+        workouts += ArchiveWorkout(
+            id = id,
+            kind = "strength",
+            revision = revision,
+            startedAt = Instant.ofEpochMilli(session.startedAt).toString(),
+            report = report
+        )
+    }
+
+    val orderedCardio = cardioSessions.sortedWith(compareBy<CardioSession> { it.startedAt }.thenBy { it.id })
+    for (session in orderedCardio) {
+        val revision = maxOf(session.endedAt, session.startedAt).coerceAtLeast(1L)
+        val id = "cardio-${session.startedAt}-${session.id}"
+        val report = historyExport(
+            completions = emptyList(),
+            generatedAt = Instant.ofEpochMilli(session.endedAt).atZone(zone),
+            cardioSessions = listOf(session)
+        )
+        workouts += ArchiveWorkout(
+            id = id,
+            kind = "cardio",
+            revision = revision,
+            startedAt = Instant.ofEpochMilli(session.startedAt).toString(),
+            report = report
+        )
+    }
+
+    val orderedSnacks = completions.sortedWith(compareBy<Completion> { it.completedAt }.thenBy { it.id })
+    val standaloneNotes = orderedNotes.filter { it.sessionId == null || it.sessionId !in finishedSessionIds }
+    val snacksByDay = orderedSnacks.groupBy { workoutDate(Instant.ofEpochMilli(it.completedAt).atZone(zone)) }
+    val notesByDay = standaloneNotes.groupBy { workoutDate(Instant.ofEpochMilli(it.createdAt).atZone(zone)) }
+    for (day in (snacksByDay.keys + notesByDay.keys).sorted()) {
+        val daySnacks = snacksByDay[day].orEmpty()
+        val dayNotes = notesByDay[day].orEmpty()
+        val timestamps = daySnacks.map { it.completedAt } + dayNotes.map { it.createdAt }
+        if (timestamps.isEmpty()) continue
+        val firstAt = timestamps.min()
+        val lastAt = timestamps.max()
+        val report = historyExport(
+            completions = daySnacks,
+            generatedAt = Instant.ofEpochMilli(lastAt).atZone(zone),
+            exerciseNotes = dayNotes
+        )
+        workouts += ArchiveWorkout(
+            id = "snack-$day",
+            kind = "snack",
+            revision = lastAt.coerceAtLeast(1L),
+            startedAt = Instant.ofEpochMilli(firstAt).toString(),
+            report = report
+        )
+    }
+
+    return workouts
+}
+
+internal fun planArchiveUploads(
+    current: List<ArchiveWorkout>,
+    synced: Map<String, SyncedArchiveRecord>
+): List<ArchiveWorkout> {
+    val planned = mutableListOf<ArchiveWorkout>()
+    val currentIds = HashSet<String>(current.size)
+
+    for (workout in current) {
+        currentIds += workout.id
+        val prev = synced[workout.id]
+        if (prev != null && !prev.withdrawn && prev.hash == workout.contentHash) continue
+        val revision = if (prev != null) maxOf(workout.revision, prev.revision + 1L) else workout.revision
+        planned += workout.copy(revision = revision)
+    }
+
+    for ((id, prev) in synced.entries.sortedBy { it.key }) {
+        if (id in currentIds || prev.withdrawn) continue
+        planned += ArchiveWorkout(
+            id = id,
+            kind = prev.kind,
+            revision = prev.revision + 1L,
+            startedAt = prev.startedAt,
+            report = null
+        )
+    }
+
+    return planned
+}
+
+private fun sha256Hex(value: String): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(value.encodeToByteArray())
+        .joinToString("") { "%02x".format(it) }
 
 internal object ArchiveSync {
     private const val WORK_NOW = "workout-archive-sync"
@@ -149,11 +295,55 @@ internal object ArchiveSync {
         if (connection(context) == settings) reportFailure(context, message)
     }
 
-    fun sentRevision(context: Context, origin: String, id: String): Long = preferences(context).getLong(key(origin, id), 0)
-    fun acknowledge(context: Context, origin: String, id: String, revision: Long) =
-        preferences(context).edit { putLong(key(origin, id), revision) }
+    @Synchronized
+    fun syncedRecords(context: Context, origin: String): Map<String, SyncedArchiveRecord> {
+        val prefs = preferences(context)
+        val ids = prefs.getStringSet(trackedKey(origin), emptySet()).orEmpty()
+        return buildMap(ids.size) {
+            for (id in ids) {
+                readRecord(prefs, origin, id)?.let { put(id, it) }
+            }
+        }
+    }
 
-    private fun key(origin: String, id: String): String = "$origin/$id"
+    @Synchronized
+    fun syncedRecord(context: Context, origin: String, id: String): SyncedArchiveRecord? =
+        readRecord(preferences(context), origin, id)
+
+    @Synchronized
+    fun acknowledge(context: Context, origin: String, workout: ArchiveWorkout) {
+        val prefs = preferences(context)
+        val tracked = prefs.getStringSet(trackedKey(origin), emptySet()).orEmpty().toMutableSet()
+        tracked += workout.id
+        val encoded = JSONObject()
+            .put("hash", workout.contentHash)
+            .put("rev", workout.revision)
+            .put("kind", workout.kind)
+            .put("startedAt", workout.startedAt)
+            .put("withdrawn", workout.report == null)
+            .toString()
+        prefs.edit {
+            putStringSet(trackedKey(origin), tracked)
+            putString(recordKey(origin, workout.id), encoded)
+        }
+    }
+
+    private fun readRecord(prefs: SharedPreferences, origin: String, id: String): SyncedArchiveRecord? {
+        val raw = prefs.getString(recordKey(origin, id), null) ?: return null
+        return runCatching {
+            val json = JSONObject(raw)
+            SyncedArchiveRecord(
+                hash = json.getString("hash"),
+                revision = json.getLong("rev"),
+                kind = json.getString("kind"),
+                startedAt = json.getString("startedAt"),
+                withdrawn = json.optBoolean("withdrawn", false)
+            )
+        }.getOrNull()
+    }
+
+    private fun trackedKey(origin: String): String = "tracked:$origin"
+    private fun recordKey(origin: String, id: String): String = "record:$origin/$id"
 }
 
 class ArchiveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -173,69 +363,65 @@ class ArchiveWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             is DatabaseOpenResult.WipeRequired -> return@withContext fail("Workout history needs recovery before it can sync.", Result.failure())
         }
 
-        val workouts = try {
-            workoutsToSync(database, settings)
+        val current = try {
+            loadCurrentWorkouts(database)
         } catch (_: SQLiteException) {
             return@withContext fail("Workout history is unavailable. Sync will retry.", Result.retry())
         }
+        val workouts = planArchiveUploads(current, ArchiveSync.syncedRecords(context, settings.origin))
 
         var rejected = false
         for (workout in workouts) {
             coroutineContext.ensureActive()
             if (ArchiveSync.connection(context) != settings) return@withContext Result.success()
-            if (ArchiveSync.sentRevision(context, settings.origin, workout.id) >= workout.revision) continue
+            val latest = ArchiveSync.syncedRecord(context, settings.origin, workout.id)
+            if (latest != null && latest.hash == workout.contentHash && latest.withdrawn == (workout.report == null)) {
+                continue
+            }
             val status = try {
                 uploadWorkout(settings, workout)
-            } catch (_: SSLHandshakeException) {
+            } catch (_: SSLException) {
                 return@withContext fail("The archive certificate isn’t trusted by this phone.", Result.failure())
             } catch (_: IOException) {
                 return@withContext fail("Archive unreachable. Sync will retry.", Result.retry())
             }
             when (status) {
-                201, 204 -> ArchiveSync.acknowledge(context, settings.origin, workout.id, workout.revision)
+                201, 204 -> ArchiveSync.acknowledge(context, settings.origin, workout)
                 401, 403 -> return@withContext fail("Archive access refused. Check the address and upload token.", Result.failure())
                 408, 429, in 500..599 -> return@withContext fail("Archive temporarily unavailable. Sync will retry.", Result.retry())
                 else -> rejected = true
             }
         }
         if (rejected) return@withContext fail("The archive rejected one or more workouts.", Result.failure())
-        if (ArchiveSync.connection(context) == settings) ArchiveSync.status(context, "Strength history synced")
+        if (ArchiveSync.connection(context) == settings) ArchiveSync.status(context, "Workout history synced")
         Result.success()
     }
 
-    private suspend fun workoutsToSync(database: SnackLoopDatabase, settings: ArchiveConnection): List<ArchiveWorkout> =
+    private suspend fun loadCurrentWorkouts(database: SnackLoopDatabase): List<ArchiveWorkout> =
         database.withTransaction {
             val strength = database.strengthDao()
-            val notes = database.exerciseNoteDao()
-            strength.completedSessions().mapNotNull { session ->
-                val finishedAt = checkNotNull(session.finishedAt)
-                val sessionNotes = notes.notesForSession(session.id)
-                val revision = maxOf(finishedAt, sessionNotes.maxOfOrNull { it.createdAt } ?: 0L)
-                val id = "strength-${session.startedAt}-${session.id}"
-                if (ArchiveSync.sentRevision(applicationContext, settings.origin, id) >= revision) return@mapNotNull null
-                val report = historyExport(
-                    completions = emptyList(),
-                    generatedAt = Instant.ofEpochMilli(finishedAt).atZone(ZoneId.of("America/Toronto")),
-                    strengthSessions = listOf(session),
-                    strengthSetLogs = strength.setLogsForSession(session.id),
-                    exerciseNotes = sessionNotes
-                )
-                ArchiveWorkout(id, revision, Instant.ofEpochMilli(session.startedAt).toString(), report)
-            }
+            val sessions = strength.completedSessions()
+            val setLogs = sessions.flatMap { strength.setLogsForSession(it.id) }
+            buildArchiveWorkouts(
+                strengthSessions = sessions,
+                strengthSetLogs = setLogs,
+                cardioSessions = database.cardioDao().allSessions(),
+                completions = database.completionDao().allCompletions(),
+                exerciseNotes = database.exerciseNoteDao().allNotes()
+            )
         }
 }
 
-private data class ArchiveWorkout(val id: String, val revision: Long, val startedAt: String, val report: String)
-
 private fun uploadWorkout(settings: ArchiveConnection, workout: ArchiveWorkout): Int {
+    val payload: Any = workout.report?.let { JSONObject().put("report", it) } ?: JSONObject.NULL
     val body = JSONObject()
         .put("schema_version", 1)
         .put("athlete", "tommy")
         .put("workout_id", workout.id)
-        .put("kind", "strength")
+        .put("kind", workout.kind)
         .put("revision", workout.revision)
         .put("started_at", workout.startedAt)
-        .put("payload", JSONObject().put("report", workout.report))
+        .put("payload", payload)
         .toString().encodeToByteArray()
     val connection = URI("${settings.origin}/v1/workouts/tommy/${workout.id}").toURL().openConnection() as HttpsURLConnection
     try {

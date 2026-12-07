@@ -5,7 +5,8 @@ const kinds = { tommy: ['strength', 'cardio', 'snack'], stephanie: ['snack'] };
 export function validWorkout(value, athlete, id) {
   if (!value || !athletes.includes(athlete) || !workoutId.test(id)) return false;
   const { schema_version, workout_id, revision, kind, started_at, payload } = value;
-  return schema_version === 1 && value.athlete === athlete && workout_id === id &&
+  return (schema_version === undefined || (Number.isSafeInteger(schema_version) && schema_version > 0)) &&
+    value.athlete === athlete && workout_id === id &&
     Number.isSafeInteger(revision) && revision > 0 && kinds[athlete].includes(kind) &&
     typeof started_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(started_at) &&
     Number.isFinite(Date.parse(started_at)) &&

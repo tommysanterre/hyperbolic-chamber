@@ -1,6 +1,7 @@
 services:
   receiver:
     image: ${TRAINING_ARCHIVE_IMAGE:?Set an immutable image digest}
+    init: true
     restart: unless-stopped
     user: "${ARCHIVE_UID:-1000}:${ARCHIVE_GID:-1000}"
     read_only: true

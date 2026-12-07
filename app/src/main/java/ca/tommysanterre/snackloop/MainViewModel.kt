@@ -254,6 +254,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 completionDao?.insert(
                     Completion(exerciseId = RoutineCatalog.exerciseAt(state.value.currentIndex).id, amount = amount)
                 ) ?: error("Completion storage is unavailable")
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -261,7 +262,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun undo() = viewModelScope.launch {
         runCatching {
             val availableDao = completionDao ?: error("Completion storage is unavailable")
-            availableDao.last()?.let { availableDao.delete(it) }
+            availableDao.last()?.let {
+                availableDao.delete(it)
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
+            }
         }.onFailure(::reportStorageFailure)
     }
 
@@ -390,6 +394,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         note = trimmed
                     )
                 )
+                if (sessionId == null) reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -495,6 +500,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isSyncing = false,
                 lastSyncMessage = message
             )
+            if (records.isNotEmpty()) reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
         }.onFailure { error ->
             Log.e(TAG, "Health Connect sync failed", error)
             healthConnectState.value = healthConnectState.value.copy(
@@ -521,6 +527,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     effort = effort.trim(),
                     note = note.trim()
                 )
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -555,6 +562,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         note = note.trim()
                     )
                 )
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }
@@ -564,6 +572,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             runCatching {
                 val dao = cardioDao ?: error("Cardio storage is unavailable")
                 dao.deleteById(sessionId)
+                reconcileArchive(ExistingWorkPolicy.APPEND_OR_REPLACE)
             }.onFailure(::reportStorageFailure)
         }
     }

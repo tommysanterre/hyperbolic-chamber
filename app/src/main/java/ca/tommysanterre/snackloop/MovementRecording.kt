@@ -135,14 +135,22 @@ private fun HoldRecording(
 
                     start != null -> Button(
                         onClick = { stoppedSeconds = elapsedSeconds(start).coerceAtLeast(1) },
+                        enabled = enabled,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) { Text("Stop timer") }
 
-                    else -> Button(
-                        onClick = { startedAt = SystemClock.elapsedRealtime() },
-                        enabled = enabled,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) { Text("Start timer") }
+                    else -> {
+                        Button(
+                            onClick = { startedAt = SystemClock.elapsedRealtime() },
+                            enabled = enabled,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text("Start timer") }
+                        OutlinedButton(
+                            onClick = { onRecord(0) },
+                            enabled = enabled,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text("Skip") }
+                    }
                 }
             }
         } else {

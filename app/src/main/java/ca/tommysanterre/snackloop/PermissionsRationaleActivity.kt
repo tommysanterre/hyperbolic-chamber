@@ -49,7 +49,7 @@ class PermissionsRationaleActivity : ComponentActivity() {
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "The app stores your Health Connect data on this device. If you enable Workout sync, the app sends completed Strength sessions to your private archive.",
+                                text = "The app stores your Health Connect data on this device. If you enable Workout sync, the app sends your logged Strength, Cardio, and Snack workouts to your private archive.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

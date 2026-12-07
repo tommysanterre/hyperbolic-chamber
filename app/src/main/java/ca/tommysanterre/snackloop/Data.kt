@@ -83,6 +83,9 @@ interface CompletionDao {
     @Query("SELECT * FROM completions ORDER BY completedAt DESC, id DESC")
     fun observeAll(): Flow<List<Completion>>
 
+    @Query("SELECT * FROM completions ORDER BY completedAt ASC, id ASC")
+    suspend fun allCompletions(): List<Completion>
+
     @Insert suspend fun insert(completion: Completion)
 
     @Query("SELECT * FROM completions ORDER BY completedAt DESC, id DESC LIMIT 1")
@@ -138,6 +141,9 @@ interface ExerciseNoteDao {
     @Query("SELECT * FROM exercise_notes ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<ExerciseNote>>
 
+    @Query("SELECT * FROM exercise_notes ORDER BY createdAt ASC, id ASC")
+    suspend fun allNotes(): List<ExerciseNote>
+
     @Query("SELECT * FROM exercise_notes WHERE sessionId = :sessionId ORDER BY createdAt ASC, id ASC")
     suspend fun notesForSession(sessionId: Long): List<ExerciseNote>
 
@@ -150,6 +156,9 @@ interface ExerciseNoteDao {
 interface CardioDao {
     @Query("SELECT * FROM cardio_sessions ORDER BY startedAt DESC, id DESC")
     fun observeAll(): Flow<List<CardioSession>>
+
+    @Query("SELECT * FROM cardio_sessions ORDER BY startedAt ASC, id ASC")
+    suspend fun allSessions(): List<CardioSession>
 
     @Query("SELECT * FROM cardio_sessions WHERE externalId = :externalId LIMIT 1")
     suspend fun findByExternalId(externalId: String): CardioSession?

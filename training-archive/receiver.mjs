@@ -84,7 +84,7 @@ export async function createReceiver({ directory, uploads, readers, pwaOrigin })
       writes.set(file, write);
       try {
         const status = await write;
-        return send(status, status === 409 ? 'Workout revision conflicts with the archive' : undefined);
+        return send(status);
       } finally {
         if (writes.get(file) === write) writes.delete(file);
       }
@@ -107,6 +107,8 @@ async function workoutIndex(directory) {
   return entries.sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at) || a.workout_id.localeCompare(b.workout_id));
 }
 
+const contentOf = ({ revision: _, ...rest }) => serializeWorkout(rest);
+
 async function save(file, workout) {
   let previous;
   try {
@@ -114,11 +116,13 @@ async function save(file, workout) {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  const next = serializeWorkout(workout);
+  let stored = workout;
   if (previous !== undefined) {
-    if (next === previous) return 204;
-    if (workout.revision <= JSON.parse(previous).revision) return 409;
+    const existing = JSON.parse(previous);
+    if (contentOf(workout) === contentOf(existing)) return 204;
+    stored = { ...workout, revision: Math.max(workout.revision, existing.revision + 1) };
   }
+  const next = serializeWorkout(stored);
   const temporary = `${file}.${randomUUID()}.tmp`;
   try {
     await writeFile(temporary, next, { flag: 'wx', mode: 0o640, flush: true });
@@ -137,4 +141,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     pwaOrigin: process.env.PWA_ORIGIN,
   });
   server.listen(8080, '0.0.0.0', () => console.log('Workout receiver ready'));
+  const shutdown = () => {
+    server.close(() => process.exit(0));
+    server.closeIdleConnections();
+    setTimeout(() => process.exit(0), 5_000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
