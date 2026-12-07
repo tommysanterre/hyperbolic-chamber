@@ -34,4 +34,5 @@ Shared household reference inventory (Québec, Canada) for adapting workouts and
 | Equipment | Details | Intended Role |
 | --- | --- | --- |
 | **NÜOBELL 580 adjustable dumbbells** | `5–80 lb` pair in `5 lb` increments (handle gently—never drop; optional stand later) | Goblet squats, dumbbell RDLs, neutral-grip overhead presses, reverse lunges, suitcase carries, supported one-arm rows |
+| **Dedicated chin-up assistance loop (Tommy)** | Optional single continuous loop with assistance comparable to the Orange + Red stack at Tommy's usual foot position | Keep the Red loop available for pull-aparts. Compare assistance after establishing a repeatable grip and foot placement with the owned bands |
 | **Rowing machine** | [Ascend R-200 Air Rower (black)](https://movewithascend.com/fr/products/ascend-r-200-air-rower-black) is an early candidate. It has 10 levels of combined air and magnetic resistance and can be stored upright. Concept2 RowErg is a reference for comparison. | Dedicated 30-min low-impact cardio and 2–4 min strength warm-ups |

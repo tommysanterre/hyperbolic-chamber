@@ -44,6 +44,7 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
   - **C1 — Band Pull-Aparts** @ `Red (wide)`: `14, 13, 13` reps *(target `3 × 12–15`)*
   - **C2 — Kneeling Ab Wheel Rollouts:** `11` reps at `Short range`, then `8, 9` reps at `Medium range` *(target `3 × 5–8`)*
 - **Notes / Next time:** Baselines recorded in [training-plan.md](training-plan.md). Next Strength A targets: test `86 cm` on Incline Push-ups and `Heels mid` on Heel-Dig Bridges (if clean/pain-free), adjust bent-knee row foot placement so quads aren't the limiter after squats, and confirm low-back comfort on Ab Wheel before progressing range.
+<!-- workout-archive strength-1795830467424-2 r1795982333262 -->
 
 ### 2026-11-30 — Coaching Adjustment (Daily Movement Snack Loop)
 - **Context:** Athlete confirmed priority on usable functional strength paired with active mobility (GMB-style efficiency).
@@ -71,12 +72,15 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
     - **Heel-Dig Bridges:** `Heels close` felt easy → move up to **`Heels mid`** (or straight to **`Heels far`** if `Heels mid` still feels easy; Single-Leg Bridges or Nyamba 65 cm exercise-ball leg curls available as next step).
     - **Parallel Bar Inverted Rows:** Keeping `93 cm bent` and Pair B order as-is for now.
   - Still to complete for the week: first **Cardio (30 min ProForm 765i Zone 2)** calibration walk and first **Strength B** session.
+<!-- workout-archive snack-2026-11-30 r1796051766452 -->
+<!-- workout-archive snack-2026-12-02 r1796263842774 -->
 
 ### 2026-12-04 — Treadmill Cardio
 - **Duration / Intensity:** 30 min, Zone 2, entered manually in Hyperbolic Time Chamber.
 - **Settings:** `2.5%` incline at `3.4 mph`.
 - **During the walk:** Tommy noticed a sensation in his right hip.
 - **Follow-up:** Mild ankle pain still present two days later. See the Dec 6 check-in.
+<!-- workout-archive cardio-1796415131666-1 r1796416931666 -->
 
 ### 2026-12-06 — History Export Review & Ankle Check-in
 - **Export summary:** HTC v6 at 08:21 Toronto time. One Strength A session (Nov 29, already logged), one treadmill session (Dec 4), and seven completed snacks plus two skips across Nov 30, Dec 2, and Dec 4.
@@ -86,3 +90,21 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Right hip:** Tommy noticed it during the Dec 4 walk and reports no current hip pain or sensation.
 - **Training adjustment:** Pause treadmill sessions and skip strength sets or snacks that reproduce the pain. Once everyday level walking is comfortable without a limp, try 5–10 min at `0%` incline and an easy pace below `3.4 mph`. Stop if pain returns, and check how the ankle feels that evening and the next morning before adding time.
 - **Strength B plan:** Tommy plans to do his regular Strength B session on Dec 6. Pre-workout check-in: pain on the outside of the right ankle is `2/10`, with normal walking and no limp.
+<!-- workout-archive snack-2026-12-04 r1796402985896 -->
+
+### 2026-12-06 — Strength B
+
+- **Export:** HTC v6 at 14:33 Toronto time. The new entry is Strength B (~32 min, 18 working sets). Strength A, the treadmill session, and all seven completed snacks and two skips were already reviewed.
+- **Supported Single-Leg RDL** @ `Light support`: `10, 10, 10` per side. Mostly felt a stretch and noticed effort by the last set.
+- **Bear Plank Shoulder Taps** @ `Floor`: `4, 4, 6` per side. Sway, instability, and knee pressure early on. The reps became smoother and steadier. The side of the knee pressure was unspecified.
+- **Band-Assisted Chin-ups:** `2` with `Orange + Red`, `4` with `Orange`, and `4` with `Orange + Red`. The export notes attempts with an overhand pull-up grip and trouble getting clean reps with a knee in the loop. Foot support allowed clean reps. Grip and placement varied, so the set counts do not establish a progression baseline.
+- **Bodyweight Reverse Lunges:** `9, 7, 7` per side. Noted lateral instability and difficulty stopping short of failure. Requested a reminder to keep `1–2` clean reps in reserve and considered a dedicated chin-up band to keep Red available for pull-aparts.
+- **Tuck L-Sit** @ `Corength tall`: `12, 12, 12 s`.
+- **Bear Plank Hold** @ `Floor`: `15, 15, 15 s`. Mild knee pain reported, side unspecified. Bitor parallettes were not tested. No post-session ankle update was included.
+- **Dead hang:** Reported a current limit of `10 s`.
+- **App feedback:** Add concise form cues and a start/stop stopwatch for holds. Keep the seconds buttons and remember the selected mode per exercise.
+<!-- workout-archive strength-1796582134509-3 r1796585588932 -->
+
+### 2026-12-07 — Daily Movement Snacks
+- **Snacks logged:** Deep squat hold `10s` at `14:55` *(target `20–30s`)*.
+<!-- workout-archive snack-2026-12-07 r1796673312797 -->

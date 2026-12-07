@@ -23,7 +23,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 - **Warm-up (4 min):** Light mobility (arm circles, hip hinges, 5 bodyweight squats, 10 light band pull-aparts with DYNASQUARE Red, 3–5 easy scapular pull-ups) + 1 easy ramp-up set of Pair 1.
 - **Main work (24 min):** 3 antagonist supersets × 3 rounds each (~45s rest after #1, ~60–75s after #2).
-- **Cooldown (2 min):** 20–30s relaxed **Dead hang**.
+- **Cooldown (2 min):** Start with a relaxed **5–8s dead hang** and step down with grip left.
 
 | Pair | Movement (Active — Owned Gear) | Sets × Target | Setup & Progression Cues | Wishlist Upgrade (Once Owned) |
 | --- | --- | --- | --- | --- |
@@ -52,12 +52,12 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 - **Warm-up (4 min):** Light hip hinges, 10 light band pull-aparts (DYNASQUARE Red), 5 bodyweight squats + 1 easy ramp-up set of Pair 1.
 - **Main work (24 min):** 3 supersets × 3 rounds each (~45s rest after #1, ~60–75s after #2).
-- **Cooldown (2 min):** 20–30s **Dead hang** + brief hip-flexor stretch.
+- **Cooldown (2 min):** **5–8s dead hang** + brief hip-flexor stretch.
 
 | Pair | Movement (Active — Owned Gear) | Sets × Target | Setup & Progression Cues | Wishlist Upgrade (Once Owned) |
 | --- | --- | --- | --- | --- |
 | **A1** | **Supported Single-Leg RDL** | 3 × 6–10 / side | One hand on sturdy support, soft standing knee, hips level, long back | **Dumbbell RDL** (3 × 8–12) |
-| **A2** | **Bear Plank Shoulder Taps** | 3 × 6–10 / side | Hands on Bitor parallettes or floor, knees hovering slightly, hips quiet without rocking | **Neutral-Grip DB Overhead Press** (palms facing each other, standing or half-kneeling, 3 × 8–12) |
+| **A2** | **Bear Plank Shoulder Taps** | 3 × 6–10 / side | Alternate hands, return both hands to support between taps, and keep hips quiet. Pause this movement if it reproduces knee pressure or pain | **Neutral-Grip DB Overhead Press** (palms facing each other, standing or half-kneeling, 3 × 8–12) |
 | **B1** | **Band-Assisted Chin-ups** | 3 × 4–8 | **GoZone Orange (50–60 lb)** looped over pull-up bar (knee or foot in band; stack with **DYNASQUARE Red** for ~60–95 lb assist if needed). Smooth 2–3s lower. Progress: Orange + Red → Orange → Red → Unassisted | Keep (progress toward unassisted chin-ups) |
 | **B2** | **Bodyweight Reverse Lunges** | 3 × 6–10 / side | Step backward (gentler on knees than forward lunges), upright torso | **DB Reverse Lunges** (goblet or suitcase hold) |
 | **C1** | **Tuck L-Sit** | 3 × 10–20s | Tall Corength parallel bars, straight arms, shoulders depressed; progress to low Bitor parallettes later | Same |
@@ -69,7 +69,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5, never near failure, zero soreness). Spread **1–2 snacks at a time** across the day—primarily on the **4 non-workout days** (on workout days, skip snacks or keep them strictly to mobility resets well away from your 30-min session). The queue cycles through these 8 movements for variety, but there is **never a goal to complete a full loop**.
 
-1. **Dead hang** — `20–30 seconds` *(pull-up bar; shoulder decompression & grip)*
+1. **Dead hang** — `5–8 seconds` for now *(pull-up bar; build gradually toward 20–30 seconds)*
 2. **Deep squat hold** — `20–30 seconds` *(floor; hip, ankle & lower-back mobility)*
 3. **Band pull-aparts** — `10–15 reps` *(DYNASQUARE Red 10–35 lb, single strand; upper-back posture & shoulder health)*
 4. **Three-point bridge** — `3–5 reps per side` *(floor; thoracic rotation & hip opening)*
@@ -92,6 +92,11 @@ Update these baselines as you complete sessions so progression stays steady and 
 | Heel-Dig Bridges | `Heels mid` (or `Heels far`) | `12, 12, 12` at `Heels close` on 2026-11-29 felt easy; jump to `Heels mid` (or straight to `Heels far` if still easy; next upgrades: Single-Leg Bridges or Nyamba exercise-ball leg curls) |
 | Band Pull-Aparts | DYNASQUARE Red (single strand, `wide`) | `14, 13, 13` on 2026-11-29; stay wide until `3 × 15` is clean with shoulders down |
 | Kneeling Ab Wheel Rollouts | `Full range` (testing next) | `11` at `Short range`, then `8, 9` at `Medium range` on 2026-11-29 with zero lower-back pain; progress to `Full range` (`3 × 5–8`) while keeping ribs tucked and zero low-back sag |
-| Band-Assisted Chin-ups | GoZone Orange (50–60 lb) *(+ Red if needed)* | Confirm assist band(s) and clean rep count on first Strength B |
-| Tuck L-Sit | Tall Corength bars | From v4 app baseline (`5–15s`) |
+| Supported Single-Leg RDL | `Light support` | `10, 10, 10` per side on Dec 6. Keep support and reach your hips back with a soft standing knee. Make the hinge smooth and keep your hips level before testing lighter support |
+| Bear Plank Shoulder Taps | `Floor` | `4, 4, 6` per side on Dec 6 with early sway and knee pressure. If a brief static hover is comfortable, start with `4` slow alternating reps per side. End the set when the hips rock or knee symptoms recur |
+| Band-Assisted Chin-ups | `Orange + Red`, foot in loops | Dec 6 counts varied with grip and placement (`2` stacked, `4` Orange, `4` stacked). Repeat palms-facing-you chin-ups with the same foot placement and assistance across sets to establish a baseline. Aim for `4` clean reps with reserve, and log what you complete |
+| Bodyweight Reverse Lunges | `Bodyweight` with light hand support as needed | `9, 7, 7` per side on Dec 6 with lateral instability. Start at `6` per side if stable and comfortable. Step back on two tracks, and finish with `1–2` clean reps left |
+| Tuck L-Sit | `Corength tall` | `12, 12, 12 s` on Dec 6. Build time with straight arms and a steady tuck before trying the lower bars |
+| Bear Plank Hold | `Floor`; Bitor untested | `15, 15, 15 s` on Dec 6 with mild knee pain. Skip any version that brings it on. The low Bitor handles slightly elevate the hands and offer a neutral grip, so treat them as a setup option |
+| Dead hang (snack / warm-up / cooldown) | Pull-up bar | Current limit `10 s` as of Dec 6. Use easy `5–8 s` holds and step down with grip left |
 | Treadmill Zone 2 (ProForm 765i) | Dec 4 manual entry: `30 min` at `2.5%` and `3.4 mph` | Mild ankle pain reported two days later. Follow the temporary Day 2 adjustment before resuming Zone 2 calibration. |
