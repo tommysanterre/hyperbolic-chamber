@@ -59,8 +59,15 @@ internal fun MovementRecording(
             AmountKeyGrid(amounts, enabled, actionDescription, onRecord)
         }
     }
-    if (unit == UnitType.SECONDS) {
-        HoldRecording(exerciseId, enabled, actionDescription, onRecord, manualContent)
+    if (unit == UnitType.SECONDS || unit == UnitType.SECONDS_PER_SIDE) {
+        HoldRecording(
+            exerciseId = exerciseId,
+            perSide = unit == UnitType.SECONDS_PER_SIDE,
+            enabled = enabled,
+            actionDescription = actionDescription,
+            onRecord = onRecord,
+            manualContent = manualContent
+        )
     } else {
         manualContent()
     }
@@ -70,6 +77,7 @@ internal fun MovementRecording(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 private fun HoldRecording(
     exerciseId: String,
+    perSide: Boolean,
     enabled: Boolean,
     actionDescription: (Int) -> String,
     onRecord: (Int) -> Unit,
@@ -143,6 +151,13 @@ private fun HoldRecording(
         }
 
         if (useTimer) {
+            if (perSide) {
+                Text(
+                    text = "Time one side, switch hands for the same time, then tap Log hold.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             val timerDescription = when {
                 stopped != null -> "Hold stopped at ${formatElapsedSpeech(displayedSeconds)}"
                 isRunning -> "Hold timer running, ${formatElapsedSpeech(displayedSeconds)} elapsed"

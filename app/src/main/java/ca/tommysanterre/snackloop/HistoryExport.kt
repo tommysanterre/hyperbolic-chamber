@@ -73,7 +73,7 @@ internal fun historyExport(
                 val exNotes = sessionNotesByExercise[exerciseId].orEmpty()
                 if (entries.isEmpty() && exNotes.isEmpty()) return@forEach
 
-                val meta = StrengthCatalog.exerciseForId(exerciseId)
+                val unit = StrengthCatalog.unitForId(exerciseId)
                 val label = exerciseId.removePrefix("strength_").clean()
 
                 if (entries.isNotEmpty()) {
@@ -88,7 +88,7 @@ internal fun historyExport(
                     } else {
                         entries.joinToString(",") { if (it.amount == 0) "skip" else it.amount.toString() }
                     }
-                    val unitSuffix = meta?.unit.compactSetUnitSuffix()
+                    val unitSuffix = unit.compactSetUnitSuffix()
                     val notesPart = formatInlineNotes(exNotes, singleSetting)
                     appendLine("  $label$settingPart: $setsText$unitSuffix$notesPart")
                 } else {
@@ -134,7 +134,7 @@ internal fun historyExport(
         appendLine("[notes]")
         standaloneNotes.forEach { item ->
             val isKnown = RoutineCatalog.exerciseForId(item.exerciseId) != null ||
-                StrengthCatalog.exerciseForId(item.exerciseId) != null
+                StrengthCatalog.isKnownExerciseId(item.exerciseId)
             val label = when {
                 isKnown -> item.exerciseId.removePrefix("strength_").clean()
                 item.exerciseName.isNotBlank() && item.exerciseName != item.exerciseId ->

@@ -190,6 +190,59 @@ class StrengthLogicTest {
     }
 
     @Test
+    fun `dumbbell exercises default to coached starting weights and step cleanly in 5 and 10 lb increments`() {
+        val goblet = StrengthCatalog.exerciseForId("strength_goblet_squat")!!
+        val carry = StrengthCatalog.exerciseForId("strength_suitcase_carry")!!
+        val rdl = StrengthCatalog.exerciseForId("strength_dumbbell_rdl")!!
+        val press = StrengthCatalog.exerciseForId("strength_db_overhead_press")!!
+        val lunges = StrengthCatalog.exerciseForId("strength_reverse_lunges")!!
+
+        assertEquals("20 lb", defaultSettingForExercise(goblet, emptyList(), emptyMap()))
+        assertEquals("25 lb", defaultSettingForExercise(carry, emptyList(), emptyMap()))
+        assertEquals("20 lb/hand", defaultSettingForExercise(rdl, emptyList(), emptyMap()))
+        assertEquals("15 lb/hand", defaultSettingForExercise(press, emptyList(), emptyMap()))
+        assertEquals("Bodyweight", defaultSettingForExercise(lunges, emptyList(), emptyMap()))
+
+        // Standard numeric ladder steps (-10, -5, +5, +10)
+        val midSteps = loadStepActions(goblet.settings, "20 lb")
+        assertEquals(listOf("−10", "−5", "+5", "+10"), midSteps.map { it.label })
+        assertEquals(listOf("10 lb", "15 lb", "25 lb", "30 lb"), midSteps.map { it.targetSetting })
+
+        // Lower bound disables decrements
+        val minSteps = loadStepActions(goblet.settings, "10 lb")
+        assertEquals(listOf(null, null, "15 lb", "20 lb"), minSteps.map { it.targetSetting })
+
+        // Near upper bound and at upper bound disable out-of-range increments
+        val nearMaxSteps = loadStepActions(goblet.settings, "80 lb")
+        assertEquals(listOf("70 lb", "75 lb", "85 lb", null), nearMaxSteps.map { it.targetSetting })
+        val maxSteps = loadStepActions(goblet.settings, "85 lb")
+        assertEquals(listOf("75 lb", "80 lb", null, null), maxSteps.map { it.targetSetting })
+
+        // Bodyweight leading entry uses explicit target labels instead of misleading +/-5 labels
+        val bwSteps = loadStepActions(lunges.settings, "Bodyweight")
+        assertEquals(listOf(null, null, "10 lb/hand", "15 lb/hand"), bwSteps.map { it.targetSetting })
+        assertEquals(listOf("−10", "−5", "10 lb", "15 lb"), bwSteps.map { it.label })
+
+        val fromTenSteps = loadStepActions(lunges.settings, "10 lb/hand")
+        assertEquals(listOf("−10", "BW", "+5", "+10"), fromTenSteps.map { it.label })
+        assertEquals(listOf(null, "Bodyweight", "15 lb/hand", "20 lb/hand"), fromTenSteps.map { it.targetSetting })
+
+        val fromFifteenSteps = loadStepActions(lunges.settings, "15 lb/hand")
+        assertEquals(listOf("BW", "−5", "+5", "+10"), fromFifteenSteps.map { it.label })
+        assertEquals(listOf("Bodyweight", "10 lb/hand", "20 lb/hand", "25 lb/hand"), fromFifteenSteps.map { it.targetSetting })
+    }
+
+    @Test
+    fun `retired bodyweight strength IDs retain unit metadata for historical exports`() {
+        assertEquals(UnitType.REPS, StrengthCatalog.unitForId("strength_tempo_squat"))
+        assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_single_leg_rdl"))
+        assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_bear_plank_taps"))
+        assertEquals(UnitType.SECONDS, StrengthCatalog.unitForId("strength_bear_plank_hold"))
+        assertTrue(StrengthCatalog.isKnownExerciseId("strength_single_leg_rdl"))
+        assertEquals(UnitType.SECONDS_PER_SIDE, StrengthCatalog.unitForId("strength_suitcase_carry"))
+    }
+
+    @Test
     fun `activeRestTimer returns timer details only between working sets and tracks expiration`() {
         val session = StrengthSession(id = 20, templateId = StrengthCatalog.STRENGTH_A_ID, startedAt = 1_000L, finishedAt = null)
         val steps = buildStrengthSteps(StrengthCatalog.strengthA)

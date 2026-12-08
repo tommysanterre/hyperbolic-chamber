@@ -108,3 +108,12 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 ### 2026-12-07 — Daily Movement Snacks
 - **Snacks logged:** Deep squat hold `10s` at `14:55` *(target `20–30s`)*.
 <!-- workout-archive snack-2026-12-07 r1796673312797 -->
+
+### 2026-12-08 — REP × PÉPIN 85 lb Dumbbells Acquired & App/Program Upgraded
+- **Equipment changes:**
+  - Moved **REP × PÉPIN FAST Series adjustable dumbbells (85 lb pair) + REP Adjustable Dumbbell Stand** (`10–85 lb` in balanced `5 lb` increments) to **Owned** in [equipment-inventory.md](../../equipment-inventory.md) and added **REP Nighthawk™ Adjustable Bench** as an optional future wishlist item.
+- **Program & app updates ([training-plan.md](training-plan.md) + *Hyperbolic Time Chamber*):**
+  - Activated dumbbell upgrades in **Strength A** (**Goblet Squat** starting `20 lb`, **DB Suitcase Carry** starting `25 lb` with `20–30s / side` stopwatch/manual support) and **Strength B** (**Dumbbell RDL** starting `20 lb / hand`, **Neutral-Grip DB Overhead Press** starting `15 lb / hand` in `5 lb` steps, **DB Reverse Lunges** holding at `Bodyweight` until lateral stability feels solid then `10 lb / hand`+, and **Kneeling Ab Wheel Rollouts** moving from Strength A C2 to Strength B C2 to replace knee-aggravating Bear Plank Hold).
+  - Updated Strength A & B warm-up Pair A cues, synced cooldown dead hang target to `5–8s`, added concise inline `formCue` text and matching base/SSJ Saiyan artwork for all 5 new dumbbell movements, and added a compact `−10 / −5 / +5 / +10` load stepper in the Android app.
+  - Preserved backward-compatible unit lookup in `HistoryExport` for retired bodyweight Strength IDs (`strength_tempo_squat`, `strength_single_leg_rdl`, `strength_bear_plank_taps`, `strength_bear_plank_hold`).
+- **Next step:** Run the first dumbbell Strength A and Strength B at conservative starting loads (1–2 RIR, skipping any set that irritates the right ankle) and log baselines.

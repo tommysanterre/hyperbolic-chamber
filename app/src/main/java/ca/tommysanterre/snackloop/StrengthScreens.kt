@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +30,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -379,7 +382,7 @@ private fun ActiveStrengthScreen(
             val initialSetting = remember(active.session.id, step.stepIndex, exercise.id) {
                 defaultSettingForExercise(exercise, active.logs, lastPerformance)
             }
-            var selectedSetting by remember(active.session.id, step.stepIndex, initialSetting) {
+            var selectedSetting by rememberSaveable(active.session.id, step.stepIndex, initialSetting) {
                 mutableStateOf(initialSetting)
             }
             val recentNotes = remember(exerciseNotes, exercise.id) {
@@ -476,15 +479,25 @@ private fun ActiveStrengthScreen(
                             }
                         }
                         val plannedSetting = exercise.activePlannedSetting(perf)
-                        if (plannedSetting == null && perf != null && perf.readyToProgress && perf.suggestedNextSetting != null && selectedSetting != perf.suggestedNextSetting) {
+                        val suggestedNext = perf?.suggestedNextSetting
+                        if (plannedSetting == null && perf != null && perf.readyToProgress && suggestedNext != null && selectedSetting != suggestedNext) {
                             Surface(
                                 color = chamber.kiGoldContainer,
                                 shape = MaterialTheme.shapes.small,
                                 border = BorderStroke(1.dp, chamber.kiGold.copy(alpha = 0.35f)),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.small)
+                                    .clickable(role = Role.Button) { selectedSetting = suggestedNext }
+                                    .semantics {
+                                        contentDescription = "Apply suggested progression $suggestedNext"
+                                    }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
@@ -495,8 +508,8 @@ private fun ActiveStrengthScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = "Hit top of range last session — try ${perf.suggestedNextSetting}",
-                                        style = MaterialTheme.typography.labelLarge,
+                                        text = "Hit top of range last session — tap for $suggestedNext",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                         color = chamber.onKiGoldContainer
                                     )
                                 }
@@ -577,7 +590,14 @@ private fun ActiveStrengthScreen(
                         }
                     }
 
-                    if (exercise.settings.size > 1) {
+                    if (exercise.settings.size > 6) {
+                        LoadStepperSelector(
+                            selectedSetting = selectedSetting,
+                            settings = exercise.settings,
+                            enabled = !storageUnavailable && !submitting,
+                            onSelect = { selectedSetting = it }
+                        )
+                    } else if (exercise.settings.size > 1) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "Setup / Progression",
@@ -661,6 +681,116 @@ private fun ActiveStrengthScreen(
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text("Discard", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadStepperSelector(
+    selectedSetting: String,
+    settings: List<String>,
+    enabled: Boolean,
+    onSelect: (String) -> Unit
+) {
+    val actions = remember(settings, selectedSetting) { loadStepActions(settings, selectedSetting) }
+    val rangeSummary = remember(settings) { "${settings.first()} – ${settings.last()}" }
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.small,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Load",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = rangeSummary,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                text = selectedSetting,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                actions.forEachIndexed { idx, action ->
+                    val isSmallStep = idx == 1 || idx == 2
+                    val target = action.targetSetting
+                    if (isSmallStep) {
+                        FilledTonalButton(
+                            onClick = { target?.let(onSelect) },
+                            enabled = enabled && target != null,
+                            shape = MaterialTheme.shapes.small,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics { contentDescription = action.contentDescription }
+                        ) {
+                            Text(
+                                text = action.label,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontFamily = DisplayFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { target?.let(onSelect) },
+                            enabled = enabled && target != null,
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(
+                                1.dp,
+                                if (enabled && target != null) MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+                                else MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics { contentDescription = action.contentDescription }
+                        ) {
+                            Text(
+                                text = action.label,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontFamily = DisplayFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }

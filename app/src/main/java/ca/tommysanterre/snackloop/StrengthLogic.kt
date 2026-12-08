@@ -203,6 +203,90 @@ fun defaultSettingForExercise(
     return exercise.defaultSetting
 }
 
+data class LoadStepAction(
+    val label: String,
+    val targetSetting: String?,
+    val contentDescription: String
+)
+
+private val LOAD_POUNDS_REGEX = Regex("""^(\d+)\s*lb(?:/hand)?$""")
+
+private fun parseLoadPounds(setting: String): Int? =
+    LOAD_POUNDS_REGEX.matchEntire(setting.trim())?.groupValues?.get(1)?.toIntOrNull()
+
+/**
+ * Builds the four quick-step actions (−10, −5, +5, +10 lb) for balanced 5 lb dumbbell load ladders,
+ * handling an optional leading non-numeric entry such as "Bodyweight" without misleading labels.
+ */
+fun loadStepActions(settings: List<String>, currentSetting: String): List<LoadStepAction> {
+    val currentIndex = settings.indexOf(currentSetting).takeIf { it >= 0 } ?: 0
+    val resolvedCurrent = settings.getOrElse(currentIndex) { currentSetting }
+    val currentLb = parseLoadPounds(resolvedCurrent)
+    val indexedByLb = buildMap {
+        settings.forEach { setting ->
+            parseLoadPounds(setting)?.let { put(it, setting) }
+        }
+    }
+    val nonNumericLeading = settings.firstOrNull()?.takeIf { parseLoadPounds(it) == null }
+
+    if (currentLb == null) {
+        val firstNumeric = settings.firstOrNull { parseLoadPounds(it) != null }
+        val firstLb = firstNumeric?.let(::parseLoadPounds)
+        val plusFiveFromFirst = firstLb?.let { indexedByLb[it + 5] }
+        val firstShortLabel = firstLb?.let { "$it lb" } ?: "+5"
+        val secondShortLabel = plusFiveFromFirst?.let { "${firstLb + 5} lb" } ?: "+10"
+        return listOf(
+            LoadStepAction("−10", null, "Decrease load by 10 pounds"),
+            LoadStepAction("−5", null, "Decrease load by 5 pounds"),
+            LoadStepAction(
+                label = firstShortLabel,
+                targetSetting = firstNumeric,
+                contentDescription = if (firstNumeric != null) "Switch load to $firstNumeric" else "Increase load"
+            ),
+            LoadStepAction(
+                label = secondShortLabel,
+                targetSetting = plusFiveFromFirst,
+                contentDescription = if (plusFiveFromFirst != null) "Switch load to $plusFiveFromFirst" else "Increase load"
+            )
+        )
+    }
+
+    val minusTenTarget = indexedByLb[currentLb - 10]
+    val minusFiveTarget = indexedByLb[currentLb - 5]
+    val plusFiveTarget = indexedByLb[currentLb + 5]
+    val plusTenTarget = indexedByLb[currentLb + 10]
+
+    val minusTenAction = when {
+        minusTenTarget != null -> LoadStepAction("−10", minusTenTarget, "Decrease load to $minusTenTarget")
+        minusFiveTarget != null && nonNumericLeading != null -> LoadStepAction(
+            label = "BW",
+            targetSetting = nonNumericLeading,
+            contentDescription = "Switch to $nonNumericLeading"
+        )
+        else -> LoadStepAction("−10", null, "Decrease load by 10 pounds")
+    }
+    val minusFiveAction = when {
+        minusFiveTarget != null -> LoadStepAction("−5", minusFiveTarget, "Decrease load to $minusFiveTarget")
+        nonNumericLeading != null -> LoadStepAction(
+            label = "BW",
+            targetSetting = nonNumericLeading,
+            contentDescription = "Switch to $nonNumericLeading"
+        )
+        else -> LoadStepAction("−5", null, "Decrease load by 5 pounds")
+    }
+    val plusFiveAction = LoadStepAction(
+        label = "+5",
+        targetSetting = plusFiveTarget,
+        contentDescription = if (plusFiveTarget != null) "Increase load to $plusFiveTarget" else "Increase load by 5 pounds"
+    )
+    val plusTenAction = LoadStepAction(
+        label = "+10",
+        targetSetting = plusTenTarget,
+        contentDescription = if (plusTenTarget != null) "Increase load to $plusTenTarget" else "Increase load by 10 pounds"
+    )
+    return listOf(minusTenAction, minusFiveAction, plusFiveAction, plusTenAction)
+}
+
 /**
  * Estimates active workout duration in minutes for a strength session.
  *

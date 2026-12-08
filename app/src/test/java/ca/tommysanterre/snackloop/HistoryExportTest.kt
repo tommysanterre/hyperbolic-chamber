@@ -185,13 +185,15 @@ class HistoryExportTest {
             StrengthSetLog(1, 2, 0, "strength_single_leg_rdl", 1, 8, "Light support", started + 60_000),
             StrengthSetLog(2, 2, 2, "strength_single_leg_rdl", 2, 8, "Light support", started + 180_000),
             StrengthSetLog(3, 2, 12, "strength_tuck_l_sit", 1, 15, "Corength tall", started + 900_000),
-            StrengthSetLog(4, 2, 14, "strength_tuck_l_sit", 2, 18, "Corength tall", started + 1_020_000)
+            StrengthSetLog(4, 2, 14, "strength_tuck_l_sit", 2, 18, "Corength tall", started + 1_020_000),
+            StrengthSetLog(5, 2, 16, "strength_suitcase_carry", 1, 25, "25 lb", started + 1_140_000)
         )
 
         val report = historyExport(emptyList(), now, listOf(session), logs)
 
         assertTrue(report.contains("  single_leg_rdl @ Light support: 8,8 /side"))
         assertTrue(report.contains("  tuck_l_sit @ Corength tall: 15,18 s"))
+        assertTrue(report.contains("  suitcase_carry @ 25 lb: 25 s/side"))
     }
 
     @Test

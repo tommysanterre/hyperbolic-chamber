@@ -60,7 +60,7 @@ All roles are defined explicitly for both **Daylight Chamber (Light)** and **Nig
 
 - `kiGold` / `kiGoldContainer` / `onKiGoldContainer`: earned mastery accents across light & dark themes.
 - `readySurface` / `onReadySurface`: `#DCF2E4` / `#0F4026` (light) and `#143324` / `#8EE2B2` (dark) for the completed rest timer state.
-- All 42 `movement_*.webp` Saiyan illustrations ship as crisp, aura-free transparent RGBA WebP assets so figures sit natively on `surfaceContainerLow` in both Light and Dark themes with zero rectangular cutout seams or murky dark-mode halo fringing.
+- All 52 `movement_*.webp` Saiyan illustrations ship as crisp, aura-free transparent RGBA WebP assets so figures sit natively on `surfaceContainerLow` in both Light and Dark themes with zero rectangular cutout seams or murky dark-mode halo fringing.
 
 ---
 

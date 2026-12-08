@@ -81,7 +81,7 @@ data class StrengthTemplate(
 
 /**
  * Active 2x30-minute full-body strength program (owned gear only),
- * mirroring docs/training-plan.md.
+ * mirroring docs/athletes/tommy/training-plan.md.
  */
 object StrengthCatalog {
     const val STRENGTH_A_ID = "strength_a"
@@ -90,10 +90,17 @@ object StrengthCatalog {
     /** Timestamp of the 2026-12-02 Strength A coaching review. */
     private val PLAN_2026_12_02_MS: Long = Instant.parse("2026-12-03T02:45:00Z").toEpochMilli()
 
+    /** Timestamp of the 2026-12-08 REP x PEPIN 85 lb dumbbell program activation. */
+    private val PLAN_2026_12_08_MS: Long = Instant.parse("2026-12-08T12:00:00Z").toEpochMilli()
+
+    /** REP x PEPIN FAST Series balanced 10–85 lb load ladder in 5 lb increments. */
+    private fun dumbbellLoadSettings(unitSuffix: String): List<String> =
+        (10..85 step 5).map { pounds -> "$pounds $unitSuffix" }
+
     val strengthA = StrengthTemplate(
         id = STRENGTH_A_ID,
         name = "Strength A",
-        subtitle = "Squat · Push · Row · Hinge · Posture · Core",
+        subtitle = "Squat · Push · Row · Hinge · Posture · Carry",
         warmupItems = listOf(
             StrengthGuideItem(
                 title = "Arm circles",
@@ -125,24 +132,25 @@ object StrengthCatalog {
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
-                detail = "Tempo Bodyweight Squat + Incline Push-ups (preview below)"
+                detail = "Light Goblet Squat + easy Incline Push-ups (preview below)"
             )
         ),
         pairs = listOf(
             SupersetPair(
                 label = "Pair A",
                 first = StrengthExercise(
-                    id = "strength_tempo_squat",
+                    id = "strength_goblet_squat",
                     slotLabel = "A1",
-                    name = "Tempo Bodyweight Squat",
+                    name = "Goblet Squat",
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Lower for a controlled 3 seconds to pain-free depth, then stand smoothly.",
-                    formCue = "Keep your whole foot planted and track your knees over your toes.",
-                    artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj),
+                    description = "Hold one REP × PÉPIN dumbbell vertically against your upper chest with elbows tucked down. Lower for a controlled 2–3 seconds to comfortable, pain-free depth with a tall torso, then drive smoothly through your whole foot. Stop with 1–2 clean reps in reserve.",
+                    formCue = "Hold the dumbbell tight to your chest, keep your whole foot planted, and track your knees over your toes.",
+                    artwork = MovementArtwork(R.drawable.movement_goblet_squat, R.drawable.movement_goblet_squat_ssj),
                     amounts = (5..15).toList(),
-                    settings = listOf("3s lower", "3s lower + pause")
+                    settings = dumbbellLoadSettings("lb"),
+                    plannedSetting = PlannedSetting("20 lb", PLAN_2026_12_08_MS)
                 ),
                 second = StrengthExercise(
                     id = "strength_incline_pushups",
@@ -181,11 +189,11 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Lie on your back with heels planted and toes up. Drive through your heels to lift hips into a straight line without arching your lower back; walk heels farther out or move to single-leg to progress.",
+                    description = "Lie on your back with heels planted and toes up. Drive through your heels to lift hips into a straight line without arching your lower back; walk heels farther out, move to single-leg, or rest a padded dumbbell across your hips to progress.",
                     formCue = "Dig your heels in and stop lifting when your hips line up with your shoulders and knees.",
                     artwork = MovementArtwork(R.drawable.movement_heel_dig_bridges, R.drawable.movement_heel_dig_bridges_ssj),
                     amounts = (5..15).toList(),
-                    settings = listOf("Heels close", "Heels mid", "Heels far", "Single-leg"),
+                    settings = listOf("Heels close", "Heels mid", "Heels far", "Single-leg", "DB bridge"),
                     plannedSetting = PlannedSetting("Heels mid", PLAN_2026_12_02_MS)
                 )
             ),
@@ -205,25 +213,25 @@ object StrengthCatalog {
                     settings = listOf("Red (wide)", "Red (medium)", "Red (narrow)")
                 ),
                 second = StrengthExercise(
-                    id = "strength_ab_wheel_rollouts",
+                    id = "strength_suitcase_carry",
                     slotLabel = "C2",
-                    name = "Kneeling Ab Wheel Rollouts",
-                    target = "3 × 5–8",
-                    targetTop = 8,
-                    unit = UnitType.REPS,
-                    description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward with full control and zero lower-back sag; swap to Bear Plank Hold if low back feels stressed.",
-                    formCue = "Turn around before your lower back starts to arch.",
-                    artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
-                    amounts = (3..12).toList(),
-                    settings = listOf("Short range", "Medium range", "Full range"),
-                    plannedSetting = PlannedSetting("Full range", PLAN_2026_12_02_MS)
+                    name = "DB Suitcase Carry",
+                    target = "3 × 20–30s / side",
+                    targetTop = 30,
+                    unit = UnitType.SECONDS_PER_SIDE,
+                    description = "Hold one REP × PÉPIN dumbbell at your side like a heavy suitcase. Stack your ribs over your pelvis, brace your core, and walk smoothly (or march slowly in place) without leaning sideways. Switch hands and match the time on the other side to complete one set.",
+                    formCue = "Stand tall with level shoulders and walk smoothly without leaning away from the weight.",
+                    artwork = MovementArtwork(R.drawable.movement_suitcase_carry, R.drawable.movement_suitcase_carry_ssj),
+                    amounts = listOf(15, 20, 25, 30, 35, 40, 45),
+                    settings = dumbbellLoadSettings("lb"),
+                    plannedSetting = PlannedSetting("25 lb", PLAN_2026_12_08_MS)
                 )
             )
         ),
         cooldownItems = listOf(
             StrengthGuideItem(
-                title = "20–30s relaxed Dead hang",
-                instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders, spine, and grip.",
+                title = "5–8s relaxed Dead hang",
+                instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders and spine. Step down with grip left.",
                 artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
             )
         )
@@ -232,7 +240,7 @@ object StrengthCatalog {
     val strengthB = StrengthTemplate(
         id = STRENGTH_B_ID,
         name = "Strength B",
-        subtitle = "Hinge · Stability · Chin-ups · Lunge · Core",
+        subtitle = "Hinge · Press · Chin-ups · Lunge · Core",
         warmupItems = listOf(
             StrengthGuideItem(
                 title = "Light hip hinges",
@@ -253,45 +261,39 @@ object StrengthCatalog {
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
-                detail = "Supported Single-Leg RDL + Bear Plank Shoulder Taps (preview below)"
+                detail = "Light Dumbbell RDL + light Neutral-Grip DB Overhead Press (preview below)"
             )
         ),
         pairs = listOf(
             SupersetPair(
                 label = "Pair A",
                 first = StrengthExercise(
-                    id = "strength_single_leg_rdl",
+                    id = "strength_dumbbell_rdl",
                     slotLabel = "A1",
-                    name = "Supported Single-Leg RDL",
-                    target = "3 × 6–10 / side",
-                    targetTop = 10,
-                    unit = UnitType.REPS_PER_SIDE,
-                    description = "One hand lightly on a sturdy support, soft standing knee, hips level, long flat back. Hinge hips backward smoothly, then drive through the standing heel to return.",
-                    formCue = "Reach your hips back with a soft standing knee and keep both hip bones facing the floor.",
-                    artwork = MovementArtwork(
-                        R.drawable.movement_single_leg_rdl,
-                        R.drawable.movement_single_leg_rdl_ssj,
-                        splitNumerator = 11,
-                        splitDenominator = 24
-                    ),
-                    amounts = (4..12).toList(),
-                    settings = listOf("Light support", "Fingertip support", "Free balance")
+                    name = "Dumbbell RDL",
+                    target = "3 × 8–12",
+                    targetTop = 12,
+                    unit = UnitType.REPS,
+                    description = "Hold a REP × PÉPIN dumbbell in each hand close to your thighs with soft knees and shoulders set back. Push your hips straight backward with a long, flat spine until you feel a clean hamstring stretch around mid-shin, then drive your hips through to stand tall.",
+                    formCue = "Keep the dumbbells close to your thighs, hinge your hips back with a long flat spine, and stop at a clean hamstring stretch.",
+                    artwork = MovementArtwork(R.drawable.movement_dumbbell_rdl, R.drawable.movement_dumbbell_rdl_ssj),
+                    amounts = (5..15).toList(),
+                    settings = dumbbellLoadSettings("lb/hand"),
+                    plannedSetting = PlannedSetting("20 lb/hand", PLAN_2026_12_08_MS)
                 ),
                 second = StrengthExercise(
-                    id = "strength_bear_plank_taps",
+                    id = "strength_db_overhead_press",
                     slotLabel = "A2",
-                    name = "Bear Plank Shoulder Taps",
-                    target = "3 × 6–10 / side",
-                    targetTop = 10,
-                    unit = UnitType.REPS_PER_SIDE,
-                    description = "Set your hands on the floor or Bitor parallettes and hover your knees 2–3 cm under your hips. Put your hand back down after each tap. Stop if you feel knee pain.",
-                    formCue = "Alternate hands and keep your hips still as you tap the opposite shoulder.",
-                    artwork = MovementArtwork(
-                        R.drawable.movement_bear_plank_shoulder_taps,
-                        R.drawable.movement_bear_plank_shoulder_taps_ssj
-                    ),
-                    amounts = (4..12).toList(),
-                    settings = listOf("Floor", "Bitor parallettes")
+                    name = "Neutral-Grip DB Overhead Press",
+                    target = "3 × 8–12",
+                    targetTop = 12,
+                    unit = UnitType.REPS,
+                    description = "Hold two REP × PÉPIN dumbbells at shoulder height with palms facing each other, standing tall (or half-kneeling on a foam knee pad if knees feel comfortable). Brace your glutes and ribs, press smoothly overhead without arching your lower back, and lower with control. Progress in 5 lb steps once 3 × 12 feels clean.",
+                    formCue = "Keep palms facing each other, ribs tucked down, and press straight overhead without arching your lower back.",
+                    artwork = MovementArtwork(R.drawable.movement_db_overhead_press, R.drawable.movement_db_overhead_press_ssj),
+                    amounts = (5..15).toList(),
+                    settings = dumbbellLoadSettings("lb/hand"),
+                    plannedSetting = PlannedSetting("15 lb/hand", PLAN_2026_12_08_MS)
                 )
             ),
             SupersetPair(
@@ -303,8 +305,8 @@ object StrengthCatalog {
                     target = "3 × 4–8",
                     targetTop = 8,
                     unit = UnitType.REPS,
-                    description = "Loop GoZone Orange over the pull-up bar and stack Red if needed. Keep band placement consistent across sets. Pull your chin over the bar and lower for 2–3 seconds.",
-                    formCue = "Face your palms toward you and pull your elbows down without swinging.",
+                    description = "Loop GoZone Orange over the pull-up bar and stack Red if needed. Use consistent foot placement and palms-facing-you grip across sets. Pull your chin over the bar and lower for 2–3 seconds.",
+                    formCue = "Face your palms toward you, keep foot placement consistent, and pull your elbows down without swinging.",
                     artwork = MovementArtwork(
                         R.drawable.movement_band_assisted_chinups,
                         R.drawable.movement_band_assisted_chinups_ssj
@@ -315,15 +317,16 @@ object StrengthCatalog {
                 second = StrengthExercise(
                     id = "strength_reverse_lunges",
                     slotLabel = "B2",
-                    name = "Bodyweight Reverse Lunges",
+                    name = "DB Reverse Lunges",
                     target = "3 × 6–10 / side",
                     targetTop = 10,
                     unit = UnitType.REPS_PER_SIDE,
-                    description = "Step backward with an upright torso and use a comfortable depth. Use light hand support if you wobble. Count 6–10 reps on each side as one set.",
-                    formCue = "Keep your feet on two hip-width tracks and push through your front foot to stand.",
-                    artwork = MovementArtwork(R.drawable.movement_reverse_lunges, R.drawable.movement_reverse_lunges_ssj),
+                    description = "Step backward on two hip-width tracks with an upright torso and tap the foam knee pad lightly. Hold Bodyweight (with light hand support if needed) until balance feels solid, then add dumbbells in a suitcase hold. Count 6–10 reps on each side as one set.",
+                    formCue = "Step back on two hip-width tracks, push through your front foot, and stop with 1–2 clean reps left.",
+                    artwork = MovementArtwork(R.drawable.movement_db_reverse_lunges, R.drawable.movement_db_reverse_lunges_ssj),
                     amounts = (4..12).toList(),
-                    settings = listOf("Bodyweight", "3s lower")
+                    settings = listOf("Bodyweight") + dumbbellLoadSettings("lb/hand"),
+                    plannedSetting = PlannedSetting("Bodyweight", PLAN_2026_12_08_MS)
                 )
             ),
             SupersetPair(
@@ -342,24 +345,25 @@ object StrengthCatalog {
                     settings = listOf("Corength tall", "Bitor low")
                 ),
                 second = StrengthExercise(
-                    id = "strength_bear_plank_hold",
+                    id = "strength_ab_wheel_rollouts",
                     slotLabel = "C2",
-                    name = "Bear Plank Hold",
-                    target = "3 × 15–25s",
-                    targetTop = 25,
-                    unit = UnitType.SECONDS,
-                    description = "Use the floor or Bitor parallettes for a neutral wrist position. The low handles slightly elevate your hands. Stop if you feel knee pain.",
-                    formCue = "Hover your knees just off the floor, keep your back level, and breathe steadily.",
-                    artwork = MovementArtwork(R.drawable.movement_bear_plank, R.drawable.movement_bear_plank_ssj),
-                    amounts = listOf(10, 15, 20, 25, 30),
-                    settings = listOf("Floor", "Bitor parallettes")
+                    name = "Kneeling Ab Wheel Rollouts",
+                    target = "3 × 5–8",
+                    targetTop = 8,
+                    unit = UnitType.REPS,
+                    description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward with full control and zero lower-back sag; stop or skip if knees or lower back feel irritated.",
+                    formCue = "Tuck your ribs, brace your glutes, and turn around before your lower back starts to arch.",
+                    artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
+                    amounts = (3..12).toList(),
+                    settings = listOf("Short range", "Medium range", "Full range"),
+                    plannedSetting = PlannedSetting("Full range", PLAN_2026_12_02_MS)
                 )
             )
         ),
         cooldownItems = listOf(
             StrengthGuideItem(
-                title = "20–30s relaxed Dead hang",
-                instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders, spine, and grip.",
+                title = "5–8s relaxed Dead hang",
+                instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders and spine. Step down with grip left.",
                 artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
             ),
             StrengthGuideItem(
@@ -376,6 +380,14 @@ object StrengthCatalog {
     private val templateById: Map<String, StrengthTemplate> = templates.associateBy { it.id }
     private val exerciseById: Map<String, StrengthExercise> =
         templates.flatMap { it.exercises }.associateBy { it.id }
+
+    /** Preserves accurate unit formatting in history exports for retired bodyweight Strength exercises. */
+    private val retiredExerciseUnits: Map<String, UnitType> = mapOf(
+        "strength_tempo_squat" to UnitType.REPS,
+        "strength_single_leg_rdl" to UnitType.REPS_PER_SIDE,
+        "strength_bear_plank_taps" to UnitType.REPS_PER_SIDE,
+        "strength_bear_plank_hold" to UnitType.SECONDS
+    )
 
     init {
         check(templateById.size == templates.size) { "Duplicate strength template ID" }
@@ -399,4 +411,8 @@ object StrengthCatalog {
     fun templateForId(id: String): StrengthTemplate? = templateById[id]
 
     fun exerciseForId(id: String): StrengthExercise? = exerciseById[id]
+
+    fun unitForId(id: String): UnitType? = exerciseById[id]?.unit ?: retiredExerciseUnits[id]
+
+    fun isKnownExerciseId(id: String): Boolean = id in exerciseById || id in retiredExerciseUnits
 }
