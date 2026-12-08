@@ -325,4 +325,77 @@ object AppIcons {
             }
         }
     }
+
+    val Close: ImageVector by lazy {
+        strokeIcon("Close") {
+            strokePath {
+                moveTo(6f, 6f)
+                lineTo(18f, 18f)
+                moveTo(18f, 6f)
+                lineTo(6f, 18f)
+            }
+        }
+    }
+
+    val Sync: ImageVector by lazy {
+        strokeIcon("Sync") {
+            strokePath {
+                moveTo(20f, 11f)
+                arcTo(8f, 8f, 0f, false, false, 6.2f, 6.2f)
+                lineTo(4f, 8.5f)
+            }
+            strokePath {
+                moveTo(4f, 4.5f)
+                verticalLineTo(8.5f)
+                horizontalLineTo(8f)
+            }
+            strokePath {
+                moveTo(4f, 13f)
+                arcTo(8f, 8f, 0f, false, false, 17.8f, 17.8f)
+                lineTo(20f, 15.5f)
+            }
+            strokePath {
+                moveTo(20f, 19.5f)
+                verticalLineTo(15.5f)
+                horizontalLineTo(16f)
+            }
+        }
+    }
+
+    val CloudCheck: ImageVector by lazy {
+        strokeIcon("CloudCheck") {
+            strokePath {
+                moveTo(7.5f, 18.5f)
+                horizontalLineTo(17.2f)
+                arcTo(3.8f, 3.8f, 0f, false, false, 17.7f, 11f)
+                arcTo(5.5f, 5.5f, 0f, false, false, 7.1f, 9.6f)
+                arcTo(4.2f, 4.2f, 0f, false, false, 7.5f, 18.5f)
+                close()
+            }
+            strokePath {
+                moveTo(9.8f, 13.8f)
+                lineTo(11.4f, 15.4f)
+                lineTo(14.8f, 12f)
+            }
+        }
+    }
+
+    val CloudOff: ImageVector by lazy {
+        strokeIcon("CloudOff") {
+            strokePath {
+                moveTo(9.4f, 7.4f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 17.7f, 11f)
+                arcTo(3.8f, 3.8f, 0f, false, true, 19.8f, 17.2f)
+            }
+            strokePath {
+                moveTo(15.5f, 18.5f)
+                horizontalLineTo(7.5f)
+                arcTo(4.2f, 4.2f, 0f, false, true, 6.2f, 10.3f)
+            }
+            strokePath {
+                moveTo(3.5f, 3.5f)
+                lineTo(20.5f, 20.5f)
+            }
+        }
+    }
 }

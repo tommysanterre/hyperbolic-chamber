@@ -149,4 +149,55 @@ class ArchiveConnectionTest {
         )
         assertEquals(emptyList<ArchiveWorkout>(), planArchiveUploads(emptyList(), withdrawnState))
     }
+
+    @Test
+    fun `validate returns field-specific errors for invalid address and token`() {
+        val existing = ArchiveConnection("https://workouts.home.delkai.com", token)
+
+        val httpInvalid = ArchiveConnection.validate("http://workouts.home.delkai.com", "short")
+            as ArchiveConnectionValidation.Invalid
+        assertTrue(httpInvalid.addressError!!.contains("https://"))
+        assertTrue(httpInvalid.tokenError!!.contains("32–128"))
+
+        val pathInvalid = ArchiveConnection.validate("https://workouts.home.delkai.com/v1", "bad token!")
+            as ArchiveConnectionValidation.Invalid
+        assertTrue(pathInvalid.addressError!!.contains("origin only"))
+        assertTrue(pathInvalid.tokenError!!.contains("letters, numbers"))
+
+        val userInfoInvalid = ArchiveConnection.validate("https://user@workouts.home.delkai.com", token)
+            as ArchiveConnectionValidation.Invalid
+        assertTrue(userInfoInvalid.addressError!!.contains("username"))
+        assertNull(userInfoInvalid.tokenError)
+
+        val changedOriginNeedsToken = ArchiveConnection.validate(
+            origin = "https://other.home.delkai.com",
+            token = "",
+            existing = existing
+        ) as ArchiveConnectionValidation.Invalid
+        assertNull(changedOriginNeedsToken.addressError)
+        assertTrue(changedOriginNeedsToken.tokenError!!.contains("new address"))
+
+        val sameOriginKeepsToken = ArchiveConnection.validate(
+            origin = "  https://WORKOUTS.home.delkai.com/  ",
+            token = "   ",
+            existing = existing
+        ) as ArchiveConnectionValidation.Valid
+        assertEquals(existing, sameOriginKeepsToken.connection)
+    }
+
+    @Test
+    fun `formatArchiveSyncedStatus distinguishes same day and previous day`() {
+        val synced = ZonedDateTime.of(2026, 12, 7, 15, 42, 5, 0, toronto).toInstant().toEpochMilli()
+        val sameDayNow = ZonedDateTime.of(2026, 12, 7, 18, 0, 0, 0, toronto).toInstant().toEpochMilli()
+        val nextDayNow = ZonedDateTime.of(2026, 12, 8, 9, 0, 0, 0, toronto).toInstant().toEpochMilli()
+
+        assertEquals(
+            "Synced today at 3:42:05 PM",
+            formatArchiveSyncedStatus(synced, sameDayNow, toronto)
+        )
+        assertEquals(
+            "Synced Dec 7, 3:42:05 PM",
+            formatArchiveSyncedStatus(synced, nextDayNow, toronto)
+        )
+    }
 }

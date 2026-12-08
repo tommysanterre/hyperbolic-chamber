@@ -22,6 +22,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -30,21 +32,116 @@ import java.net.URI
 import java.security.MessageDigest
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLException
 
 private val ARCHIVE_ZONE: ZoneId = ZoneId.of("America/Toronto")
+private val TOKEN_CHAR_REGEX = Regex("[A-Za-z0-9_-]+")
+private val SYNC_TIME_SAME_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm:ss a", Locale.US)
+private val SYNC_TIME_OTHER_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm:ss a", Locale.US)
+
+internal sealed interface ArchiveConnectionValidation {
+    data class Valid(val connection: ArchiveConnection) : ArchiveConnectionValidation
+    data class Invalid(
+        val addressError: String? = null,
+        val tokenError: String? = null
+    ) : ArchiveConnectionValidation
+}
+
+internal enum class ArchiveSyncVisualState {
+    OFF,
+    PENDING,
+    SYNCED,
+    FAILED
+}
+
+internal data class ArchiveSyncSummary(
+    val visualState: ArchiveSyncVisualState,
+    val statusMessage: String,
+    val lastSyncedAtMs: Long?
+)
+
+internal fun formatArchiveSyncedStatus(
+    syncedAtMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
+    zone: ZoneId = ZoneId.systemDefault()
+): String {
+    val synced = Instant.ofEpochMilli(syncedAtMs).atZone(zone)
+    val now = Instant.ofEpochMilli(nowMs).atZone(zone)
+    return if (synced.toLocalDate() == now.toLocalDate()) {
+        "Synced today at ${synced.format(SYNC_TIME_SAME_DAY)}"
+    } else {
+        "Synced ${synced.format(SYNC_TIME_OTHER_DAY)}"
+    }
+}
 
 internal data class ArchiveConnection(val origin: String, val token: String) {
     companion object {
         fun parse(origin: String, token: String): ArchiveConnection? {
-            val uri = runCatching { URI(origin.trim()) }.getOrNull() ?: return null
-            if (!uri.scheme.equals("https", ignoreCase = true) || uri.host == null || uri.userInfo != null ||
-                uri.rawPath !in listOf("", "/") || uri.rawQuery != null || uri.rawFragment != null ||
-                (uri.port != -1 && uri.port !in 1..65535) || !token.matches(Regex("[A-Za-z0-9_-]{32,128}"))
-            ) return null
-            return ArchiveConnection("https://${uri.rawAuthority.lowercase()}", token)
+            if (token != token.trim()) return null
+            return (validate(origin, token) as? ArchiveConnectionValidation.Valid)?.connection
+        }
+
+        fun validate(
+            origin: String,
+            token: String,
+            existing: ArchiveConnection? = null
+        ): ArchiveConnectionValidation {
+            val trimmedOrigin = origin.trim()
+            val trimmedToken = token.trim()
+
+            var normalizedOrigin: String? = null
+            val addressError = if (trimmedOrigin.isEmpty()) {
+                "Enter the archive HTTPS address."
+            } else {
+                val uri = runCatching { URI(trimmedOrigin) }.getOrNull()
+                when {
+                    uri == null -> "Enter a valid URL like https://workouts.home.delkai.com."
+                    !uri.scheme.equals("https", ignoreCase = true) -> "Address must start with https://."
+                    uri.host == null -> "Enter a valid host name (e.g. https://workouts.home.delkai.com)."
+                    uri.userInfo != null -> "Remove any username or password from the address."
+                    uri.port != -1 && uri.port !in 1..65535 -> "Port must be between 1 and 65535."
+                    uri.rawPath !in listOf("", "/") || uri.rawQuery != null || uri.rawFragment != null ->
+                        "Use the origin only, without a path, query, or fragment."
+                    else -> {
+                        normalizedOrigin = "https://${uri.rawAuthority.lowercase()}"
+                        null
+                    }
+                }
+            }
+
+            var resolvedToken: String? = null
+            val tokenError = if (trimmedToken.isEmpty()) {
+                when {
+                    existing == null -> "Enter the upload token."
+                    normalizedOrigin != null && normalizedOrigin != existing.origin ->
+                        "Enter the upload token for this new address."
+                    else -> {
+                        resolvedToken = existing.token
+                        null
+                    }
+                }
+            } else {
+                when {
+                    !trimmedToken.matches(TOKEN_CHAR_REGEX) ->
+                        "Use only letters, numbers, hyphens (-), and underscores (_)."
+                    trimmedToken.length !in 32..128 ->
+                        "Token must be 32–128 characters (currently ${trimmedToken.length})."
+                    else -> {
+                        resolvedToken = trimmedToken
+                        null
+                    }
+                }
+            }
+
+            return if (addressError == null && tokenError == null && normalizedOrigin != null && resolvedToken != null) {
+                ArchiveConnectionValidation.Valid(ArchiveConnection(normalizedOrigin, resolvedToken))
+            } else {
+                ArchiveConnectionValidation.Invalid(addressError = addressError, tokenError = tokenError)
+            }
         }
     }
 }
@@ -199,6 +296,8 @@ internal object ArchiveSync {
     private const val STATUS = "status"
     private const val FAILED = "sync_failed"
     private const val FAILURE_PENDING = "failure_pending"
+    private const val PENDING = "sync_pending"
+    private const val LAST_SYNCED_AT = "last_synced_at"
 
     private fun configFile(context: Context) = AtomicFile(File(context.noBackupFilesDir, "workout-archive.json"))
 
@@ -207,7 +306,9 @@ internal object ArchiveSync {
         ArchiveConnection.parse(stored.getString("origin"), stored.getString("token"))
     }.getOrNull()
 
+    @Synchronized
     fun save(context: Context, connection: ArchiveConnection) {
+        val previousOrigin = connection(context)?.origin
         val file = configFile(context)
         val stream = file.startWrite()
         try {
@@ -218,18 +319,34 @@ internal object ArchiveSync {
             file.failWrite(stream)
             throw error
         }
-        status(context, "Waiting to sync")
+        markPending(context, clearLastSync = previousOrigin != connection.origin)
         schedule(context, ExistingWorkPolicy.REPLACE)
     }
 
+    @Synchronized
+    fun syncNow(context: Context): Boolean {
+        if (connection(context) == null) return false
+        markPending(context)
+        schedule(context, ExistingWorkPolicy.REPLACE)
+        return true
+    }
+
+    @Synchronized
     fun disable(context: Context) {
         configFile(context).delete()
-        status(context, "Workout sync is off")
+        preferences(context).edit {
+            putString(STATUS, "Workout sync is off")
+            remove(FAILED)
+            remove(FAILURE_PENDING)
+            remove(PENDING)
+            remove(LAST_SYNCED_AT)
+        }
         val manager = WorkManager.getInstance(context)
         manager.cancelUniqueWork(WORK_NOW)
         manager.cancelUniqueWork(WORK_RETRY)
     }
 
+    @Synchronized
     fun schedule(context: Context, policy: ExistingWorkPolicy) {
         if (connection(context) == null) return
         try {
@@ -250,13 +367,63 @@ internal object ArchiveSync {
     }
 
     private fun preferences(context: Context) = context.getSharedPreferences("workout_archive", Context.MODE_PRIVATE)
-    fun status(context: Context): String? = preferences(context).getString(STATUS, null)
-
     @Synchronized
-    fun status(context: Context, message: String) = preferences(context).edit {
-        putString(STATUS, message)
+    fun summary(context: Context): ArchiveSyncSummary {
+        val prefs = preferences(context)
+        if (connection(context) == null) {
+            return ArchiveSyncSummary(
+                visualState = ArchiveSyncVisualState.OFF,
+                statusMessage = "Workout sync is off",
+                lastSyncedAtMs = null
+            )
+        }
+        val failed = prefs.getBoolean(FAILED, false)
+        val pending = prefs.getBoolean(PENDING, false)
+        val lastSyncedAt = prefs.getLong(LAST_SYNCED_AT, -1L).takeIf { it > 0L }
+        val rawStatus = prefs.getString(STATUS, null)
+        val visualState = when {
+            failed -> ArchiveSyncVisualState.FAILED
+            pending -> ArchiveSyncVisualState.PENDING
+            lastSyncedAt != null || rawStatus == "Workout history synced" -> ArchiveSyncVisualState.SYNCED
+            else -> ArchiveSyncVisualState.PENDING
+        }
+        val message = when (visualState) {
+            ArchiveSyncVisualState.FAILED -> rawStatus ?: "Workout sync failed."
+            ArchiveSyncVisualState.PENDING -> rawStatus ?: "Waiting to sync"
+            ArchiveSyncVisualState.SYNCED ->
+                lastSyncedAt?.let { formatArchiveSyncedStatus(it) } ?: rawStatus ?: "Workout history synced"
+            ArchiveSyncVisualState.OFF -> "Workout sync is off"
+        }
+        return ArchiveSyncSummary(
+            visualState = visualState,
+            statusMessage = message,
+            lastSyncedAtMs = lastSyncedAt
+        )
+    }
+
+    fun summaryFlow(context: Context): Flow<ArchiveSyncSummary> =
+        statusChanges(context)
+            .map { summary(context) }
+            .flowOn(Dispatchers.IO)
+
+    private fun markPending(context: Context, clearLastSync: Boolean = false) = preferences(context).edit {
+        putString(STATUS, "Waiting to sync")
+        putBoolean(PENDING, true)
+        if (clearLastSync) remove(LAST_SYNCED_AT)
         remove(FAILED)
         remove(FAILURE_PENDING)
+    }
+
+    @Synchronized
+    fun markSyncedFor(context: Context, settings: ArchiveConnection, syncedAtMs: Long = System.currentTimeMillis()) {
+        if (connection(context) != settings) return
+        preferences(context).edit {
+            putString(STATUS, formatArchiveSyncedStatus(syncedAtMs))
+            putLong(LAST_SYNCED_AT, syncedAtMs)
+            remove(PENDING)
+            remove(FAILED)
+            remove(FAILURE_PENDING)
+        }
     }
 
     @Synchronized
@@ -265,6 +432,7 @@ internal object ArchiveSync {
         val firstFailure = !prefs.getBoolean(FAILED, false)
         prefs.edit {
             putString(STATUS, message)
+            remove(PENDING)
             if (firstFailure) {
                 putBoolean(FAILED, true)
                 putBoolean(FAILURE_PENDING, true)
@@ -275,7 +443,9 @@ internal object ArchiveSync {
     fun statusChanges(context: Context): Flow<Unit> = callbackFlow {
         val prefs = preferences(context)
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == STATUS || key == FAILURE_PENDING) trySend(Unit)
+            if (key == STATUS || key == FAILED || key == FAILURE_PENDING || key == PENDING || key == LAST_SYNCED_AT) {
+                trySend(Unit)
+            }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         trySend(Unit)
@@ -283,11 +453,12 @@ internal object ArchiveSync {
     }.conflate()
 
     @Synchronized
-    fun takeFailureNotice(context: Context): Boolean {
+    fun takeFailureMessage(context: Context): String? {
         val prefs = preferences(context)
-        if (!prefs.getBoolean(FAILURE_PENDING, false)) return false
+        if (!prefs.getBoolean(FAILURE_PENDING, false)) return null
+        val message = prefs.getString(STATUS, null) ?: "Workout sync failed."
         prefs.edit { remove(FAILURE_PENDING) }
-        return true
+        return message
     }
 
     @Synchronized
@@ -393,7 +564,8 @@ class ArchiveWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             }
         }
         if (rejected) return@withContext fail("The archive rejected one or more workouts.", Result.failure())
-        if (ArchiveSync.connection(context) == settings) ArchiveSync.status(context, "Workout history synced")
+        coroutineContext.ensureActive()
+        ArchiveSync.markSyncedFor(context, settings)
         Result.success()
     }
 

@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -23,6 +22,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,12 +41,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -82,18 +84,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 
@@ -117,15 +124,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mainViewModel = ViewModelProvider(this)[MainViewModel::class.java]
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                ArchiveSync.statusChanges(this@MainActivity).collect {
-                    if (ArchiveSync.takeFailureNotice(this@MainActivity)) {
-                        Toast.makeText(this@MainActivity, "Workout sync failed", Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-        }
         if (savedInstanceState == null) {
             handleInstallResultIntent(intent)
         }
@@ -329,6 +327,17 @@ fun HyperbolicApp(
     }
 
     val isDatabaseReady = databaseGate is DatabaseGateState.Ready
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val appContext = context.applicationContext
+    val syncSummary by remember(appContext) {
+        ArchiveSync.summaryFlow(appContext)
+    }.collectAsState(
+        initial = ArchiveSyncSummary(
+            visualState = ArchiveSyncVisualState.OFF,
+            statusMessage = "Workout sync is off",
+            lastSyncedAtMs = null
+        )
+    )
 
     LaunchedEffect(isDatabaseReady) {
         if (isDatabaseReady) {
@@ -344,25 +353,24 @@ fun HyperbolicApp(
         vm.consumeUpdateMessage()
     }
 
-    LaunchedEffect(isDatabaseReady, updateState) {
+    LaunchedEffect(appContext, lifecycleOwner, isDatabaseReady) {
         if (!isDatabaseReady) return@LaunchedEffect
-        val available = updateState as? AppUpdateUiState.Available ?: return@LaunchedEffect
-        val update = available.update
-        val result = snackbarHostState.showSnackbar(
-            message = "New version ${update.version} available",
-            actionLabel = if (update.canInstallInApp) "Update" else "View release",
-            withDismissAction = true,
-            duration = SnackbarDuration.Indefinite
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            if (update.canInstallInApp) {
-                vm.requestAppUpdate(update)
-            } else {
-                vm.dismissUpdatePrompt()
-                openReleasePage(update.releaseUrl)
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            ArchiveSync.statusChanges(appContext).collect {
+                val failureMessage = withContext(Dispatchers.IO) {
+                    ArchiveSync.takeFailureMessage(appContext)
+                } ?: return@collect
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val result = snackbarHostState.showSnackbar(
+                    message = failureMessage,
+                    actionLabel = "Open",
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Long
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    showArchiveSettings = true
+                }
             }
-        } else {
-            vm.dismissUpdatePrompt()
         }
     }
 
@@ -412,18 +420,44 @@ fun HyperbolicApp(
         }
     }
 
+    val availableUpdate = (updateState as? AppUpdateUiState.Available)?.update
+    val hasBottomFooter = selectedTab == AppTab.SNACKS ||
+        (selectedTab == AppTab.STRENGTH && state.activeStrength != null && !state.activeStrength!!.isReadyToFinish)
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavRail = maxWidth >= 600.dp
 
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            topBar = {
-                ChamberTopBar(
-                    subtitle = subtitle,
-                    superSaiyan = state.superSaiyanUnlocked && selectedTab == AppTab.STRENGTH,
-                    onArchiveSettings = { showArchiveSettings = true }
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.padding(bottom = if (hasBottomFooter) 64.dp else 0.dp)
                 )
+            },
+            topBar = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    ChamberTopBar(
+                        subtitle = subtitle,
+                        superSaiyan = state.superSaiyanUnlocked && selectedTab == AppTab.STRENGTH,
+                        syncSummary = syncSummary,
+                        onArchiveSettings = { showArchiveSettings = true }
+                    )
+                    if (availableUpdate != null) {
+                        UpdateAvailableBanner(
+                            update = availableUpdate,
+                            onAction = {
+                                if (availableUpdate.canInstallInApp) {
+                                    vm.requestAppUpdate(availableUpdate)
+                                } else {
+                                    vm.dismissUpdatePrompt()
+                                    openReleasePage(availableUpdate.releaseUrl)
+                                }
+                            },
+                            onDismiss = vm::dismissUpdatePrompt
+                        )
+                    }
+                }
             },
             bottomBar = {
                 if (!useNavRail) {
@@ -546,6 +580,7 @@ fun HyperbolicApp(
 private fun ChamberTopBar(
     subtitle: String,
     superSaiyan: Boolean,
+    syncSummary: ArchiveSyncSummary,
     onArchiveSettings: () -> Unit
 ) {
     val chamber = ChamberTheme.extended
@@ -595,12 +630,145 @@ private fun ChamberTopBar(
                         )
                     }
                 }
+                WorkoutSyncTopBarButton(
+                    summary = syncSummary,
+                    onClick = onArchiveSettings
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+@Composable
+private fun WorkoutSyncTopBarButton(
+    summary: ArchiveSyncSummary,
+    onClick: () -> Unit
+) {
+    val chamber = ChamberTheme.extended
+    val containerColor = when (summary.visualState) {
+        ArchiveSyncVisualState.SYNCED -> chamber.readySurface
+        ArchiveSyncVisualState.FAILED -> MaterialTheme.colorScheme.errorContainer
+        ArchiveSyncVisualState.PENDING -> MaterialTheme.colorScheme.primaryContainer
+        ArchiveSyncVisualState.OFF -> MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val contentColor = when (summary.visualState) {
+        ArchiveSyncVisualState.SYNCED -> chamber.onReadySurface
+        ArchiveSyncVisualState.FAILED -> MaterialTheme.colorScheme.onErrorContainer
+        ArchiveSyncVisualState.PENDING -> MaterialTheme.colorScheme.onPrimaryContainer
+        ArchiveSyncVisualState.OFF -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val borderColor = when (summary.visualState) {
+        ArchiveSyncVisualState.SYNCED -> chamber.onReadySurface.copy(alpha = 0.22f)
+        ArchiveSyncVisualState.FAILED -> MaterialTheme.colorScheme.error.copy(alpha = 0.35f)
+        ArchiveSyncVisualState.PENDING -> MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+        ArchiveSyncVisualState.OFF -> MaterialTheme.colorScheme.outlineVariant
+    }
+    val icon = when (summary.visualState) {
+        ArchiveSyncVisualState.SYNCED -> AppIcons.CloudCheck
+        ArchiveSyncVisualState.FAILED -> AppIcons.AlertTriangle
+        ArchiveSyncVisualState.PENDING -> AppIcons.Sync
+        ArchiveSyncVisualState.OFF -> AppIcons.CloudOff
+    }
+    val label = when (summary.visualState) {
+        ArchiveSyncVisualState.SYNCED -> "Synced"
+        ArchiveSyncVisualState.FAILED -> "Sync failed"
+        ArchiveSyncVisualState.PENDING -> "Sync pending"
+        ArchiveSyncVisualState.OFF -> "Workout sync"
+    }
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .clickable(role = Role.Button, onClickLabel = "Open sync settings", onClick = onClick)
+            .semantics {
+                contentDescription = "Workout sync"
+                stateDescription = summary.statusMessage
+            }
+            .padding(vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            color = containerColor,
+            shape = RoundedCornerShape(999.dp),
+            border = BorderStroke(1.dp, borderColor)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = label,
+                    modifier = Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.labelMedium,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateAvailableBanner(
+    update: AvailableUpdate,
+    onAction: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = AppIcons.Download,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "New version ${update.version} available",
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 TextButton(
-                    onClick = onArchiveSettings,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                    onClick = onAction,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Workout sync", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = if (update.canInstallInApp) "Update" else "View",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Close,
+                        contentDescription = "Dismiss update notice",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

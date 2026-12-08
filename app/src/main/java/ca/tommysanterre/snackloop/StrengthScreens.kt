@@ -1,7 +1,16 @@
 package ca.tommysanterre.snackloop
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,8 +53,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -357,9 +370,12 @@ private fun ActiveStrengthScreen(
         else -> {
             val step = active.currentStep ?: return
             val exercise = step.exercise
+            val context = LocalContext.current
+            val reduceMotion = remember(context) { isReduceMotionEnabled(context) }
             val scrollState = rememberScrollState()
             var submitting by remember(active.session.id, step.stepIndex) { mutableStateOf(false) }
             var showNoteDialog by rememberSaveable(active.session.id, step.stepIndex) { mutableStateOf(false) }
+            var showFormGuide by rememberSaveable(active.session.id, step.stepIndex) { mutableStateOf(false) }
             val initialSetting = remember(active.session.id, step.stepIndex, exercise.id) {
                 defaultSettingForExercise(exercise, active.logs, lastPerformance)
             }
@@ -394,8 +410,6 @@ private fun ActiveStrengthScreen(
             }
 
             val perf = lastPerformance[exercise.id]
-            val isHold = exercise.unit == UnitType.SECONDS
-            val isRepSet = exercise.unit == UnitType.REPS || exercise.unit == UnitType.REPS_PER_SIDE
             val chamber = ChamberTheme.extended
 
             Column(modifier = modifier.fillMaxSize()) {
@@ -424,7 +438,7 @@ private fun ActiveStrengthScreen(
                         .weight(1f)
                         .verticalScroll(scrollState)
                         .padding(horizontal = 20.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
@@ -438,9 +452,10 @@ private fun ActiveStrengthScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically
                         ) {
                             StatusPill(
                                 text = "Target  ${exercise.target}",
@@ -455,7 +470,7 @@ private fun ActiveStrengthScreen(
                                     text = "Last (${perf.setting}): $lastLine",
                                     style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
@@ -487,10 +502,6 @@ private fun ActiveStrengthScreen(
                                 }
                             }
                         }
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Form cues", style = MaterialTheme.typography.labelLarge)
                         Text(
                             text = exercise.formCue,
                             style = MaterialTheme.typography.bodyMedium,
@@ -498,7 +509,73 @@ private fun ActiveStrengthScreen(
                         )
                     }
 
-                    if (!isHold) MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(role = Role.Button) { showFormGuide = !showFormGuide }
+                            .semantics {
+                                stateDescription = if (showFormGuide) "Expanded" else "Collapsed"
+                                contentDescription = if (showFormGuide) {
+                                    "Hide form diagram and description for ${exercise.name}"
+                                } else {
+                                    "Show form diagram and description for ${exercise.name}"
+                                }
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            MovementThumbnail(
+                                name = exercise.name,
+                                artwork = exercise.artwork,
+                                superSaiyan = superSaiyan,
+                                size = 36.dp
+                            )
+                            Text(
+                                text = if (showFormGuide) "Hide form & description" else "Form & description",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                imageVector = if (showFormGuide) AppIcons.ChevronUp else AppIcons.ChevronDown,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = showFormGuide,
+                        enter = if (reduceMotion) EnterTransition.None
+                        else expandVertically(tween(180)) + fadeIn(tween(180)),
+                        exit = if (reduceMotion) ExitTransition.None
+                        else shrinkVertically(tween(140)) + fadeOut(tween(120))
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            MovementDiagram(
+                                name = exercise.name,
+                                artwork = exercise.artwork,
+                                superSaiyan = superSaiyan,
+                                cardHeight = 208.dp
+                            )
+                            Text(
+                                text = exercise.description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
 
                     if (exercise.settings.size > 1) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -526,21 +603,6 @@ private fun ActiveStrengthScreen(
                         }
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = exercise.description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        if (isRepSet) {
-                            Text(
-                                text = "Finish with 1–2 clean reps left in the tank.",
-                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-
                     key(active.session.id, step.stepIndex) {
                         MovementRecording(
                             exerciseId = exercise.id,
@@ -557,8 +619,6 @@ private fun ActiveStrengthScreen(
                             }
                         )
                     }
-
-                    if (isHold) MovementDiagram(exercise.name, exercise.artwork, superSaiyan)
 
                     Spacer(Modifier.height(8.dp))
                 }
