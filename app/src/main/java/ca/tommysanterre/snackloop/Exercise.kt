@@ -30,6 +30,7 @@ data class Exercise(
     val unit: UnitType,
     val description: String,
     val artwork: MovementArtwork,
+    val video: MovementVideo,
     val amounts: List<Int> = (5..30 step 5).toList()
 ) {
     fun recordingAmounts(): List<Int> = listOf(0) + amounts
@@ -68,6 +69,7 @@ object RoutineCatalog {
             unit = UnitType.SECONDS,
             description = "Hang from the bar with straight arms and let your shoulders settle comfortably without shrugging forcefully. Breathe steadily and step down well before your grip fails.",
             artwork = MovementArtwork(R.drawable.movement_dead_hang),
+            video = MovementVideo.DEAD_HANG,
             amounts = listOf(5, 10, 15, 20, 25, 30)
         ),
         Exercise(
@@ -77,6 +79,7 @@ object RoutineCatalog {
             unit = UnitType.SECONDS,
             description = "Sink into a comfortable deep squat with both feet planted and hold the bottom position while breathing steadily. Keep your chest upright and hold a light support if your heels lift.",
             artwork = MovementArtwork(R.drawable.movement_deep_squat),
+            video = MovementVideo.DEEP_SQUAT_HOLD,
             amounts = listOf(5, 10, 15, 20, 25, 30)
         ),
         Exercise(
@@ -86,6 +89,7 @@ object RoutineCatalog {
             unit = UnitType.REPS,
             description = "Stand tall holding a single strand of a light resistance band straight out at chest height with straight arms and shoulders relaxed down. Pull your hands wide until the band touches your chest, squeezing your shoulder blades together, then return slowly with control.",
             artwork = MovementArtwork(R.drawable.movement_band_pull_aparts),
+            video = MovementVideo.BAND_PULL_APARTS,
             amounts = (5..15).toList()
         ),
         Exercise(
@@ -95,6 +99,7 @@ object RoutineCatalog {
             unit = UnitType.REPS_PER_SIDE,
             description = "Sit with knees bent, feet flat and one hand planted behind you. Press through both feet and the supporting hand to lift your hips, gently turn your chest upward and reach your free arm overhead. Lower with control, then repeat on the other side. Use a comfortable, pain-free range.",
             artwork = MovementArtwork(R.drawable.movement_three_point_bridge),
+            video = MovementVideo.THREE_POINT_BRIDGE,
             amounts = (3..5).toList()
         ),
         Exercise(
@@ -104,6 +109,7 @@ object RoutineCatalog {
             unit = UnitType.REPS,
             description = "Grip the bar with palms facing away, about shoulder-width apart, and hang with straight elbows. Draw your shoulders smoothly down away from your ears to lift your body a few centimetres, pause briefly, then lower slowly without swinging. Keep these sets easy and well short of failure.",
             artwork = MovementArtwork(R.drawable.movement_scapular_pullups),
+            video = MovementVideo.SCAPULAR_PULL_UPS,
             amounts = (1..8).toList()
         ),
         Exercise(
@@ -113,6 +119,7 @@ object RoutineCatalog {
             unit = UnitType.REPS_PER_SIDE,
             description = "Start half-kneeling with your back knee on a foam pad. Gently tuck your pelvis and shift forward into a comfortable hip-flexor stretch for a breath, then rock your hips back while straightening your front leg (toes pulled up, long back) into a hamstring and calf stretch. Repeat slowly on each side.",
             artwork = MovementArtwork(R.drawable.movement_lunge_hamstring_rock_back),
+            video = MovementVideo.LUNGE_HAMSTRING_ROCK_BACK,
             amounts = (3..8).toList()
         ),
         Exercise(
@@ -122,6 +129,7 @@ object RoutineCatalog {
             unit = UnitType.REPS,
             description = "Sit tall on the floor with both knees bent around 90 degrees—front shin across in front of you and back shin out to the side. Place hands lightly behind you for support (or lift them as control improves) and smoothly rotate both knees over to the opposite side without slouching.",
             artwork = MovementArtwork(R.drawable.movement_hip_90_90_switches),
+            video = MovementVideo.HIP_SWITCHES,
             amounts = (4..10).toList()
         ),
         Exercise(
@@ -131,6 +139,7 @@ object RoutineCatalog {
             unit = UnitType.SECONDS,
             description = "Start on hands (or low parallettes for neutral wrists) and knees, wrists under shoulders and knees under hips. Tuck your toes, press the floor away, and hover your knees just a few centimetres with a level back. Breathe normally and stop well before form breaks.",
             artwork = MovementArtwork(R.drawable.movement_bear_plank),
+            video = MovementVideo.BEAR_PLANK_HOLD,
             amounts = (1..15).toList()
         )
     )

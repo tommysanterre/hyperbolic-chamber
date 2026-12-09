@@ -55,7 +55,7 @@ internal fun StrengthGuideItemRow(
     onToggle: () -> Unit
 ) {
     val artwork = item.artwork
-    val hasExpandableDetails = artwork != null || !item.instructions.isNullOrBlank()
+    val hasExpandableDetails = artwork != null || !item.instructions.isNullOrBlank() || item.video != null
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val rowModifier = if (hasExpandableDetails) {
             Modifier
@@ -131,6 +131,7 @@ internal fun StrengthGuideItemRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            item.video?.let { MovementVideoButton(it) }
         }
     }
 }
@@ -213,6 +214,7 @@ internal fun StrengthExercisePreviewRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            MovementVideoButton(exercise.video)
             if (onAddNote != null) {
                 OutlinedButton(
                     onClick = onAddNote,

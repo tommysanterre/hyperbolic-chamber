@@ -1136,11 +1136,14 @@ private fun ExerciseScreen(
 
                 if (!isHold) MovementDiagram(current, superSaiyan = false)
 
-                Text(
-                    text = current.description,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = current.description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    MovementVideoButton(current.video)
+                }
 
                 key(current.id) {
                     MovementRecording(

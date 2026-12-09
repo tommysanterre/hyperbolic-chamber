@@ -1,5 +1,6 @@
 package ca.tommysanterre.snackloop
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,12 +39,34 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+
+@Composable
+internal fun MovementVideoButton(video: MovementVideo) {
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    TextButton(
+        onClick = {
+            try {
+                uriHandler.openUri(video.url)
+            } catch (_: IllegalArgumentException) {
+                Toast.makeText(context, "Install YouTube or a browser to watch the demo.", Toast.LENGTH_SHORT).show()
+            }
+        },
+        modifier = Modifier.heightIn(min = 48.dp)
+    ) {
+        Icon(AppIcons.Play, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(8.dp))
+        Text("Watch on YouTube")
+    }
+}
 
 /**
  * Tonal limestone/slate section card with hairline border rather than stacked Material drop shadows.

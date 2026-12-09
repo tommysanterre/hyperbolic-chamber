@@ -206,6 +206,17 @@ object AppIcons {
         }
     }
 
+    val Play: ImageVector by lazy {
+        strokeIcon("Play") {
+            strokePath {
+                moveTo(7f, 4.5f)
+                lineTo(19f, 12f)
+                lineTo(7f, 19.5f)
+                close()
+            }
+        }
+    }
+
     val Watch: ImageVector by lazy {
         strokeIcon("Watch") {
             strokePath {

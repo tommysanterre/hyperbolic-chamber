@@ -1,0 +1,29 @@
+package ca.tommysanterre.snackloop
+
+enum class MovementVideo(private val youtubeId: String) {
+    DEAD_HANG("Nc-JGSZZMAQ"),
+    DEEP_SQUAT_HOLD("imEMXvKlf-E"),
+    BAND_PULL_APARTS("jq5Ojxrcxyw"),
+    THREE_POINT_BRIDGE("mHYnLwnKXkA"),
+    SCAPULAR_PULL_UPS("R7sqe83XsRY"),
+    LUNGE_HAMSTRING_ROCK_BACK("eZUi5HzaSSM"),
+    HIP_SWITCHES("CVVg8haOYlQ"),
+    BEAR_PLANK_HOLD("T5fl1TYukUY"),
+    ARM_CIRCLES("WhAnHGhga98"),
+    HIP_HINGE("e3bJ56AgCss"),
+    BODYWEIGHT_SQUAT("P-yaD24bUE8"),
+    HIP_FLEXOR_STRETCH("v8BltbKqSqI"),
+    GOBLET_SQUAT("2NoGqVYAY70"),
+    INCLINE_PUSH_UPS("Oy1AzohemMc"),
+    PARALLEL_BAR_ROWS("AgR9le1wO9I"),
+    HEEL_DIG_BRIDGES("5zFwQVgaCLk"),
+    SUITCASE_CARRY("rFLjpF3YeoE"),
+    DUMBBELL_RDL("EQ6n5JpFqzo"),
+    DUMBBELL_OVERHEAD_PRESS("EEUu22lEgTI"),
+    BAND_ASSISTED_CHIN_UPS("3yHCbQsYYCM"),
+    DUMBBELL_REVERSE_LUNGES("Lsen4vH1nm8"),
+    TUCK_L_SIT("KCEMgCjW3iU"),
+    AB_WHEEL_ROLLOUTS("2Uw8oDIF2AY");
+
+    val url: String get() = "https://www.youtube.com/watch?v=$youtubeId"
+}

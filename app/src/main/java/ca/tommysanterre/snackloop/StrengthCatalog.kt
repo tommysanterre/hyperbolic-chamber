@@ -16,7 +16,8 @@ data class StrengthGuideItem(
     val title: String,
     val detail: String? = null,
     val instructions: String? = null,
-    val artwork: MovementArtwork? = null
+    val artwork: MovementArtwork? = null,
+    val video: MovementVideo? = null
 )
 
 data class StrengthExercise(
@@ -29,6 +30,7 @@ data class StrengthExercise(
     val description: String,
     val formCue: String,
     val artwork: MovementArtwork,
+    val video: MovementVideo,
     val amounts: List<Int>,
     val settings: List<String>,
     val plannedSetting: PlannedSetting? = null
@@ -106,29 +108,34 @@ object StrengthCatalog {
                 title = "Arm circles",
                 detail = "10 forward + 10 backward",
                 instructions = "Stand tall with ribs tucked and shoulders relaxed down. Reach both arms out wide and trace smooth, controlled circles—10 forward, then 10 backward—gradually opening your range without shrugging.",
-                artwork = MovementArtwork(R.drawable.movement_arm_circles, R.drawable.movement_arm_circles_ssj)
+                artwork = MovementArtwork(R.drawable.movement_arm_circles, R.drawable.movement_arm_circles_ssj),
+                video = MovementVideo.ARM_CIRCLES
             ),
             StrengthGuideItem(
                 title = "Light hip hinges",
                 detail = "8–10 smooth reps",
                 instructions = "Stand hip-width with soft knees and hands at your hips. Push your hips smoothly backward while keeping shins nearly vertical and a long, flat back, then squeeze your glutes to stand tall.",
-                artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj)
+                artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj),
+                video = MovementVideo.HIP_HINGE
             ),
             StrengthGuideItem(
                 title = "5 easy bodyweight squats",
                 instructions = "Lower smoothly to comfortable, pain-free depth with your chest tall and knees tracking over your toes, then stand up easily to wake up your hips and knees.",
-                artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj)
+                artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj),
+                video = MovementVideo.BODYWEIGHT_SQUAT
             ),
             StrengthGuideItem(
                 title = "10 light band pull-aparts",
                 detail = "DYNASQUARE Red, single strand",
                 instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
-                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj)
+                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
+                video = MovementVideo.BAND_PULL_APARTS
             ),
             StrengthGuideItem(
                 title = "3–5 easy scapular pull-ups",
                 instructions = "Hang from the bar with straight arms, gently draw your shoulder blades down and back to lift your chest a couple of inches, pause briefly, and lower smoothly.",
-                artwork = MovementArtwork(R.drawable.movement_scapular_pullups, R.drawable.movement_scapular_pullups_ssj)
+                artwork = MovementArtwork(R.drawable.movement_scapular_pullups, R.drawable.movement_scapular_pullups_ssj),
+                video = MovementVideo.SCAPULAR_PULL_UPS
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
@@ -148,6 +155,7 @@ object StrengthCatalog {
                     description = "Hold one REP × PÉPIN dumbbell vertically against your upper chest with elbows tucked down. Lower for a controlled 2–3 seconds to comfortable, pain-free depth with a tall torso, then drive smoothly through your whole foot. Stop with 1–2 clean reps in reserve.",
                     formCue = "Hold the dumbbell tight to your chest, keep your whole foot planted, and track your knees over your toes.",
                     artwork = MovementArtwork(R.drawable.movement_goblet_squat, R.drawable.movement_goblet_squat_ssj),
+                    video = MovementVideo.GOBLET_SQUAT,
                     amounts = (5..15).toList(),
                     settings = dumbbellLoadSettings("lb"),
                     plannedSetting = PlannedSetting("20 lb", PLAN_2026_12_08_MS)
@@ -162,6 +170,7 @@ object StrengthCatalog {
                     description = "Hands on Corength bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower with control to chest-to-hand level without sinking too deep between the bars, and press back up.",
                     formCue = "Move your chest and hips together. Stop with your chest about level with your hands.",
                     artwork = MovementArtwork(R.drawable.movement_incline_pushups, R.drawable.movement_incline_pushups_ssj),
+                    video = MovementVideo.INCLINE_PUSH_UPS,
                     amounts = (4..15).toList(),
                     settings = listOf("93 cm", "86 cm", "79 cm", "72 cm", "Knee (Bitor)", "Full (Bitor)"),
                     plannedSetting = PlannedSetting("93 cm", PLAN_2026_12_02_MS)
@@ -179,6 +188,7 @@ object StrengthCatalog {
                     description = "One hand on each Corength bar with a neutral grip, body between bars. Pull your chest straight up without shrugging; progress from knees bent to straight legs on heels.",
                     formCue = "Keep your torso steady and drive your elbows back.",
                     artwork = MovementArtwork(R.drawable.movement_parallel_bar_rows, R.drawable.movement_parallel_bar_rows_ssj),
+                    video = MovementVideo.PARALLEL_BAR_ROWS,
                     amounts = (5..15).toList(),
                     settings = listOf("93 cm bent", "86 cm bent", "93 cm straight", "86 cm straight")
                 ),
@@ -192,6 +202,7 @@ object StrengthCatalog {
                     description = "Lie on your back with heels planted and toes up. Drive through your heels to lift hips into a straight line without arching your lower back; walk heels farther out, move to single-leg, or rest a padded dumbbell across your hips to progress.",
                     formCue = "Dig your heels in and stop lifting when your hips line up with your shoulders and knees.",
                     artwork = MovementArtwork(R.drawable.movement_heel_dig_bridges, R.drawable.movement_heel_dig_bridges_ssj),
+                    video = MovementVideo.HEEL_DIG_BRIDGES,
                     amounts = (5..15).toList(),
                     settings = listOf("Heels close", "Heels mid", "Heels far", "Single-leg", "DB bridge"),
                     plannedSetting = PlannedSetting("Heels mid", PLAN_2026_12_02_MS)
@@ -209,6 +220,7 @@ object StrengthCatalog {
                     description = "DYNASQUARE Red single strand held at chest height with straight arms, shoulders down and ribs tucked. Pull hands wide to your chest and return slowly.",
                     formCue = "Keep your ribs down and let the band return under control.",
                     artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
+                    video = MovementVideo.BAND_PULL_APARTS,
                     amounts = (8..18).toList(),
                     settings = listOf("Red (wide)", "Red (medium)", "Red (narrow)")
                 ),
@@ -222,6 +234,7 @@ object StrengthCatalog {
                     description = "Hold one REP × PÉPIN dumbbell at your side like a heavy suitcase. Stack your ribs over your pelvis, brace your core, and walk smoothly (or march slowly in place) without leaning sideways. Switch hands and match the time on the other side to complete one set.",
                     formCue = "Stand tall with level shoulders and walk smoothly without leaning away from the weight.",
                     artwork = MovementArtwork(R.drawable.movement_suitcase_carry, R.drawable.movement_suitcase_carry_ssj),
+                    video = MovementVideo.SUITCASE_CARRY,
                     amounts = listOf(15, 20, 25, 30, 35, 40, 45),
                     settings = dumbbellLoadSettings("lb"),
                     plannedSetting = PlannedSetting("25 lb", PLAN_2026_12_08_MS)
@@ -232,7 +245,8 @@ object StrengthCatalog {
             StrengthGuideItem(
                 title = "5–8s relaxed Dead hang",
                 instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders and spine. Step down with grip left.",
-                artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
+                artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj),
+                video = MovementVideo.DEAD_HANG
             )
         )
     )
@@ -246,18 +260,21 @@ object StrengthCatalog {
                 title = "Light hip hinges",
                 detail = "8–10 smooth reps",
                 instructions = "Stand hip-width with soft knees and hands at your hips. Push your hips smoothly backward while keeping shins nearly vertical and a long, flat back, then squeeze your glutes to stand tall.",
-                artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj)
+                artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj),
+                video = MovementVideo.HIP_HINGE
             ),
             StrengthGuideItem(
                 title = "10 light band pull-aparts",
                 detail = "DYNASQUARE Red, single strand",
                 instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
-                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj)
+                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
+                video = MovementVideo.BAND_PULL_APARTS
             ),
             StrengthGuideItem(
                 title = "5 easy bodyweight squats",
                 instructions = "Lower smoothly to comfortable, pain-free depth with your chest tall and knees tracking over your toes, then stand up easily to wake up your hips and knees.",
-                artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj)
+                artwork = MovementArtwork(R.drawable.movement_squats, R.drawable.movement_squats_ssj),
+                video = MovementVideo.BODYWEIGHT_SQUAT
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
@@ -277,6 +294,7 @@ object StrengthCatalog {
                     description = "Hold a REP × PÉPIN dumbbell in each hand close to your thighs with soft knees and shoulders set back. Push your hips straight backward with a long, flat spine until you feel a clean hamstring stretch around mid-shin, then drive your hips through to stand tall.",
                     formCue = "Keep the dumbbells close to your thighs, hinge your hips back with a long flat spine, and stop at a clean hamstring stretch.",
                     artwork = MovementArtwork(R.drawable.movement_dumbbell_rdl, R.drawable.movement_dumbbell_rdl_ssj),
+                    video = MovementVideo.DUMBBELL_RDL,
                     amounts = (5..15).toList(),
                     settings = dumbbellLoadSettings("lb/hand"),
                     plannedSetting = PlannedSetting("20 lb/hand", PLAN_2026_12_08_MS)
@@ -291,6 +309,7 @@ object StrengthCatalog {
                     description = "Hold two REP × PÉPIN dumbbells at shoulder height with palms facing each other, standing tall (or half-kneeling on a foam knee pad if knees feel comfortable). Brace your glutes and ribs, press smoothly overhead without arching your lower back, and lower with control. Progress in 5 lb steps once 3 × 12 feels clean.",
                     formCue = "Keep palms facing each other, ribs tucked down, and press straight overhead without arching your lower back.",
                     artwork = MovementArtwork(R.drawable.movement_db_overhead_press, R.drawable.movement_db_overhead_press_ssj),
+                    video = MovementVideo.DUMBBELL_OVERHEAD_PRESS,
                     amounts = (5..15).toList(),
                     settings = dumbbellLoadSettings("lb/hand"),
                     plannedSetting = PlannedSetting("15 lb/hand", PLAN_2026_12_08_MS)
@@ -311,6 +330,7 @@ object StrengthCatalog {
                         R.drawable.movement_band_assisted_chinups,
                         R.drawable.movement_band_assisted_chinups_ssj
                     ),
+                    video = MovementVideo.BAND_ASSISTED_CHIN_UPS,
                     amounts = (1..10).toList(),
                     settings = listOf("Orange + Red", "Orange", "Red", "Unassisted")
                 ),
@@ -324,6 +344,7 @@ object StrengthCatalog {
                     description = "Step backward on two hip-width tracks with an upright torso and tap the foam knee pad lightly. Hold Bodyweight (with light hand support if needed) until balance feels solid, then add dumbbells in a suitcase hold. Count 6–10 reps on each side as one set.",
                     formCue = "Step back on two hip-width tracks, push through your front foot, and stop with 1–2 clean reps left.",
                     artwork = MovementArtwork(R.drawable.movement_db_reverse_lunges, R.drawable.movement_db_reverse_lunges_ssj),
+                    video = MovementVideo.DUMBBELL_REVERSE_LUNGES,
                     amounts = (4..12).toList(),
                     settings = listOf("Bodyweight") + dumbbellLoadSettings("lb/hand"),
                     plannedSetting = PlannedSetting("Bodyweight", PLAN_2026_12_08_MS)
@@ -341,6 +362,7 @@ object StrengthCatalog {
                     description = "Tall Corength parallel bars with straight arms, shoulders depressed away from your ears, and knees tucked cleanly. Progress to low Bitor parallettes later.",
                     formCue = "Push the bars down, keep your elbows straight, and breathe while holding the tuck.",
                     artwork = MovementArtwork(R.drawable.movement_tuck_l_sit, R.drawable.movement_tuck_l_sit_ssj),
+                    video = MovementVideo.TUCK_L_SIT,
                     amounts = listOf(5, 8, 10, 12, 15, 18, 20, 25),
                     settings = listOf("Corength tall", "Bitor low")
                 ),
@@ -354,6 +376,7 @@ object StrengthCatalog {
                     description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward with full control and zero lower-back sag; stop or skip if knees or lower back feel irritated.",
                     formCue = "Tuck your ribs, brace your glutes, and turn around before your lower back starts to arch.",
                     artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
+                    video = MovementVideo.AB_WHEEL_ROLLOUTS,
                     amounts = (3..12).toList(),
                     settings = listOf("Short range", "Medium range", "Full range"),
                     plannedSetting = PlannedSetting("Full range", PLAN_2026_12_02_MS)
@@ -364,13 +387,15 @@ object StrengthCatalog {
             StrengthGuideItem(
                 title = "5–8s relaxed Dead hang",
                 instructions = "Grip the bar comfortably and let your body hang heavy while breathing slowly to decompress your shoulders and spine. Step down with grip left.",
-                artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj)
+                artwork = MovementArtwork(R.drawable.movement_dead_hang, R.drawable.movement_dead_hang_ssj),
+                video = MovementVideo.DEAD_HANG
             ),
             StrengthGuideItem(
                 title = "Brief hip-flexor stretch",
                 detail = "20–30s per side",
                 instructions = "Kneel with your back knee on a foam pad, gently tuck your tailbone, and shift forward slightly until you feel an easy stretch across the front of your back hip.",
-                artwork = MovementArtwork(R.drawable.movement_hip_flexor, R.drawable.movement_hip_flexor_ssj)
+                artwork = MovementArtwork(R.drawable.movement_hip_flexor, R.drawable.movement_hip_flexor_ssj),
+                video = MovementVideo.HIP_FLEXOR_STRETCH
             )
         )
     )

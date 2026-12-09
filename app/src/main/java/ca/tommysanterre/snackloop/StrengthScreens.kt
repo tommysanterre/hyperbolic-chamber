@@ -533,9 +533,9 @@ private fun ActiveStrengthScreen(
                             .semantics {
                                 stateDescription = if (showFormGuide) "Expanded" else "Collapsed"
                                 contentDescription = if (showFormGuide) {
-                                    "Hide form diagram and description for ${exercise.name}"
+                                    "Hide form guide for ${exercise.name}"
                                 } else {
-                                    "Show form diagram and description for ${exercise.name}"
+                                    "Show form guide for ${exercise.name}"
                                 }
                             }
                     ) {
@@ -587,6 +587,7 @@ private fun ActiveStrengthScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            MovementVideoButton(exercise.video)
                         }
                     }
 
