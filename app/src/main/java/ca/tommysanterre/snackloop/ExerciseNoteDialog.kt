@@ -58,7 +58,7 @@ fun ExerciseNoteDialog(
                 )
                 if (!settingLabel.isNullOrBlank()) {
                     Text(
-                        text = "Setup: $settingLabel",
+                        text = "Setup: ${settingLabel.strengthSettingLabel()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -95,7 +95,7 @@ fun ExerciseNoteDialog(
                             val dateLabel = workoutDate(
                                 Instant.ofEpochMilli(saved.createdAt).atZone(zone)
                             ).format(recentNoteDateFormatter)
-                            val meta = if (saved.setting.isNotBlank()) "$dateLabel · ${saved.setting}" else dateLabel
+                            val meta = if (saved.setting.isNotBlank()) "$dateLabel · ${saved.setting.strengthSettingLabel()}" else dateLabel
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainer,
                                 shape = MaterialTheme.shapes.small,

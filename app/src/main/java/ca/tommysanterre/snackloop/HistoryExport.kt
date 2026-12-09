@@ -79,11 +79,11 @@ internal fun historyExport(
                 if (entries.isNotEmpty()) {
                     val distinctSettings = entries.map { it.setting }.filter { it.isNotBlank() }.distinct()
                     val singleSetting = distinctSettings.singleOrNull().orEmpty()
-                    val settingPart = if (singleSetting.isNotBlank()) " @ ${singleSetting.clean()}" else ""
+                    val settingPart = if (singleSetting.isNotBlank()) " @ ${singleSetting.strengthSettingLabel().clean()}" else ""
                     val setsText = if (distinctSettings.size > 1) {
                         entries.joinToString(", ") { entry ->
                             val amt = if (entry.amount == 0) "skip" else entry.amount.toString()
-                            if (entry.setting.isNotBlank()) "$amt (${entry.setting.clean()})" else amt
+                            if (entry.setting.isNotBlank()) "$amt (${entry.setting.strengthSettingLabel().clean()})" else amt
                         }
                     } else {
                         entries.joinToString(",") { if (it.amount == 0) "skip" else it.amount.toString() }
@@ -93,7 +93,7 @@ internal fun historyExport(
                     appendLine("  $label$settingPart: $setsText$unitSuffix$notesPart")
                 } else {
                     exNotes.forEach { exNote ->
-                        val settingPart = if (exNote.setting.isNotBlank()) " @ ${exNote.setting.clean()}" else ""
+                        val settingPart = if (exNote.setting.isNotBlank()) " @ ${exNote.setting.strengthSettingLabel().clean()}" else ""
                         appendLine("  $label$settingPart | note: ${exNote.note.clean()}")
                     }
                 }
@@ -141,7 +141,7 @@ internal fun historyExport(
                     "${item.exerciseName.clean()} (${item.exerciseId.clean()})"
                 else -> item.exerciseId.clean()
             }
-            val settingPart = if (item.setting.isNotBlank()) " @ ${item.setting.clean()}" else ""
+            val settingPart = if (item.setting.isNotBlank()) " @ ${item.setting.strengthSettingLabel().clean()}" else ""
             appendLine("${item.createdAt.workoutDay()} ${item.createdAt.clockTime()} $label$settingPart: ${item.note.clean()}")
         }
     }
@@ -191,7 +191,7 @@ private fun formatInlineNotes(notes: List<ExerciseNote>, exerciseSetting: String
     if (notes.isEmpty()) return ""
     val formatted = notes.joinToString("; ") { note ->
         if (note.setting.isNotBlank() && note.setting != exerciseSetting) {
-            "(${note.setting.clean()}) ${note.note.clean()}"
+            "(${note.setting.strengthSettingLabel().clean()}) ${note.note.clean()}"
         } else {
             note.note.clean()
         }

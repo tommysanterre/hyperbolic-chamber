@@ -172,7 +172,7 @@ class HistoryExportTest {
     }
 
     @Test
-    fun `strength B preserves per-side and second unit suffixes`() {
+    fun `strength B formats units and shows generic labels for saved equipment settings`() {
         val started = now.minusMinutes(26).toInstant().toEpochMilli()
         val finished = now.toInstant().toEpochMilli()
         val session = StrengthSession(
@@ -192,7 +192,7 @@ class HistoryExportTest {
         val report = historyExport(emptyList(), now, listOf(session), logs)
 
         assertTrue(report.contains("  single_leg_rdl @ Light support: 8,8 /side"))
-        assertTrue(report.contains("  tuck_l_sit @ Corength tall: 15,18 s"))
+        assertTrue(report.contains("  tuck_l_sit @ Tall parallel bars: 15,18 s"))
         assertTrue(report.contains("  suitcase_carry @ 25 lb: 25 s/side"))
     }
 

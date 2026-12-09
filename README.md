@@ -57,9 +57,9 @@ Switch to the **Strength** tab to run the owned-gear **Strength A** and **Streng
 
 ## Cardio (1 × 30 min/week, Health Connect)
 
-Switch to the **Cardio** tab to track the 30-minute ProForm 765i treadmill Zone 2 sessions from [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md):
+Switch to the **Cardio** tab to track the 30-minute treadmill Zone 2 sessions from [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md):
 
-- **Zero-typing Health Connect sync:** Connects on-device to Android Health Connect (such as Samsung Galaxy Watch5 via Samsung Health) to automatically import cardio sessions (≥ 5 min) with duration, average/max BPM, distance, and calories. Importing does not trigger a Super Saiyan transformation splash.
+- **Zero-typing Health Connect sync:** Automatically imports cardio sessions (≥ 5 min) from Android Health Connect, including workouts synced by Samsung Health. Imports duration, average/max BPM, distance, and calories without triggering a Super Saiyan transformation splash.
 - **Optional treadmill details:** Tap **Add treadmill details** on any imported session to tag incline %, belt speed (`mph` or `km/h`), talk-test effort, or a short note without affecting future syncs.
 - **Manual fallback:** Log a session manually whenever you train without your watch.
 

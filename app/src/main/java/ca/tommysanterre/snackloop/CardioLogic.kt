@@ -136,7 +136,7 @@ fun formatBpmSummary(avgBpm: Int?, maxBpm: Int?): String? = when {
     else -> null
 }
 
-/** Formats optional ProForm / effort details into a single bullet-separated string. */
+/** Formats optional treadmill and effort details into a single bullet-separated string. */
 fun formatTreadmillDetails(session: CardioSession): String? {
     val parts = buildList {
         if (session.inclinePercent.isNotBlank()) add("${session.inclinePercent} incline")

@@ -307,9 +307,9 @@ internal fun WarmupCardScreen(
                 val perf = lastPerformance[exercise.id]
                 val planned = exercise.activePlannedSetting(perf)
                 val subtitle = if (planned == null && perf != null && perf.readyToProgress && perf.suggestedNextSetting != null) {
-                    "Setup: $setting · Ready → ${perf.suggestedNextSetting}"
+                    "Setup: ${setting.strengthSettingLabel()} · Ready → ${perf.suggestedNextSetting.strengthSettingLabel()}"
                 } else {
-                    "Setup: $setting"
+                    "Setup: ${setting.strengthSettingLabel()}"
                 }
                 val isExpanded = expandedPairAId == exercise.id
                 StrengthExercisePreviewRow(
@@ -426,7 +426,7 @@ internal fun CooldownFinishScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "$setting · $values",
+                            text = "${setting.strengthSettingLabel()} · $values",
                             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

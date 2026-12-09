@@ -250,15 +250,15 @@ private fun StrengthLauncherScreen(
                                 if (it == 0) "skip" else it.toString()
                             }
                             val hint = when {
-                                planned != null && planned != perf.setting -> " · Next → $planned"
-                                planned != null -> " · Hold at $planned"
+                                planned != null && planned != perf.setting -> " · Next → ${planned.strengthSettingLabel()}"
+                                planned != null -> " · Hold at ${planned.strengthSettingLabel()}"
                                 perf.readyToProgress && perf.suggestedNextSetting != null ->
-                                    " · Ready → ${perf.suggestedNextSetting}"
+                                    " · Ready → ${perf.suggestedNextSetting.strengthSettingLabel()}"
                                 else -> ""
                             }
-                            "Last (${perf.setting}): $repsSummary$hint"
+                            "Last (${perf.setting.strengthSettingLabel()}): $repsSummary$hint"
                         } else {
-                            "Setup: ${planned ?: exercise.defaultSetting}"
+                            "Setup: ${(planned ?: exercise.defaultSetting).strengthSettingLabel()}"
                         }
                         val highlightSubtitle = when {
                             planned != null -> planned != perf?.setting
@@ -470,7 +470,7 @@ private fun ActiveStrengthScreen(
                                     if (it == 0) "skip" else it.toString()
                                 }
                                 Text(
-                                    text = "Last (${perf.setting}): $lastLine",
+                                    text = "Last (${perf.setting.strengthSettingLabel()}): $lastLine",
                                     style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
@@ -490,7 +490,7 @@ private fun ActiveStrengthScreen(
                                     .clip(MaterialTheme.shapes.small)
                                     .clickable(role = Role.Button) { selectedSetting = suggestedNext }
                                     .semantics {
-                                        contentDescription = "Apply suggested progression $suggestedNext"
+                                        contentDescription = "Apply suggested progression ${suggestedNext.strengthSettingLabel()}"
                                     }
                             ) {
                                 Row(
@@ -508,7 +508,7 @@ private fun ActiveStrengthScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = "Hit top of range last session — tap for $suggestedNext",
+                                        text = "Hit top of range last session — tap for ${suggestedNext.strengthSettingLabel()}",
                                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                         color = chamber.onKiGoldContainer
                                     )
@@ -613,7 +613,7 @@ private fun ActiveStrengthScreen(
                                     FilterChip(
                                         selected = selectedSetting == setting,
                                         onClick = { selectedSetting = setting },
-                                        label = { Text(setting) },
+                                        label = { Text(setting.strengthSettingLabel()) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

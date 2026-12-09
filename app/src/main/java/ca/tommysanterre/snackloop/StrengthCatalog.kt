@@ -12,6 +12,15 @@ data class PlannedSetting(
     val effectiveAtMs: Long
 )
 
+// These legacy values are stored in workout history and used for progression.
+internal fun String.strengthSettingLabel(): String = when (this) {
+    "Knee (Bitor)" -> "Knee (low parallettes)"
+    "Full (Bitor)" -> "Full (low parallettes)"
+    "Corength tall" -> "Tall parallel bars"
+    "Bitor low" -> "Low parallettes"
+    else -> this
+}
+
 data class StrengthGuideItem(
     val title: String,
     val detail: String? = null,
@@ -92,10 +101,10 @@ object StrengthCatalog {
     /** Timestamp of the 2026-12-02 Strength A coaching review. */
     private val PLAN_2026_12_02_MS: Long = Instant.parse("2026-12-03T02:45:00Z").toEpochMilli()
 
-    /** Timestamp of the 2026-12-08 REP x PEPIN 85 lb dumbbell program activation. */
+    /** Timestamp of the 2026-12-08 adjustable dumbbell program activation. */
     private val PLAN_2026_12_08_MS: Long = Instant.parse("2026-12-08T12:00:00Z").toEpochMilli()
 
-    /** REP x PEPIN FAST Series balanced 10–85 lb load ladder in 5 lb increments. */
+    /** Balanced 10–85 lb dumbbell load ladder in 5 lb increments. */
     private fun dumbbellLoadSettings(unitSuffix: String): List<String> =
         (10..85 step 5).map { pounds -> "$pounds $unitSuffix" }
 
@@ -126,7 +135,7 @@ object StrengthCatalog {
             ),
             StrengthGuideItem(
                 title = "10 light band pull-aparts",
-                detail = "DYNASQUARE Red, single strand",
+                detail = "Red band, single strand",
                 instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
                 artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
                 video = MovementVideo.BAND_PULL_APARTS
@@ -152,7 +161,7 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hold one REP × PÉPIN dumbbell vertically against your upper chest with elbows tucked down. Lower for a controlled 2–3 seconds to comfortable, pain-free depth with a tall torso, then drive smoothly through your whole foot. Stop with 1–2 clean reps in reserve.",
+                    description = "Hold one dumbbell vertically against your upper chest with elbows tucked down. Lower for a controlled 2–3 seconds to comfortable, pain-free depth with a tall torso, then drive smoothly through your whole foot. Stop with 1–2 clean reps in reserve.",
                     formCue = "Hold the dumbbell tight to your chest, keep your whole foot planted, and track your knees over your toes.",
                     artwork = MovementArtwork(R.drawable.movement_goblet_squat, R.drawable.movement_goblet_squat_ssj),
                     video = MovementVideo.GOBLET_SQUAT,
@@ -167,7 +176,7 @@ object StrengthCatalog {
                     target = "3 × 6–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hands on Corength bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower with control to chest-to-hand level without sinking too deep between the bars, and press back up.",
+                    description = "Hands on the parallel bar (keep force vertical and braced on foam). Hold a straight plank from head to heels, lower with control to chest-to-hand level without sinking too deep between the bars, and press back up.",
                     formCue = "Move your chest and hips together. Stop with your chest about level with your hands.",
                     artwork = MovementArtwork(R.drawable.movement_incline_pushups, R.drawable.movement_incline_pushups_ssj),
                     video = MovementVideo.INCLINE_PUSH_UPS,
@@ -185,7 +194,7 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "One hand on each Corength bar with a neutral grip, body between bars. Pull your chest straight up without shrugging; progress from knees bent to straight legs on heels.",
+                    description = "One hand on each parallel bar with a neutral grip, body between bars. Pull your chest straight up without shrugging; progress from knees bent to straight legs on heels.",
                     formCue = "Keep your torso steady and drive your elbows back.",
                     artwork = MovementArtwork(R.drawable.movement_parallel_bar_rows, R.drawable.movement_parallel_bar_rows_ssj),
                     video = MovementVideo.PARALLEL_BAR_ROWS,
@@ -217,7 +226,7 @@ object StrengthCatalog {
                     target = "3 × 12–15",
                     targetTop = 15,
                     unit = UnitType.REPS,
-                    description = "DYNASQUARE Red single strand held at chest height with straight arms, shoulders down and ribs tucked. Pull hands wide to your chest and return slowly.",
+                    description = "Hold a single strand of the red band at chest height with straight arms, shoulders down and ribs tucked. Pull hands wide to your chest and return slowly.",
                     formCue = "Keep your ribs down and let the band return under control.",
                     artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
                     video = MovementVideo.BAND_PULL_APARTS,
@@ -231,7 +240,7 @@ object StrengthCatalog {
                     target = "3 × 20–30s / side",
                     targetTop = 30,
                     unit = UnitType.SECONDS_PER_SIDE,
-                    description = "Hold one REP × PÉPIN dumbbell at your side like a heavy suitcase. Stack your ribs over your pelvis, brace your core, and walk smoothly (or march slowly in place) without leaning sideways. Switch hands and match the time on the other side to complete one set.",
+                    description = "Hold one dumbbell at your side like a heavy suitcase. Stack your ribs over your pelvis, brace your core, and walk smoothly (or march slowly in place) without leaning sideways. Switch hands and match the time on the other side to complete one set.",
                     formCue = "Stand tall with level shoulders and walk smoothly without leaning away from the weight.",
                     artwork = MovementArtwork(R.drawable.movement_suitcase_carry, R.drawable.movement_suitcase_carry_ssj),
                     video = MovementVideo.SUITCASE_CARRY,
@@ -265,7 +274,7 @@ object StrengthCatalog {
             ),
             StrengthGuideItem(
                 title = "10 light band pull-aparts",
-                detail = "DYNASQUARE Red, single strand",
+                detail = "Red band, single strand",
                 instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
                 artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
                 video = MovementVideo.BAND_PULL_APARTS
@@ -291,7 +300,7 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hold a REP × PÉPIN dumbbell in each hand close to your thighs with soft knees and shoulders set back. Push your hips straight backward with a long, flat spine until you feel a clean hamstring stretch around mid-shin, then drive your hips through to stand tall.",
+                    description = "Hold a dumbbell in each hand close to your thighs with soft knees and shoulders set back. Push your hips straight backward with a long, flat spine until you feel a clean hamstring stretch around mid-shin, then drive your hips through to stand tall.",
                     formCue = "Keep the dumbbells close to your thighs, hinge your hips back with a long flat spine, and stop at a clean hamstring stretch.",
                     artwork = MovementArtwork(R.drawable.movement_dumbbell_rdl, R.drawable.movement_dumbbell_rdl_ssj),
                     video = MovementVideo.DUMBBELL_RDL,
@@ -306,7 +315,7 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hold two REP × PÉPIN dumbbells at shoulder height with palms facing each other, standing tall (or half-kneeling on a foam knee pad if knees feel comfortable). Brace your glutes and ribs, press smoothly overhead without arching your lower back, and lower with control. Progress in 5 lb steps once 3 × 12 feels clean.",
+                    description = "Hold two dumbbells at shoulder height with palms facing each other, standing tall (or half-kneeling on a foam knee pad if knees feel comfortable). Brace your glutes and ribs, press smoothly overhead without arching your lower back, and lower with control. Progress in 5 lb steps once 3 × 12 feels clean.",
                     formCue = "Keep palms facing each other, ribs tucked down, and press straight overhead without arching your lower back.",
                     artwork = MovementArtwork(R.drawable.movement_db_overhead_press, R.drawable.movement_db_overhead_press_ssj),
                     video = MovementVideo.DUMBBELL_OVERHEAD_PRESS,
@@ -324,7 +333,7 @@ object StrengthCatalog {
                     target = "3 × 4–8",
                     targetTop = 8,
                     unit = UnitType.REPS,
-                    description = "Loop GoZone Orange over the pull-up bar and stack Red if needed. Use consistent foot placement and palms-facing-you grip across sets. Pull your chin over the bar and lower for 2–3 seconds.",
+                    description = "Loop the orange band over the pull-up bar and add the red band if needed. Use consistent foot placement and palms-facing-you grip across sets. Pull your chin over the bar and lower for 2–3 seconds.",
                     formCue = "Face your palms toward you, keep foot placement consistent, and pull your elbows down without swinging.",
                     artwork = MovementArtwork(
                         R.drawable.movement_band_assisted_chinups,
@@ -359,7 +368,7 @@ object StrengthCatalog {
                     target = "3 × 10–20s",
                     targetTop = 20,
                     unit = UnitType.SECONDS,
-                    description = "Tall Corength parallel bars with straight arms, shoulders depressed away from your ears, and knees tucked cleanly. Progress to low Bitor parallettes later.",
+                    description = "Use the tall parallel bars with straight arms, shoulders down, and knees tucked. Progress to the low parallettes later.",
                     formCue = "Push the bars down, keep your elbows straight, and breathe while holding the tuck.",
                     artwork = MovementArtwork(R.drawable.movement_tuck_l_sit, R.drawable.movement_tuck_l_sit_ssj),
                     video = MovementVideo.TUCK_L_SIT,

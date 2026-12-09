@@ -105,7 +105,7 @@ fun CardioTabScreen(
             )
             Text(
                 text = if (state.cardioSessions.isEmpty()) {
-                    "1×/week Zone 2 incline walk on ProForm 765i, tracked automatically from your watch."
+                    "1×/week Zone 2 treadmill incline walk, tracked automatically from your watch."
                 } else {
                     val count = state.cardioSessions.size
                     val label = if (count == 1) "1 session logged" else "$count sessions logged"
@@ -148,7 +148,7 @@ fun CardioTabScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "ProForm 765i Zone 2 Protocol",
+                        text = "Treadmill Zone 2 Protocol",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -229,7 +229,7 @@ fun CardioTabScreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Finish a Treadmill or Walking workout on your Galaxy Watch5 and open this tab to import duration and BPM automatically, or tap Log manually.",
+                    text = "Finish a Treadmill or Walking workout on your watch and open this tab to import duration and BPM automatically, or tap Log manually.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -383,7 +383,7 @@ private fun HealthConnectCard(
                         modifier = Modifier.size(22.dp)
                     )
                     Text(
-                        text = "Sync Galaxy Watch5 automatically",
+                        text = "Sync watch workouts automatically",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -415,7 +415,7 @@ private fun HealthConnectCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Install or update Health Connect to import Galaxy Watch workouts automatically.",
+                    text = "Install or update Health Connect to import watch workouts automatically.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

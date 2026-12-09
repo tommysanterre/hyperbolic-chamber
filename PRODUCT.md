@@ -6,7 +6,7 @@
 
 1. **Snacks** — An 8-movement daily mobility & posture queue (dead hang, deep squat hold, band pull-aparts, three-point bridge, scapular pull-ups, kneeling lunge → hamstring rock-back, 90/90 hip switches, bear plank hold) spread across the day in 1–2 minute breaks with no loop-completion goal and calm base-form illustrations.
 2. **Strength** — Guided 30-minute full-body superset sessions (**Strength A** ↔ **Strength B**, 2×/week, 18 working sets across Pairs A, B, and C) with visual-only rest timers, remembered setup progressions, double-progression readiness flags, and a Super Saiyan transformation celebration on completion.
-3. **Cardio** — Weekly 30-minute ProForm 765i treadmill Zone 2 sessions synced automatically via Android Health Connect (Galaxy Watch5) with optional treadmill incline/speed/effort tagging and manual fallback.
+3. **Cardio** — Weekly 30-minute treadmill Zone 2 sessions synced automatically from the watch via Android Health Connect with optional treadmill incline/speed/effort tagging and manual fallback.
 
 ## Surface Mode
 
@@ -14,7 +14,8 @@
 
 ## Audience & Use Scene
 
-- **Who:** Single athlete training at home in Québec, Canada with owned minimalist gear (REP × PÉPIN 85 lb adjustable dumbbells + stand, pull-up bar, Corength parallel bars, Bitor parallettes, resistance bands, ab wheel, ProForm 765i treadmill).
+- **Who:** Single athlete training at home in Québec, Canada with owned minimalist gear (85 lb adjustable dumbbells and stand, pull-up bar, parallel bars, low parallettes, resistance bands, ab wheel, treadmill).
+- **Equipment wording:** Use equipment types in workout instructions. Include setup details such as band color or bar height when they help the athlete select the right setup. Record exact models in the equipment inventory.
 - **Where:** Home office (for movement snacks) and home gym space (for 30-minute strength and treadmill cardio), across bright daylight and dim evening lighting.
 - **Interaction constraints:**
   - Offline-first with local Room persistence and optional **Workout sync** for Strength, Cardio, and Snack workouts.
