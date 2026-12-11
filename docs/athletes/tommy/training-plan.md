@@ -7,7 +7,6 @@ Living document maintained together with [equipment-inventory.md](../../equipmen
 - **Athlete:** Tommy (Android app: *Hyperbolic Time Chamber* in `app/`)
 - **Primary goals:** Living pain-free, functional strength, joint resilience, and general cardiovascular fitness.
 - **Time budget:** Strict **3 × 30 minutes/week** of dedicated workouts (2× full-body strength + 1× cardio), plus optional low-fatigue daily movement snacks.
-- **Cardio baseline:** Starting from zero structured cardio.
 - **Pain-free progression rules:**
   - Always stop with **1–2 clean reps left in reserve**; never grind ugly reps or push through sharp/joint pain.
   - Use **double progression**: stay at a given load/leverage until you hit the top of the rep/time range cleanly across all 3 sets, then make one small progression (lower incline height, straighten legs, lighter band, add `5 lb` per dumbbell) and restart at the bottom of the range.
@@ -22,7 +21,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 ### Day 1 — Strength A (30 min)
 
 - **Warm-up (4 min):** Light mobility (arm circles, hip hinges, 5 bodyweight squats, 10 light band pull-aparts with the red band, 3–5 easy scapular pull-ups) + 1 easy ramp-up set of Pair 1 (light Goblet Squat + easy Incline Push-ups).
-- **Main work (24 min):** 3 antagonist supersets × 3 rounds each (~45s rest after #1, ~60–75s after #2).
+- **Main work (24 min):** 3 supersets × 3 rounds each (~45s rest after #1, ~60–75s after #2). The app timers are 45s and 60s, with cooldown immediately after the final set.
 - **Cooldown (2 min):** Start with a relaxed **5–8s dead hang** and step down with grip left.
 
 | Pair | Movement (Active — Owned Gear) | Sets × Target | Setup & Progression Cues | Future Upgrade (If Bench Owned) |
@@ -51,7 +50,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 ### Day 3 — Strength B (30 min)
 
 - **Warm-up (4 min):** Light hip hinges, 10 light band pull-aparts (red band), 5 bodyweight squats + 1 easy ramp-up set of Pair 1 (light Dumbbell RDL + light Neutral-Grip DB Overhead Press).
-- **Main work (24 min):** 3 supersets × 3 rounds each (~45s rest after #1, ~60–75s after #2).
+- **Main work (24 min):** 3 supersets × 3 rounds each, with the same rest guidance as Strength A.
 - **Cooldown (2 min):** **5–8s dead hang** + brief hip-flexor stretch.
 
 | Pair | Movement (Active — Owned Gear) | Sets × Target | Setup & Progression Cues | Future Upgrade (If Bench Owned) |
@@ -69,7 +68,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5, never near failure, zero soreness). Spread **1–2 snacks at a time** across the day—primarily on the **4 non-workout days** (on workout days, skip snacks or keep them strictly to mobility resets well away from your 30-min session). The queue cycles through these 8 movements for variety, but there is **never a goal to complete a full loop**.
 
-1. **Dead hang** — `5–8 seconds` for now *(pull-up bar; build gradually toward 20–30 seconds)*
+1. **Dead hang** — `5–8 seconds` for now *(pull-up bar; build gradually toward the app’s 20–30 second target)*
 2. **Deep squat hold** — `20–30 seconds` *(floor; hip, ankle & lower-back mobility)*
 3. **Band pull-aparts** — `10–15 reps` *(red band 10–35 lb, single strand; upper-back posture & shoulder health)*
 4. **Three-point bridge** — `3–5 reps per side` *(floor; thoracic rotation & hip opening)*
