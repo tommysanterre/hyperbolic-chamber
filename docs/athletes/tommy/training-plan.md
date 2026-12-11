@@ -85,12 +85,12 @@ Update these baselines as you complete sessions so progression stays steady and 
 
 | Movement | Current Setting / Load | Notes |
 | --- | --- | --- |
-| Goblet Squat | `20 lb` *(starting next)* | Upgrading from Tempo Bodyweight Squat (`10, 12, 12` @ `3s lower` on Nov 29); skip/reduce if right ankle feels symptomatic |
-| Incline Push-ups | `93 cm` (hold 1+ week) | `12, 12, 14` on 2026-11-29 felt hard (likely sinking too deep between the two bars); stay at `93 cm`, cap depth at chest-to-hand level with 1–2 RIR before dropping to `86 cm` |
-| Parallel Bar Inverted Rows | `93 cm` (knees bent) | `10, 9, 9` on 2026-11-29; legs felt taxed after squats, keeping setup and Pair B order as-is for now |
-| Heel-Dig Bridges | `Heels mid` (or `Heels far`) | `12, 12, 12` at `Heels close` on 2026-11-29 felt easy; jump to `Heels mid` (or `Heels far` / `Single-leg` / `DB bridge` later) |
-| Band Pull-Aparts | Red band (single strand, `wide`) | `14, 13, 13` on 2026-11-29; stay wide until `3 × 15` is clean with shoulders down |
-| DB Suitcase Carry | `25 lb` *(starting next)* | `3 × 20–30s / side`; keep shoulders level with zero lean; skip/lighten if right ankle is irritated |
+| Goblet Squat | `25 lb` | `12, 10, 12` on Dec 11. Skip or reduce if the right ankle feels symptomatic |
+| Incline Push-ups | `93 cm` | `14, 12, 15` on Dec 11. Cap depth at chest-to-hand level and keep 1–2 reps in reserve before lowering the bar |
+| Parallel Bar Inverted Rows | `93 cm` (knees bent) | `10, 8, 8` on Dec 11. Tommy chose to keep this setup for now |
+| Heel-Dig Bridges | `Heels mid` | `12, 13, 13` on Dec 11. Progress when all sets are clean with 1–2 reps in reserve |
+| Band Pull-Aparts | Red band (single strand, `wide`) | `15, 15, 13` on Dec 11. Tommy chose to keep pull-aparts for now. Stay wide until `3 × 15` is clean with shoulders down |
+| DB Suitcase Carry | `25 lb` | App recorded `41, 30, 30 s/side` on Dec 11. Tommy reported difficulty timing both sides. Target `20–30 s/side` with shoulders level. Skip or lighten if the right ankle is irritated |
 | Dumbbell RDL | `20 lb / hand` *(starting next)* | Upgrading from Supported Single-Leg RDL (`10, 10, 10 / side` on Dec 6) |
 | Neutral-Grip DB Overhead Press | `15 lb / hand` *(starting next)* | Replaces Bear Plank Shoulder Taps (which caused sway & knee pressure on Dec 6); use standing stance if kneeling bothers knees; progress in `5 lb` steps |
 | Band-Assisted Chin-ups | `Orange + Red`, foot in loops | Dec 6 counts varied with grip and placement (`2` stacked, `4` Orange, `4` stacked). Repeat palms-facing-you chin-ups with the same foot placement and assistance across sets to establish a baseline. Aim for `4` clean reps with reserve, and log what you complete |

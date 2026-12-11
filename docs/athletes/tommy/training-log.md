@@ -44,7 +44,7 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
   - **C1 — Band Pull-Aparts** @ `Red (wide)`: `14, 13, 13` reps *(target `3 × 12–15`)*
   - **C2 — Kneeling Ab Wheel Rollouts:** `11` reps at `Short range`, then `8, 9` reps at `Medium range` *(target `3 × 5–8`)*
 - **Notes / Next time:** Baselines recorded in [training-plan.md](training-plan.md). Next Strength A targets: test `86 cm` on Incline Push-ups and `Heels mid` on Heel-Dig Bridges (if clean/pain-free), adjust bent-knee row foot placement so quads aren't the limiter after squats, and confirm low-back comfort on Ab Wheel before progressing range.
-<!-- workout-archive strength-1795830467424-2 r1795982333262 -->
+<!-- workout-archive strength-1795830467424-2 r1795982333263 -->
 
 ### 2026-11-30 — Coaching Adjustment (Daily Movement Snack Loop)
 - **Context:** Athlete confirmed priority on usable functional strength paired with active mobility (GMB-style efficiency).
@@ -103,7 +103,7 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Bear Plank Hold** @ `Floor`: `15, 15, 15 s`. Mild knee pain reported, side unspecified. Bitor parallettes were not tested. No post-session ankle update was included.
 - **Dead hang:** Reported a current limit of `10 s`.
 - **App feedback:** Add concise form cues and a start/stop stopwatch for holds. Keep the seconds buttons and remember the selected mode per exercise.
-<!-- workout-archive strength-1796582134509-3 r1796585588932 -->
+<!-- workout-archive strength-1796582134509-3 r1796585588934 -->
 
 ### 2026-12-07 — Daily Movement Snacks
 - **Snacks logged:** Deep squat hold `10s` at `14:55` *(target `20–30s`)*.
@@ -117,3 +117,24 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
   - Updated Strength A & B warm-up Pair A cues, synced cooldown dead hang target to `5–8s`, added concise inline `formCue` text and matching base/SSJ Saiyan artwork for all 5 new dumbbell movements, and added a compact `−10 / −5 / +5 / +10` load stepper in the Android app.
   - Preserved backward-compatible unit lookup in `HistoryExport` for retired bodyweight Strength IDs (`strength_tempo_squat`, `strength_single_leg_rdl`, `strength_bear_plank_taps`, `strength_bear_plank_hold`).
 - **Next step:** Run the first dumbbell Strength A and Strength B at conservative starting loads (1–2 RIR, skipping any set that irritates the right ankle) and log baselines.
+
+### 2026-12-08 — Daily Movement Snacks
+- **Snacks logged:** Three-point bridge `5 reps/side` at `13:08`. Skipped band pull-aparts at `13:07` because taking the band off the pull-up bar was inconvenient.
+<!-- workout-archive snack-2026-12-08 r1796753333211 -->
+
+### 2026-12-11 — Daily Movement Snacks
+- **Snacks logged:** Scapular pull-ups `5 reps` at `07:22`.
+<!-- workout-archive snack-2026-12-11 r1796991765250 -->
+
+### 2026-12-11 — Strength A
+- **Duration:** ~29 min, 18 working sets. First Strength A with the adjustable dumbbells.
+- **Work completed:**
+  - **A1 — Goblet Squat** @ `25 lb` — `12, 10, 12` reps.
+  - **A2 — Incline Push-ups** @ `93 cm` — `14, 12, 15` reps.
+  - **B1 — Parallel Bar Inverted Rows** @ `93 cm`, knees bent — `10, 8, 8` reps.
+  - **B2 — Heel-Dig Bridges** @ `Heels mid` — `12, 13, 13` reps.
+  - **C1 — Band Pull-Aparts** @ `Red (wide)` — `15, 15, 13` reps.
+  - **C2 — DB Suitcase Carry** @ `25 lb` — `41, 30, 30 s/side` as reported by the app.
+- **Movement feedback:** Parallel-bar rows felt constrained. Tommy wants to discuss a dumbbell alternative and doubts that the `86 cm` bar setting would give his arms enough clearance. He also wants to discuss an alternative to band pull-aparts.
+- **App feedback:** The suitcase carry timer makes it difficult to time both sides.
+<!-- workout-archive strength-1797020216545-4 r1797021979979 -->
