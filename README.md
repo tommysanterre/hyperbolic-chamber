@@ -1,104 +1,46 @@
 # Hyperbolic Time Chamber & Le Jardin de Picotine
 
-**Quick access — Le Jardin de Picotine (iPhone PWA):** [tommysanterre.github.io/hyperbolic-chamber/stephanie/](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/)
+| Athlete | App | Training |
+| --- | --- | --- |
+| Tommy | [Hyperbolic Time Chamber](https://github.com/tommysanterre/hyperbolic-chamber/releases/latest), Android (`app/`, English) | [Plan](docs/athletes/tommy/training-plan.md) · [Log](docs/athletes/tommy/training-log.md) |
+| Stéphanie | [Le Jardin de Picotine](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/), iPhone PWA (`picotine/`, Québec French) | [Plan](docs/athletes/stephanie/training-plan.md) · [Log](docs/athletes/stephanie/training-log.md) |
 
-This repository hosts **two independent athletes** in Québec, Canada, each with their own training plan, training log, and offline-first mobile app, backed by a shared household equipment inventory ([docs/equipment-inventory.md](docs/equipment-inventory.md)):
+Both apps keep training data on the device and work offline after installation. See the [shared equipment inventory](docs/equipment-inventory.md) for owned gear and setup preferences.
 
-| Athlete | App | Platform & Language | Theme | Training Docs |
-| --- | --- | --- | --- | --- |
-| **Tommy** | **Hyperbolic Time Chamber** (`app/`) | Android (Kotlin / Compose), English | Dragon Ball Z | [training-plan.md](docs/athletes/tommy/training-plan.md) · [training-log.md](docs/athletes/tommy/training-log.md) |
-| **Stéphanie** | **[Le Jardin de Picotine](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/)** (`picotine/`) | iPhone offline PWA (GitHub Pages), French (`fr-CA`) | *Picotine* (1970s Radio-Canada) | [training-plan.md](docs/athletes/stephanie/training-plan.md) · [training-log.md](docs/athletes/stephanie/training-log.md) |
+## Hyperbolic Time Chamber
 
----
+- **Snacks** advances through the movement queue whenever you record an amount or tap **0** to skip. The queue carries over across days. The daily count uses a 4 a.m. local boundary and excludes skips. Use **Undo last** to reverse a log or skip.
+- **Strength** suggests the next Strength A or B session and guides you through warm-up, three superset pairs, and cooldown. It remembers your settings and shows previous sets. The visual rest timer supports picture-in-picture. Finishing a session plays a transformation and unlocks Super Saiyan art in Strength.
+- **Cardio** imports supported activities of at least five minutes after you tap **Connect Health Connect** and grant access. Enable Health Connect sharing in Samsung Health to import workouts synced from the watch. Heart rate, distance, and calories are included when available. You can log a session manually or add treadmill details to an imported session.
+- **Movement guides** include pose illustrations and **Watch on YouTube** links. The videos open externally and require a connection.
 
-## Stéphanie — Le Jardin de Picotine (iPhone PWA, français)
+### Install and update
 
-**Le Jardin de Picotine** (`picotine/`) is a 100% offline-first iPhone web app (PWA) in Québec French, themed around the 1970s Radio-Canada children's television series *Picotine* (*Le jardin du ciel*), designed around chronic-pain-friendly, zero-setup daily movement snacks with zero arm weight-bearing and effortless one-handed operation.
+Download `Hyperbolic-Time-Chamber-v<version>.apk` from the [latest GitHub Release](https://github.com/tommysanterre/hyperbolic-chamber/releases/latest). The app checks for newer releases on launch. **Update** downloads the APK from GitHub over HTTPS and verifies the SHA-256 digest when GitHub provides one. Android may ask you to allow installs from the app. You can open the release page if direct installation is unavailable.
 
-- **Routine v1 (8 gentle bodyweight snacks):** Respiration calme & roulements d'épaules, Assis-debout contrôlé (*Picotine*), Bascules des genoux au sol, Pont fessier doux (*Fantoche*), Bascules du bassin, Montées sur pointes (*Poil de Pluche*), Mobilité douce de la nuque, Glissés de talon au sol (*Jujube*) — each illustrated with paired start and end poses.
-- **Zero-pressure logging:** Continuous queue persisting across days, `4 h` local workout-day boundary, 1-tap numeric keypad with distinct `0 · Passer` skip, instant **Annuler**, per-movement notes, and **Exporter** to copy the log for coaching reviews.
-- **100% offline on iPhone:** Open [https://tommysanterre.github.io/hyperbolic-chamber/stephanie/](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/) once in iOS Safari and tap **Partager → Sur l'écran d'accueil**. A Service Worker caches the entire app (code, self-hosted fonts, and character illustrations) while all history lives on-device in IndexedDB.
-- **Independent CI/CD:** Pushes to `main` touching `picotine/**` run unit tests (`node --test picotine/test/logic.test.mjs`) and deploy to GitHub Pages via `.github/workflows/picotine-pages.yml` without triggering Android APK releases. *(Enable GitHub Pages → Source: **GitHub Actions** once in repository Settings → Pages.)*
+### Private workout sync
 
----
+Open **Workout sync** in the top bar and enter the private HTTPS origin and Tommy's upload token. The app queues sync on launch and as workout data changes, including notes. The dialog shows sync status, and temporary connection or server failures are retried.
 
-## Tommy — Hyperbolic Time Chamber (Android)
+The [receiver](training-archive/receiver.mjs) stores the current revision of each workout in a JSON file on the archive host. [pull-workouts](.agents/skills/pull-workouts/SKILL.md) uses a separate read-only token to reconcile records with the training log. The [receiver workflow](.github/workflows/training-archive.yml) tests and publishes its container independently of the Android APK. The host's [Compose configuration](training-archive/compose.yaml) uses an image pinned by digest.
 
-Hyperbolic Time Chamber is a tiny offline-first Android app for moving through a continuous rotation of movement snacks, guided 30-minute strength workouts, and watch-synced cardio sessions, named after the Hyperbolic Time Chamber in Dragon Ball Z.
+### Local Android checks
 
-### Snacks
+With Java 17 and the Android SDK configured, run the Gradle wrapper from the repository root.
 
-1. Dead hang — 20–30 seconds
-2. Deep squat hold — 20–30 seconds
-3. Band pull-aparts — 10–15 reps
-4. Three-point bridge — 3–5 reps per side
-5. Scapular pull-ups — 3–5 reps
-6. Kneeling lunge → hamstring rock-back — 5–6 reps per side
-7. 90/90 hip switches — 6–8 reps
-8. Bear plank hold — 10–15 seconds
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
 
-Routine version 6 refines the daily movement snacks for active, usable mobility (upgrading the static hip-flexor stretch into a kneeling lunge → hamstring rock-back flow and swapping plain squats for 90/90 hip switches) while keeping low-fatigue, owned-gear posture and joint hygiene paired with the 3 × 30-minute weekly strength and cardio program tracked in [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md). See [docs/equipment-inventory.md](docs/equipment-inventory.md) and [docs/athletes/tommy/training-log.md](docs/athletes/tommy/training-log.md) for the personal-training inventory and session log.
-
-Spread 1–2 snacks at a time across the day—primarily on non-workout days—and stop well short of failure. Complete the movement shown, record the amount, and Hyperbolic Time Chamber advances to the next movement so you get natural variety over time. There is no goal to complete a full loop, and no daily completion requirement or limit.
-
-A workout day runs from **4 AM to 4 AM in your local time**. Your position in the exercise queue persists across days, while the lightweight daily snack count in the header resets at 4 AM. Tap **0** to skip any movement, including timed holds. Skips are saved in history as **Skipped**, persist across restarts, advance to the next movement without counting toward today's snack count, and can be reversed with **Undo last**.
-
-`RoutineCatalog.VERSION` (currently 6) tracks the active daily snack routine in exported reports without wiping saved strength sessions, cardio sessions, exercise notes, or historical snack logs. Database versions 6, 7, and 8 add strength session tables (`MIGRATION_5_6`), per-exercise notes (`MIGRATION_6_7`), and cardio sessions (`MIGRATION_7_8`) via non-destructive Room migrations so existing history is preserved.
-
-## Strength (2 × 30 min/week)
-
-Switch to the **Strength** tab to run the owned-gear **Strength A** and **Strength B** sessions from [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md):
-
-- **Alternating launcher:** Automatically recommends the next session (`Strength A` ↔ `Strength B`) based on your last finished session, while letting you choose either.
-- **Guided superset queue:** Starts with a 4-minute warm-up checklist, steps through all 18 working sets in antagonist superset order (`A1/A2 × 3`, `B1/B2 × 3`, `C1/C2 × 3`), and finishes with a 2-minute cooldown and optional session note.
-- **Zero-friction progression:** Remembers your last setup/progression chip per movement (bar height, band color, stance), shows your previous session sets, and flags when all 3 sets hit the top of the target range for double progression.
-- **Visual-only rest timer:** Automatically counts down `45s` after #1 in a pair and `60s` after #2 without sound, vibration, or blocking early recording.
-- **Super Saiyan transformation splash:** Completing a strength session triggers a full-screen animated Super Saiyan transformation splash (Goku for Strength A, Vegeta for Strength B) and unlocks Super Saiyan artwork in the **Strength** tab.
-
-## Cardio (1 × 30 min/week, Health Connect)
-
-Switch to the **Cardio** tab to track the 30-minute treadmill Zone 2 sessions from [docs/athletes/tommy/training-plan.md](docs/athletes/tommy/training-plan.md):
-
-- **Zero-typing Health Connect sync:** Automatically imports cardio sessions (≥ 5 min) from Android Health Connect, including workouts synced by Samsung Health. Imports duration, average/max BPM, distance, and calories without triggering a Super Saiyan transformation splash.
-- **Optional treadmill details:** Tap **Add treadmill details** on any imported session to tag incline %, belt speed (`mph` or `km/h`), talk-test effort, or a short note without affecting future syncs.
-- **Manual fallback:** Log a session manually whenever you train without your watch.
-
-## Private workout sync
-
-Open **Workout sync** in the top bar and enter the private HTTPS address and Tommy's upload token to enable automatic export of Strength, Cardio, and Snack workouts (including standalone notes). The app queues a check when you log or edit workouts and when you open the app. A toast reports sync failures, and the dialog shows the latest status. Android retries if the archive is unreachable.
-
-The receiver writes one versioned JSON file per workout to the dedicated host's disk. The `pull-workouts` skill uses a separate read-only token to review new or revised records. The Hyperbolic Chamber release workflow builds the receiver and the host pulls the published image. See the [receiver definition](training-archive/compose.yaml) for its settings.
-
-## Movement illustrations
-
-The eight movements use four adult Saiyans, with two movements each:
-
-| Character | Movements |
-| --- | --- |
-| Goku | Deep squat hold; bear plank hold |
-| Vegeta | Kneeling lunge → hamstring rock-back; 90/90 hip switches |
-| Gohan | Three-point bridge; scapular pull-ups |
-| Trunks | Dead hang; band pull-aparts |
-
-Characters in the **Snacks** tab always appear in base form. Completing a **Strength** session unlocks Super Saiyan artwork for the **Strength** tab. All figures have adult proportions.
-
-## Launcher icon
-
-The app uses a single Kami Tower inspired launcher icon. The package name and signing configuration retain their existing values so installed copies continue to update without losing saved history.
-
-## Installable updates
-
-Download the versioned APK, such as `Hyperbolic-Time-Chamber-v0.3.11.apk`, from the [latest release](https://github.com/tommysanterre/hyperbolic-chamber/releases/latest) for installs and updates; there is no need to open Actions or extract an artifact ZIP. Releases contain a signed APK built from the tagged commit. CI uses the same signing key and assigns an Android `versionCode` based on the workflow run number, so newer builds can update existing installations while keeping saved history. The workflow fails instead of publishing an unsigned update if signing is not configured.
-
-On launch, the app checks the public GitHub Releases API and shows a dismissible prompt only when the latest published release has a newer version than the installed app. Tapping **Update** downloads the signed release APK directly inside the app (verifying its SHA-256 digest and HTTPS GitHub origin) and installs it through Android's `PackageInstaller`—requesting Android's one-time "Install unknown apps" permission the first time, with a browser fallback to the release page if needed. Once installed, the app reopens into the new version and cleans up the cached APK. If the check cannot reach GitHub, the app continues normally and tries again on the next launch.
+On macOS or Linux, use `sh ./gradlew testDebugUnitTest`. To build a signed APK locally, configure the signing properties below and add `assembleRelease` to the command. The APK is written to `app/build/outputs/apk/release/app-release.apk`.
 
 ### Publish a release
 
-Every push to `main` that changes Android app or build files (commits touching only `docs/**`, `picotine/**`, or top-level `*.md` files are skipped), including a merged pull request, automatically publishes a release of the pushed commit. The Android workflow selects the next patch version after the highest stable `vMAJOR.MINOR.PATCH` tag (for example, `v0.3.13` becomes `v0.3.14`), runs unit tests, builds and verifies the signed APK, then pushes the tag and publishes the release. Failed tests or signing checks prevent tagging and publication. Release runs queue sequentially, with room for up to 100 pending runs, so nearby pushes do not compete for the same version.
+Publish through the [Android workflow](.github/workflows/android.yml). Eligible pushes to `main` and pushes of `v*` tags can publish releases. See `paths-ignore` for branch pushes that skip the workflow, including changes limited to top-level Markdown, `docs/`, `picotine/`, or the receiver and archive reader. Pull requests run tests. Manual runs produce the `hyperbolic-update` Actions artifact.
 
-No extra access token or release secret is needed: the workflow uses its built-in `GITHUB_TOKEN` with write permission only in the release job. A tag pushed with that token does not start another workflow; the same run publishes the APK it already verified. Retrying a run reuses any stable version tag already attached to that commit and replaces that release's APK.
+On `main`, the workflow reuses a stable version tag already on the pushed commit or increments the patch of the highest stable tag. It runs tests, builds and verifies the signed APK, then tags the commit and publishes the APK using the workflow's built-in GitHub token. Releases queue so each run sees the previous tag. If a run fails after tagging, retry it to publish or replace the asset for that version.
 
-To choose a particular version, you can still push a new, unused `v`-prefixed tag with your authenticated Git connection. After updating your local `main`, choose an unused version (replace `v0.4.0` below if it is already taken):
+To select a specific version, push an unused stable tag on the release commit with authenticated Git. The following commands tag the latest `main` as `v0.4.0`.
 
 ```sh
 git switch main
@@ -107,29 +49,40 @@ git tag v0.4.0
 git push origin v0.4.0
 ```
 
-To release a specific commit, use `git tag v0.4.0 <commit-sha>` instead. The tagged commit must contain the release workflow. If the available connection cannot push tags, report that limitation and provide the tag-and-push commands. Manual version tags are optional; merging to `main` already starts an automatic release.
+The tagged commit must contain the release workflow. If Git access cannot push tags, provide the tag and push commands for the intended commit. Before reporting a release complete, verify the workflow passed and the GitHub Release contains its signed, versioned APK.
 
-Pushing the tag automatically runs unit tests, builds and verifies the signed APK, and publishes a [GitHub Release](https://github.com/tommysanterre/hyperbolic-chamber/releases) with generated release notes and a versioned APK such as `Hyperbolic-Time-Chamber-v0.3.11.apk` under **Assets**. The Android version name comes from the tag without the leading `v` (for example, `0.3.11`). Actions does the build automatically; downloading happens directly from Releases.
+#### Signing setup
 
-Builds on `main`, pushed version tags, and manual workflow runs also provide the **hyperbolic-update** Actions artifact. Manual workflow runs publish only that artifact; pull requests run tests without publishing an APK or release. Confirm the workflow passed and the release contains its versioned APK before treating a release as complete.
+Use the existing signing key so Android can update installations in place. Keep `signing/snackloop-release.jks` and `signing/keystore.properties` in the ignored `signing/` directory and back them up outside the repository. For local builds, the properties file supplies `storeFile` (relative paths resolve from `app/`), `storePassword`, `keyAlias`, and `keyPassword`.
 
-### Signing setup
-
-The signing key and passwords are stored locally in the ignored `signing/` directory. **Back up `signing/snackloop-release.jks` and `signing/keystore.properties` somewhere secure outside this repository.** Losing the key means future APKs cannot update existing installations. Do not commit either file.
-
-To enable the GitHub Actions artifact, add these four repository secrets under **Settings → Secrets and variables → Actions**:
+Configure these repository secrets under **Settings → Secrets and variables → Actions**.
 
 | Secret | Value |
 | --- | --- |
 | `SNACKLOOP_KEYSTORE_BASE64` | Base64 encoding of `signing/snackloop-release.jks` |
-| `SNACKLOOP_STORE_PASSWORD` | `storePassword` from `signing/keystore.properties` |
-| `SNACKLOOP_KEY_ALIAS` | `keyAlias` from `signing/keystore.properties` |
-| `SNACKLOOP_KEY_PASSWORD` | `keyPassword` from `signing/keystore.properties` |
+| `SNACKLOOP_STORE_PASSWORD` | `storePassword` |
+| `SNACKLOOP_KEY_ALIAS` | `keyAlias` |
+| `SNACKLOOP_KEY_PASSWORD` | `keyPassword` |
 
-On Windows, copy the Base64 value to the clipboard with:
+On Windows, use this command to copy the Base64 value to the clipboard.
 
 ```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path signing/snackloop-release.jks))) | Set-Clipboard
 ```
 
-Then run the **Android build** workflow on `main` and download `hyperbolic-update`. Extract the versioned APK from the artifact ZIP and install it. On an emulator or USB-connected device that already has a release signed with this key, `adb install -r Hyperbolic-Time-Chamber-v0.3.11.apk` updates it without clearing app data; use the actual downloaded filename for later versions. For local signed builds, run `gradle testDebugUnitTest assembleRelease` and use `app/build/outputs/apk/release/app-release.apk`. The local build uses the ignored signing files automatically. CI assigns a version code based on its run number.
+To verify signing, run **Android build** manually on `main` and download the `hyperbolic-update` artifact. CI sets Android's `versionCode` from the workflow run number so newer builds can update installed copies.
+
+## Le Jardin de Picotine
+
+Dans Safari sur l’iPhone, ouvre [Le Jardin de Picotine](https://tommysanterre.github.io/hyperbolic-chamber/stephanie/), puis choisis **Partager → Sur l’écran d’accueil**. Le service worker met l’app et ses illustrations en cache pour les prochaines visites hors ligne. Le journal et les notes sont conservés dans IndexedDB sur l’appareil.
+
+Enregistre une quantité pour passer au prochain mouvement ou touche **0 · Passer**. La journée d’entraînement commence à 4 h, heure locale. La routine reprend là où tu l’as laissée. **Annuler** permet de revenir sur la dernière saisie. **Exporter** copie l’historique pour le partager.
+
+Run both checks from the repository root with Node.js.
+
+```sh
+node --test picotine/test/logic.test.mjs
+node picotine/test/verify-sw.mjs
+```
+
+The [Pages workflow](.github/workflows/picotine-pages.yml) runs these checks on changes to `picotine/` or the workflow itself in pull requests to `main` and on pushes to `main`. It deploys to `/stephanie/` after a passing push or manual run. Set the Pages source to **GitHub Actions** in the repository's **Settings → Pages**.

@@ -4,12 +4,12 @@ Document évolutif maintenu avec l'inventaire partagé ([equipment-inventory.md]
 
 ## Profil & priorités de l'athlète
 
-- **Athlète :** Stéphanie — application iPhone en français : **Le Jardin de Picotine** (`picotine/`, PWA hors ligne sur thème *Picotine* des années 1970).
+- **Application :** [Le Jardin de Picotine](../../../picotine/PRODUCT.md).
 - **Priorités actuelles :** Pauses mouvement (*movement snacks*) très douces au quotidien pour entretenir la mobilité, apaiser les tensions et bouger sans déclencher de poussée de douleur. *(Pas de musculation structurée ni de cardio suivi pour le moment.)*
 - **Contraintes & réalité quotidienne :**
   - **Douleur chronique :** Rester strictement en zone de confort, à très faible fatigue (RPE 3–4/10). Aucune obligation de volume ni de boucle complète; s'arrêter dès qu'une tension inhabituelle ou une douleur aiguë apparaît.
   - **Mobilité limitée du bras gauche :** Aucun appui de poids sur les bras ou les poignets (pas de planches, pompes, suspensions ou quatre-pattes chargés) et aucune amplitude forcée au-dessus de la tête. Chaque côté bouge uniquement dans son amplitude naturelle et sans douleur.
-  - **Séances très courtes et flexibles :** Avec un bébé de 16 mois, les pauses peuvent être interrompues à tout moment. Chaque pause dure **15 à 45 secondes**, sans aucun matériel à installer ni à ranger (100 % poids du corps, au sol, sur chaise ou debout). Faire **1 à 3 répétitions** ou passer (`0`) compte toujours comme un choix sain et sans culpabilité.
+  - **Séances très courtes et flexibles :** Les pauses peuvent être interrompues à tout moment. Chaque pause dure **15 à 45 secondes**, sans matériel à installer ni à ranger (au sol, sur chaise ou debout). En cas d’interruption, tu peux choisir une petite quantité sur le clavier ou toucher **0 · Passer**.
 - **Équipement utilisé :** **Aucun matériel requis** (sol/tapis, chaise ou comptoir au besoin). L'inventaire complet du foyer reste disponible dans [equipment-inventory.md](../../equipment-inventory.md) si ses besoins évoluent plus tard.
 
 ---

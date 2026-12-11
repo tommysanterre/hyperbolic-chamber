@@ -1,98 +1,20 @@
 # Design System — Hyperbolic Time Chamber
 
-## Visual World: Limestone Sanctuary & Burnished Ki
+## Limestone Sanctuary & Burnished Ki
 
-Inspired by Kami's Lookout and the Hyperbolic Time Chamber while strictly obeying Android Material Design 3 ergonomics for an **Operate** surface. The visual world contributes exactly four elements—**palette, typography, spatial density, and a quiet signature progress move in active Strength**—while navigation, controls, sheets, dialogs, and insets stay 100% native Material 3.
+Use warm limestone, deep cobalt, and restrained gold to evoke Kami's Lookout and the chamber. Keep standard Material 3 navigation, controls, dialogs, and insets.
 
----
+- Use `MaterialTheme.colorScheme` from [Theme.kt](app/src/main/java/ca/tommysanterre/snackloop/Theme.kt) in Daylight Chamber and Night Chamber. Reserve `ChamberTheme.extended.kiGold` and its container roles for earned Strength mastery. Use `readySurface` and `onReadySurface` for a completed rest timer.
+- Use the bundled Space Grotesk for display and headings and Plus Jakarta Sans for body and controls. Keep `fontFeatureSettings = "tnum"` on counters, timers, numeric keys, set ratios, and BPM readouts.
+- Reuse [ChamberComponents.kt](app/src/main/java/ca/tommysanterre/snackloop/ChamberComponents.kt) for section cards, status pills, keypads, the superset track, rest timers, and checklist bullets. Use `surfaceContainerLow` and an `outlineVariant` border for section cards. Use the rounded-stroke vectors in [AppIcons.kt](app/src/main/java/ca/tommysanterre/snackloop/AppIcons.kt).
 
-## Color System
+## Layout and recording
 
-All roles are defined explicitly for both **Daylight Chamber (Light)** and **Night Chamber (Dark)**—no mechanical inversion and no un-themed purple-grey Material 3 fallback surfaces.
+- Keep Snacks, Strength, and Cardio in the adaptive shell in [MainActivity.kt](app/src/main/java/ca/tommysanterre/snackloop/MainActivity.kt). Use a bottom navigation bar at compact widths and a leading rail with a bounded content column at expanded widths.
+- Keep touch targets at least 48 × 48 dp and let text reflow at large system font scales. Give the **0** skip key its own outlined treatment and caption.
+- In active Strength, group the set indicators by superset and show the current slot at a glance. In Snacks, show the daily count and keep the artwork in base form.
+- Use `isReduceMotionEnabled()` for optional transitions and celebrations. Keep the rest timer quiet and preserve system bar contrast in both themes.
 
-### Light Theme (Daylight Chamber)
+## Movement art
 
-| Role | Hex | Purpose |
-| --- | --- | --- |
-| `background` / `surface` | `#FAF8F2` | Warm alabaster limestone canvas matching the `#F7F5EE` artwork plates |
-| `surfaceContainerLowest` | `#FFFFFF` | Highest-contrast recessed inputs |
-| `surfaceContainerLow` | `#F3EFE4` | Section cards & protocol panels |
-| `surfaceContainer` | `#ECE6D8` | Navigation bar / rail & tonal chips |
-| `surfaceContainerHigh` | `#E3DCCB` | Active amount keys & pressed containers |
-| `surfaceContainerHighest` | `#D8D0BC` | Subtle tracks & dividers |
-| `primary` | `#1B4D7A` | Lookout deep cobalt — primary CTAs, active nav, completed steps (≥ 8.3:1 on ground) |
-| `onPrimary` | `#FFFFFF` | Primary button foreground |
-| `primaryContainer` | `#D4E6F6` | Tonal buttons, target-zone keys, active chips |
-| `onPrimaryContainer` | `#0B2844` | High-contrast ink on primary container |
-| `secondary` | `#565A61` | Warm graphite-slate secondary controls |
-| `secondaryContainer` | `#E6E2D8` | Neutral pills & secondary badges |
-| `onSecondaryContainer` | `#23262B` | Ink on secondary containers |
-| `tertiary` (`kiGold`) | `#9A6800` | Burnished Celestial Gold — earned Strength mastery only (SSJ unlock, progression ready; ≥ 4.6:1 on ground) |
-| `tertiaryContainer` | `#FCE8A8` | Mastery callouts & progression banners |
-| `onTertiaryContainer` | `#332100` | Ink on gold containers |
-| `onSurface` | `#181A1E` | Warm obsidian ink (never harsh `#000000`) |
-| `onSurfaceVariant` | `#52504A` | Warm stone metadata & cues (≥ 7.2:1 on ground) |
-| `outline` | `#837E72` | Interactive outlines & skip key border |
-| `outlineVariant` | `#DDD7C8` | Hairline 1 dp card & bar dividers |
-| `error` | `#B3261E` | Destructive actions & storage alerts |
-
-### Dark Theme (Night Chamber)
-
-| Role | Hex | Purpose |
-| --- | --- | --- |
-| `background` / `surface` | `#111317` | Deep warm charcoal-slate ground |
-| `surfaceContainerLow` | `#181B21` | Section cards |
-| `surfaceContainer` | `#1F232B` | Navigation bar / rail |
-| `surfaceContainerHigh` | `#282D37` | Tonal amount keys |
-| `primary` | `#88C2F8` | Sky-chamber cobalt (≥ 10.5:1 on ground) |
-| `onPrimary` | `#06243E` | Foreground on primary |
-| `primaryContainer` | `#173B5E` | Target-zone tonal keys & active chips |
-| `onPrimaryContainer` | `#D6EAFC` | Ink on primary container |
-| `tertiary` (`kiGold`) | `#F4C44E` | Ascended Ki Gold for mastery signals (≥ 11.4:1 on ground) |
-| `tertiaryContainer` | `#3D2E08` | Mastery callout background |
-| `onTertiaryContainer` | `#FFE8A3` | Ink on dark gold container |
-| `onSurface` | `#F2EFE7` | Warm alabaster text |
-| `onSurfaceVariant` | `#B5B0A4` | Warm stone secondary ink (≥ 7.5:1 on ground) |
-| `outline` | `#69655B` | Interactive outlines |
-| `outlineVariant` | `#2D323B` | Hairline dividers |
-
-### Extended Domain Tokens (`LocalChamberColors`)
-
-- `kiGold` / `kiGoldContainer` / `onKiGoldContainer`: earned mastery accents across light & dark themes.
-- `readySurface` / `onReadySurface`: `#DCF2E4` / `#0F4026` (light) and `#143324` / `#8EE2B2` (dark) for the completed rest timer state.
-- All 52 `movement_*.webp` Saiyan illustrations ship as crisp, aura-free transparent RGBA WebP assets so figures sit natively on `surfaceContainerLow` in both Light and Dark themes with zero rectangular cutout seams or murky dark-mode halo fringing.
-
----
-
-## Typography
-
-Offline bundled fonts (`app/src/main/res/font/`, SIL OFL 1.1):
-
-- **Display / Headings / Numerals:** **Space Grotesk** (`SemiBold 600`, `Bold 700`) — geometric, architectural precision with tight `-0.02em` tracking on headings and `fontFeatureSettings = "tnum"` on every countdown, rep key, set index, and BPM readout.
-- **Body / Controls / Labels:** **Plus Jakarta Sans** (`Regular 400`, `Medium 500`, `SemiBold 600`, `Bold 700`) — high x-height, clear letter differentiation, clean scaling across Android system font-scale settings (`sp` units everywhere).
-
----
-
-## Layout, Navigation & Density
-
-- **Adaptive Material 3 Shell:**
-  - Compact width (`< 600 dp`): Bottom `NavigationBar` with 3 primary destinations (`Snacks`, `Strength`, `Cardio`) in the thumb zone, plus a slim `TopAppBar` carrying screen context and **Workout sync**.
-  - Expanded width (`≥ 600 dp`): Leading `NavigationRail` paired with a centered max-width content column (`680 dp`) so tablet and landscape layouts never stretch uncomfortably.
-- **Spacing scale:** Strict `4 / 8 / 12 / 16 / 20 / 24 dp` rhythm; `20 dp` screen horizontal margin; `48×48 dp` minimum touch targets with `≥ 8 dp` separation.
-- **Tonal elevation:** Cards use `surfaceContainerLow` + `1 dp` `outlineVariant` borders instead of stacked Material 3 drop shadows.
-
----
-
-## Signature Move
-
-- **3-Pair Superset Track (Active Strength):** Three grouped segments (`A` · `B` · `C`) with 6 discrete set pips each (18 sets total), showing completed sets and the active superset slot at a single glance.
-- **Snacks Restraint:** The Snacks tab deliberately omits loop-completion progress bars and Super Saiyan styling—the goal is never to complete a full loop, and snack illustrations always remain in base form.
-
----
-
-## Accessibility & Refused Anti-Patterns
-
-- **Icons:** Uniform `24 dp`, `1.85 dp` rounded-stroke custom Compose `ImageVector`s (`AppIcons.kt`). Zero Unicode glyphs (`↻`, `•`) standing in for icons.
-- **Skip Safety:** The `0` key in `AmountKeyGrid` is styled as a distinct neutral outlined key with a tiny `skip` caption so accidental skips never blend into target rep keys.
-- **Reduce Motion:** `isReduceMotionEnabled()` reads `Settings.Global.ANIMATOR_DURATION_SCALE`; when animations are disabled, `TransformationSplash` skips tremor/flicker/flash and screen transitions cut cleanly.
-- **System Bars:** Edge-to-edge insets with automatic light/dark status and navigation bar icon contrast synced to `isSystemInDarkTheme()`.
+Use clear START and END poses with adult-proportioned characters. New `movement_*.webp` assets must be transparent RGBA WebP. Keep the artwork itself free of halos and backgrounds so both base and Super Saiyan forms blend into light and dark cards.

@@ -1,12 +1,8 @@
 # Equipment Inventory (Shared Household)
 
-Shared household reference inventory (Québec, Canada) for adapting workouts and daily snack routines for **Tommy** ([docs/athletes/tommy/training-plan.md](athletes/tommy/training-plan.md)) and **Stéphanie** ([docs/athletes/stephanie/training-plan.md](athletes/stephanie/training-plan.md)). Keep this file updated whenever equipment is acquired, sold/discarded, or setup preferences change. Personal devices and athlete-specific notes are tagged explicitly below. New equipment can always be recommended when there is a strong reason for a goal, progression gap, or pain-free adaptation (keep unowned suggestions separate from Owned gear).
+Shared household equipment, setup preferences, and personal devices in Québec, Canada. See the training plans for [Tommy](athletes/tommy/training-plan.md) and [Stéphanie](athletes/stephanie/training-plan.md).
 
-## Household Training Context
-
-- **Tommy:** Primary goal is living pain-free, functional strength, and general fitness; strict `3 × 30 min/week` dedicated workouts (2× strength + 1× cardio) plus daily movement snacks on Android (*Hyperbolic Time Chamber*).
-- **Stéphanie:** Focuses on gentle, chronic-pain-friendly daily movement snacks on iPhone (*Le Jardin de Picotine*, in French) with limited left-arm mobility and frequent interruptions from a 16-month-old baby. Her active snack plan is currently **100% bodyweight and zero-setup** (floor-friendly or standing/seated, zero arm weight-bearing).
-- **Home gym surface:** Interlocking EVA foam tiles (keep freestanding gear loaded vertically so feet stay planted and do not slide).
+The home gym has interlocking EVA foam tiles. Load freestanding gear vertically so the feet stay planted.
 
 ## Owned
 
@@ -26,7 +22,7 @@ Shared household reference inventory (Québec, Canada) for adapting workouts and
 | **Hand grip & finger stretcher 6-pack** | **5BILLION FITNESS**, Orange / Grey / Black tiers in black drawstring pouch | 3 silicone grip rings (Black confirmed **`80 lb`** printed; Orange & Grey still in pouch, exact lb unverified) + 3 finger stretchers (Orange light / Grey medium / Black heavy, exact lb unverified) | Rarely used; finger stretchers are handy to keep in mind for forearm/elbow balance if pulling volume increases |
 | **Resistance band door anchor** | Unbranded (likely paired with DYNASQUARE band), black nylon loop with red stitching & foam stopper | Door-frame band anchor | Not needed for current zero-setup band pull-aparts; useful later for band face pulls, Pallof presses, or rotator-cuff external rotations (always anchor so pulling closes the door into the frame) |
 | **Climbing hangboard** | **So iLL Iron Palm** (Cryptochild / Jason Kehl design), blue polyurethane resin | Large spherical slopers, pinches, full-width edges | Currently **not installed**; available for future climbing/finger training if mounted |
-| **Folding treadmill** | **ProForm 765i Interactive Trainer**, model `PFTL9922` | Fold-up deck, quick speed and incline controls | Tommy uses it for Day 2 cardio and avoids gripping the handrails. Treadmill sessions are on hold as of 2026-12-06 following ankle pain. See the [Day 2 return plan](athletes/tommy/training-plan.md#day-2--cardio-30-min). |
+| **Folding treadmill** | **ProForm 765i Interactive Trainer**, model `PFTL9922` | Fold-up deck, quick speed and incline controls | See Tommy's [Day 2 cardio plan](athletes/tommy/training-plan.md#day-2--cardio-30-min). |
 | **Smartwatch (Tommy)** | **Samsung Galaxy Watch5**, 44 mm Bluetooth, model `SM-R910` | Wrist optical heart rate & live Heart Rate Zones | Tommy's watch: live BPM / Zone 2 pacing during treadmill sessions; syncs workouts & heart rate via Samsung Health → Android Health Connect into *Hyperbolic Time Chamber* |
 | **Smartwatch (Stéphanie)** | **Apple Watch** (paired with iPhone) | Wrist optical heart rate & Apple Health workout tracking | Stéphanie's watch; not currently synced into *Le Jardin de Picotine* (snacks-only offline PWA for now; future option if cardio/strength is added) |
 
