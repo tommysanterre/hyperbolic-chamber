@@ -57,6 +57,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
       - name: Run unit tests
         if: github.event_name == 'pull_request'
         run: sh ./gradlew testDebugUnitTest
