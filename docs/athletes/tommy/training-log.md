@@ -138,3 +138,28 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Movement feedback:** Parallel-bar rows felt constrained. Tommy wants to discuss a dumbbell alternative and doubts that the `86 cm` bar setting would give his arms enough clearance. He also wants to discuss an alternative to band pull-aparts.
 - **App feedback:** The suitcase carry timer makes it difficult to time both sides.
 <!-- workout-archive strength-1797020216545-4 r1797021979979 -->
+
+### 2026-12-13 — Daily Movement Snacks
+- **Snacks logged:** Kneeling lunge → hamstring rock-back `5 reps/side` at `10:10`. Tommy liked the stretch on both sides.
+<!-- workout-archive snack-2026-12-13 r1797174615741 -->
+
+### 2026-12-16 — Daily Movement Snacks
+- **Snacks logged:** 90/90 hip switches `5 reps` at `14:03`.
+<!-- workout-archive snack-2026-12-16 r1797447807896 -->
+
+### 2026-12-22 — Strength B
+- **Duration:** ~36 min, 18 working sets. First logged Strength B with the dumbbell RDL and overhead press.
+- **Work completed:**
+  - **A1 — Dumbbell RDL** @ `20 lb/hand` — `12, 12, 10` reps.
+  - **A2 — Neutral-Grip DB Overhead Press** — `5` reps @ `15 lb/hand`, then `9, 10` @ `10 lb/hand`. Tommy reported hitting the ceiling and described the press as “kneeling flat.”
+  - **B1 — Band-Assisted Chin-ups** @ `Orange + Red` — `5, 4, 2` reps.
+  - **B2 — Reverse Lunges** @ `Bodyweight` — `10, 5, 6` reps/side.
+  - **C1 — Tuck L-Sit** @ `Tall parallel bars` — `12, 12, 12 s`.
+  - **C2 — Kneeling Ab Wheel Rollouts** @ `Full range` — `6, 7, 6` reps.
+- **Athlete comments:** Tommy wants to try band shoulder pass-throughs in place of warm-up pull-aparts, wants a cue to distinguish the RDL from a squat, asks which kneeling press variation to use, and asks about taking chin-ups to max effort.
+- **Next time:** Rehearse the RDL with a few unloaded wall hinges and hold at `20 lb/hand`. Use `10 lb/hand` for the tall-kneeling press if the knees are comfortable on a foam pad and there is full ceiling clearance. Keep `Orange + Red` for chin-ups and start with `3` clean reps in the first set, leaving `1–2` clean reps in reserve on each set. Start lunges at `5–6` controlled reps/side at bodyweight. The export leaves post-session knee and ankle comfort unspecified.
+<!-- workout-archive strength-1797949834557-5 r1797951995613 -->
+
+### Ab wheel follow-up after the Dec 22 review
+- **Lower back:** Tommy reports slight pain or tension during kneeling ab wheel rollouts. The point in the rep where it starts and how long it lasts are unspecified.
+- **Next time:** Use a nearby wall to shorten the roll. Set ribs down and lightly squeeze glutes before rolling, let hips and shoulders travel forward together, and turn around while the back stays steady. Keep the reps pain-free.

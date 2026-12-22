@@ -104,6 +104,9 @@ object StrengthCatalog {
     /** Timestamp of the 2026-12-08 adjustable dumbbell program activation. */
     private val PLAN_2026_12_08_MS: Long = Instant.parse("2026-12-08T12:00:00Z").toEpochMilli()
 
+    /** Timestamp of the 2026-12-22 Strength B coaching adjustment. */
+    private val PLAN_2026_12_22_MS: Long = Instant.parse("2026-12-22T15:07:00Z").toEpochMilli()
+
     /** Balanced 10–85 lb dumbbell load ladder in 5 lb increments. */
     private fun dumbbellLoadSettings(unitSuffix: String): List<String> =
         (10..85 step 5).map { pounds -> "$pounds $unitSuffix" }
@@ -268,16 +271,19 @@ object StrengthCatalog {
             StrengthGuideItem(
                 title = "Light hip hinges",
                 detail = "8–10 smooth reps",
-                instructions = "Stand hip-width with soft knees and hands at your hips. Push your hips smoothly backward while keeping shins nearly vertical and a long, flat back, then squeeze your glutes to stand tall.",
+                instructions = "Stand a few inches in front of a wall, facing away from it. Soften your knees, reach your hips back to tap the wall, and let your torso tip forward. Keep your shins nearly vertical, then stand tall.",
                 artwork = MovementArtwork(R.drawable.movement_hip_hinges, R.drawable.movement_hip_hinges_ssj),
                 video = MovementVideo.HIP_HINGE
             ),
             StrengthGuideItem(
-                title = "10 light band pull-aparts",
-                detail = "Red band, single strand",
-                instructions = "Hold a single strand at chest height with straight arms and shoulders down. Pull your hands wide smoothly without arching your lower back, then control the return.",
-                artwork = MovementArtwork(R.drawable.movement_band_pull_aparts, R.drawable.movement_band_pull_aparts_ssj),
-                video = MovementVideo.BAND_PULL_APARTS
+                title = "5 band shoulder pass-throughs",
+                detail = "Red band, wide grip",
+                instructions = "Check overhead clearance first. Hold one strand with a wide grip and light tension. With long arms and ribs down, sweep the band overhead and back as far as feels comfortable. Return slowly.",
+                artwork = MovementArtwork(
+                    R.drawable.movement_band_shoulder_pass_throughs,
+                    R.drawable.movement_band_shoulder_pass_throughs_ssj
+                ),
+                video = MovementVideo.BAND_SHOULDER_PASS_THROUGHS
             ),
             StrengthGuideItem(
                 title = "5 easy bodyweight squats",
@@ -287,7 +293,7 @@ object StrengthCatalog {
             ),
             StrengthGuideItem(
                 title = "1 easy ramp-up set of Pair A",
-                detail = "Light Dumbbell RDL + light Neutral-Grip DB Overhead Press (preview below)"
+                detail = "Light Dumbbell RDL + light Tall-Kneeling DB Overhead Press (preview below)"
             )
         ),
         pairs = listOf(
@@ -300,8 +306,8 @@ object StrengthCatalog {
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hold a dumbbell in each hand close to your thighs with soft knees and shoulders set back. Push your hips straight backward with a long, flat spine until you feel a clean hamstring stretch around mid-shin, then drive your hips through to stand tall.",
-                    formCue = "Keep the dumbbells close to your thighs, hinge your hips back with a long flat spine, and stop at a clean hamstring stretch.",
+                    description = "Soften your knees once. Reach your hips back as if tapping a wall behind you and let your torso tip forward. Keep your shins nearly vertical and the dumbbells close to your legs. Turn around at hamstring tension with your back steady, then stand tall.",
+                    formCue = "Soften your knees once. Reach hips back, keep shins nearly vertical, and stop at hamstring tension.",
                     artwork = MovementArtwork(R.drawable.movement_dumbbell_rdl, R.drawable.movement_dumbbell_rdl_ssj),
                     video = MovementVideo.DUMBBELL_RDL,
                     amounts = (5..15).toList(),
@@ -311,17 +317,17 @@ object StrengthCatalog {
                 second = StrengthExercise(
                     id = "strength_db_overhead_press",
                     slotLabel = "A2",
-                    name = "Neutral-Grip DB Overhead Press",
+                    name = "Tall-Kneeling DB Overhead Press",
                     target = "3 × 8–12",
                     targetTop = 12,
                     unit = UnitType.REPS,
-                    description = "Hold two dumbbells at shoulder height with palms facing each other, standing tall (or half-kneeling on a foam knee pad if knees feel comfortable). Brace your glutes and ribs, press smoothly overhead without arching your lower back, and lower with control. Progress in 5 lb steps once 3 × 12 feels clean.",
-                    formCue = "Keep palms facing each other, ribs tucked down, and press straight overhead without arching your lower back.",
+                    description = "Kneel on both knees on a foam pad with hips over knees and ribs over hips. Check ceiling clearance with an unloaded reach. Hold the dumbbells at shoulder height, palms facing each other. Lightly squeeze your glutes, press overhead, and lower slowly. Start at 10 lb per hand and add 5 lb per hand once 3 × 12 feels clean.",
+                    formCue = "Both knees down, hips over knees. Check ceiling clearance. Press with palms facing each other and ribs down.",
                     artwork = MovementArtwork(R.drawable.movement_db_overhead_press, R.drawable.movement_db_overhead_press_ssj),
-                    video = MovementVideo.DUMBBELL_OVERHEAD_PRESS,
+                    video = MovementVideo.TALL_KNEELING_DUMBBELL_PRESS,
                     amounts = (5..15).toList(),
                     settings = dumbbellLoadSettings("lb/hand"),
-                    plannedSetting = PlannedSetting("15 lb/hand", PLAN_2026_12_08_MS)
+                    plannedSetting = PlannedSetting("10 lb/hand", PLAN_2026_12_22_MS)
                 )
             ),
             SupersetPair(
@@ -382,13 +388,13 @@ object StrengthCatalog {
                     target = "3 × 5–8",
                     targetTop = 8,
                     unit = UnitType.REPS,
-                    description = "Knees on foam pad with ribs tucked and glutes braced. Roll forward with full control and zero lower-back sag; stop or skip if knees or lower back feel irritated.",
-                    formCue = "Tuck your ribs, brace your glutes, and turn around before your lower back starts to arch.",
+                    description = "Kneel on a foam pad with the wheel under your shoulders. Breathe out, bring your ribs down, and lightly squeeze your glutes. Use a nearby wall to limit the roll. Let hips and shoulders travel forward together. Turn around before your ribs flare or your lower back arches, and pull the wheel back slowly. Keep the range pain-free.",
+                    formCue = "Start with a short roll. Ribs down, glutes lightly squeezed, hips and shoulders moving together. Turn before your back arches.",
                     artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
                     video = MovementVideo.AB_WHEEL_ROLLOUTS,
                     amounts = (3..12).toList(),
                     settings = listOf("Short range", "Medium range", "Full range"),
-                    plannedSetting = PlannedSetting("Full range", PLAN_2026_12_02_MS)
+                    plannedSetting = PlannedSetting("Short range", PLAN_2026_12_22_MS)
                 )
             )
         ),

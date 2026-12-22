@@ -49,18 +49,18 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 
 ### Day 3 — Strength B (30 min)
 
-- **Warm-up (4 min):** Light hip hinges, 10 light band pull-aparts (red band), 5 bodyweight squats + 1 easy ramp-up set of Pair 1 (light Dumbbell RDL + light Neutral-Grip DB Overhead Press).
+- **Warm-up (4 min):** Light wall hip hinges, 5 slow shoulder pass-throughs with a wide grip on the red band, and 5 bodyweight squats. Use light band tension and a comfortable range, and check overhead clearance first. Finish with 1 easy ramp-up set of Pair A (light Dumbbell RDL + light Tall-Kneeling DB Overhead Press).
 - **Main work (24 min):** 3 supersets × 3 rounds each, with the same rest guidance as Strength A.
 - **Cooldown (2 min):** **5–8s dead hang** + brief hip-flexor stretch.
 
 | Pair | Movement (Active — Owned Gear) | Sets × Target | Setup & Progression Cues | Future Upgrade (If Bench Owned) |
 | --- | --- | --- | --- | --- |
-| **A1** | **Dumbbell RDL** | 3 × 8–12 | Two dumbbells close to thighs; soft knees, hinge hips straight back with a long flat spine to a clean hamstring stretch (~mid-shin), drive hips through. Start `20 lb / hand` | Keep |
-| **A2** | **Neutral-Grip DB Overhead Press** | 3 × 8–12 | Two dumbbells, **palms facing each other**; standing tall (or half-kneeling on a foam knee pad if knees feel comfortable), ribs tucked, zero low-back arch. Start `15 lb / hand`; progress in `5 lb` steps once `3 × 12` feels clean | Optional **Seated Neutral-Grip DB OHP** |
+| **A1** | **Dumbbell RDL** | 3 × 8–12 | Soften the knees once, then send the hips back with the shins nearly vertical. Keep the dumbbells close to the legs and stop at hamstring tension while the back stays steady. Start `20 lb / hand` | Keep |
+| **A2** | **Tall-Kneeling DB Overhead Press** | 3 × 8–12 | Tall-kneel on a foam pad with both knees down, hips over knees, and palms facing each other. Check clearance through full reach before loading. Keep ribs over hips and use this setup if kneeling feels comfortable. Start `10 lb / hand` and progress in `5 lb` steps once `3 × 12` feels clean | Optional **Seated Neutral-Grip DB OHP** |
 | **B1** | **Band-Assisted Chin-ups** | 3 × 4–8 | **Orange band (50–60 lb)** looped over pull-up bar (foot in loop; stack with the **red band** for ~60–95 lb assist if needed). Palms facing you, smooth 2–3s lower. Progress: Orange + Red → Orange → Red → Unassisted | Keep (progress toward unassisted chin-ups) |
 | **B2** | **DB Reverse Lunges** | 3 × 6–10 / side | Step backward on two hip-width tracks, light touch on foam knee pad, stop with **1–2 clean reps left**. Stay at **Bodyweight** until lateral stability feels solid, then load (`10 lb / hand`+) | Optional **Bulgarian Split Squats** |
 | **C1** | **Tuck L-Sit** | 3 × 10–20s | Tall parallel bars, straight arms, shoulders depressed; progress to low parallettes later | Keep |
-| **C2** | **Kneeling Ab Wheel Rollouts** | 3 × 5–8 | Knees on foam knee pad; ribs tucked, glutes braced, turn around before lower back arches *(skip or stop if knees feel irritated)* | Keep |
+| **C2** | **Kneeling Ab Wheel Rollouts** | 3 × 5–8 | Start with the wheel under shoulders. Breathe out, bring ribs down, and lightly squeeze glutes. Use a nearby wall to limit the roll. Move hips and shoulders forward together and turn around before the lower back arches or symptoms start. | Keep |
 
 ---
 
@@ -91,11 +91,11 @@ Update these baselines as you complete sessions so progression stays steady and 
 | Heel-Dig Bridges | `Heels mid` | `12, 13, 13` on Dec 11. Progress when all sets are clean with 1–2 reps in reserve |
 | Band Pull-Aparts | Red band (single strand, `wide`) | `15, 15, 13` on Dec 11. Tommy chose to keep pull-aparts for now. Stay wide until `3 × 15` is clean with shoulders down |
 | DB Suitcase Carry | `25 lb` | App recorded `41, 30, 30 s/side` on Dec 11. Tommy reported difficulty timing both sides. Target `20–30 s/side` with shoulders level. Skip or lighten if the right ankle is irritated |
-| Dumbbell RDL | `20 lb / hand` *(starting next)* | Upgrading from Supported Single-Leg RDL (`10, 10, 10 / side` on Dec 6) |
-| Neutral-Grip DB Overhead Press | `15 lb / hand` *(starting next)* | Replaces Bear Plank Shoulder Taps (which caused sway & knee pressure on Dec 6); use standing stance if kneeling bothers knees; progress in `5 lb` steps |
-| Band-Assisted Chin-ups | `Orange + Red`, foot in loops | Dec 6 counts varied with grip and placement (`2` stacked, `4` Orange, `4` stacked). Repeat palms-facing-you chin-ups with the same foot placement and assistance across sets to establish a baseline. Aim for `4` clean reps with reserve, and log what you complete |
-| DB Reverse Lunges | `Bodyweight` *(hold until stable, then `10 lb / hand`+)* | `9, 7, 7` per side on Dec 6 with lateral instability. Start at `6` per side if stable and comfortable. Step back on two tracks, and finish with `1–2` clean reps left |
-| Tuck L-Sit | Tall parallel bars | `12, 12, 12 s` on Dec 6. Build time with straight arms and a steady tuck before trying the lower bars |
-| Kneeling Ab Wheel Rollouts | `Full range` (testing next; moved to Strength B C2) | `11` at `Short range`, then `8, 9` at `Medium range` on 2026-11-29 with zero lower-back pain; replaces Bear Plank Hold (which caused mild knee pain on Dec 6) |
+| Dumbbell RDL | `20 lb / hand` | `12, 12, 10` on Dec 22. Rehearse the hinge unloaded before the ramp-up set and hold the load while the pattern becomes consistent |
+| Neutral-Grip DB Overhead Press | `10 lb / hand`, tall-kneeling | `5 @ 15 lb`, then `9, 10 @ 10 lb` per hand on Dec 22. Tommy reported ceiling contact. Check clearance unloaded and use the lower load to establish a repeatable baseline |
+| Band-Assisted Chin-ups | `Orange + Red`, foot in loops | `5, 4, 2` with stacked bands on Dec 22. Keep grip and foot placement consistent. Cap the first set at `3` next time and leave `1–2` clean reps in reserve throughout |
+| DB Reverse Lunges | `Bodyweight` *(hold until stable, then `10 lb / hand`+)* | `10, 5, 6` per side on Dec 22. Start at `5–6` per side if stable and comfortable. Step back on two tracks and finish with `1–2` clean reps left |
+| Tuck L-Sit | Tall parallel bars | `12, 12, 12 s` on Dec 6 and Dec 22. Build time with straight arms and a steady tuck before trying the lower bars |
+| Kneeling Ab Wheel Rollouts | `Short range` using a wall | `6, 7, 6` at full range on Dec 22. Tommy later reported slight lower-back pain or tension during rollouts. Rehearse a few short, slow reps within a comfortable range and stop the set if pain appears |
 | Dead hang (snack / warm-up / cooldown) | Pull-up bar | Current limit `10 s` as of Dec 6. Use easy `5–8 s` holds and step down with grip left |
 | Treadmill Zone 2 | Dec 4 manual entry: `30 min` at `2.5%` and `3.4 mph` | Mild ankle pain reported two days later. Follow the temporary Day 2 adjustment before resuming Zone 2 calibration. |

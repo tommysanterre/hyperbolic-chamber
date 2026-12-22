@@ -163,7 +163,7 @@ class StrengthLogicTest {
         assertEquals("93 cm", pushups.activePlannedSetting(lastPerf[pushups.id]))
         assertEquals("93 cm bent", defaultSettingForExercise(rows, emptyList(), lastPerf))
         assertEquals("Heels mid", defaultSettingForExercise(bridges, emptyList(), lastPerf))
-        assertEquals("Full range", defaultSettingForExercise(abWheel, emptyList(), lastPerf))
+        assertEquals("Short range", defaultSettingForExercise(abWheel, emptyList(), lastPerf))
 
         // Mid-session adjustment overrides plannedSetting for remaining sets in that session
         val set1Override = listOf(
@@ -200,7 +200,7 @@ class StrengthLogicTest {
         assertEquals("20 lb", defaultSettingForExercise(goblet, emptyList(), emptyMap()))
         assertEquals("25 lb", defaultSettingForExercise(carry, emptyList(), emptyMap()))
         assertEquals("20 lb/hand", defaultSettingForExercise(rdl, emptyList(), emptyMap()))
-        assertEquals("15 lb/hand", defaultSettingForExercise(press, emptyList(), emptyMap()))
+        assertEquals("10 lb/hand", defaultSettingForExercise(press, emptyList(), emptyMap()))
         assertEquals("Bodyweight", defaultSettingForExercise(lunges, emptyList(), emptyMap()))
 
         // Standard numeric ladder steps (-10, -5, +5, +10)
