@@ -226,7 +226,7 @@ private fun StrengthLauncherScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Tap any movement to preview START / END form.",
+                    text = "Tap any movement for form guidance.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

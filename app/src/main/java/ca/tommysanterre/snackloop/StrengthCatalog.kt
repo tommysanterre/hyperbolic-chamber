@@ -38,7 +38,7 @@ data class StrengthExercise(
     val unit: UnitType,
     val description: String,
     val formCue: String,
-    val artwork: MovementArtwork,
+    val artwork: MovementArtwork?,
     val video: MovementVideo,
     val amounts: List<Int>,
     val settings: List<String>,
@@ -350,19 +350,18 @@ object StrengthCatalog {
                     settings = listOf("Orange + Red", "Orange", "Red", "Unassisted")
                 ),
                 second = StrengthExercise(
-                    id = "strength_reverse_lunges",
+                    id = "strength_supported_reverse_lunge",
                     slotLabel = "B2",
-                    name = "DB Reverse Lunges",
-                    target = "3 × 6–10 / side",
-                    targetTop = 10,
+                    name = "Supported Reverse Lunge",
+                    target = "3 × 3–6 / side",
+                    targetTop = 6,
                     unit = UnitType.REPS_PER_SIDE,
-                    description = "Step backward on two hip-width tracks with an upright torso and tap the foam knee pad lightly. Hold Bodyweight (with light hand support if needed) until balance feels solid, then add dumbbells in a suitcase hold. Count 6–10 reps on each side as one set.",
-                    formCue = "Step back on two hip-width tracks, push through your front foot, and stop with 1–2 clean reps left.",
-                    artwork = MovementArtwork(R.drawable.movement_db_reverse_lunges, R.drawable.movement_db_reverse_lunges_ssj),
-                    video = MovementVideo.DUMBBELL_REVERSE_LUNGES,
-                    amounts = (4..12).toList(),
-                    settings = listOf("Bodyweight") + dumbbellLoadSettings("lb/hand"),
-                    plannedSetting = PlannedSetting("Bodyweight", PLAN_2026_12_08_MS)
+                    description = "Stand beside a parallel bar with all its feet planted. Press one hand lightly straight down on the bar. Step back slowly on hip-width tracks, bend both knees a little, then return to standing. Try 2–3 bodyweight reps per side first. Build toward 6 if the knee feels fine during the set and the next morning.",
+                    formCue = "Press straight down on the bar and keep the bend shallow. Stop if knee pain starts.",
+                    artwork = null,
+                    video = MovementVideo.SUPPORTED_REVERSE_LUNGE,
+                    amounts = (1..8).toList(),
+                    settings = listOf("Bodyweight")
                 )
             ),
             SupersetPair(
@@ -425,6 +424,7 @@ object StrengthCatalog {
     private val retiredExerciseUnits: Map<String, UnitType> = mapOf(
         "strength_tempo_squat" to UnitType.REPS,
         "strength_single_leg_rdl" to UnitType.REPS_PER_SIDE,
+        "strength_reverse_lunges" to UnitType.REPS_PER_SIDE,
         "strength_bear_plank_taps" to UnitType.REPS_PER_SIDE,
         "strength_bear_plank_hold" to UnitType.SECONDS
     )

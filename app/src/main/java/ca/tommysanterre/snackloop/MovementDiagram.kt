@@ -111,10 +111,11 @@ fun MovementDiagram(exercise: Exercise, superSaiyan: Boolean) {
 @Composable
 fun MovementDiagram(
     name: String,
-    artwork: MovementArtwork,
+    artwork: MovementArtwork?,
     superSaiyan: Boolean,
     cardHeight: Dp = 248.dp
 ) {
+    if (artwork == null) return
     val context = LocalContext.current
     val drawableRes = artwork.drawable(superSaiyan)
     val (startImage, endImage) = remember(drawableRes, artwork) {
@@ -132,11 +133,12 @@ fun MovementDiagram(
 @Composable
 fun MovementThumbnail(
     name: String,
-    artwork: MovementArtwork,
+    artwork: MovementArtwork?,
     superSaiyan: Boolean,
     modifier: Modifier = Modifier,
     size: Dp = 56.dp
 ) {
+    if (artwork == null) return
     val context = LocalContext.current
     val density = LocalDensity.current
     val drawableRes = artwork.drawable(superSaiyan)

@@ -207,7 +207,7 @@ internal fun StrengthExercisePreviewRow(
                 superSaiyan = superSaiyan,
                 cardHeight = 200.dp
             )
-            if (showDescriptionWhenExpanded) {
+            if (showDescriptionWhenExpanded || exercise.artwork == null) {
                 Text(
                     text = exercise.description,
                     style = MaterialTheme.typography.bodySmall,

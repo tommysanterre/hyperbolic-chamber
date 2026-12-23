@@ -164,7 +164,13 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Lower back:** Tommy reports slight pain or tension during kneeling ab wheel rollouts. The point in the rep where it starts and how long it lasts are unspecified.
 - **Next time:** Use a nearby wall to shorten the roll. Set ribs down and lightly squeeze glutes before rolling, let hips and shoulders travel forward together, and turn around while the back stays steady. Keep the reps pain-free.
 
+### 2026-12-22 — Knee comfort follow-up
+- **Knee:** Tommy reports knee pain during reverse lunges and asks for an easier substitute. A shallow supported split squat is an option if comfortable.
+
 ### 2026-12-23 — Strength-First Check-in
 - **Athlete report:** Three workouts often do not fit. Tommy wants to prioritize strength to help with daily pain and reports no shortness of breath in everyday activity. Location, severity, and duration of the daily pain were unspecified.
 - **Coaching adjustment:** Prioritize Strength A and B with a day between sessions. On short days, do the first two pairs and omit the final pair if needed. Keep dedicated cardio optional and follow the ankle return-to-walking guidance. Revisit a short third strength session after two sessions fit consistently and symptoms stay steady.
 - **Follow-up:** Tommy prefers a full third workout when time allows. Continue the A/B rotation across weeks and do the next full session at current loads when recovered and symptoms are steady.
+
+### 2026-12-23 — Strength B lunge setup
+- **Plan:** Tommy chose to try the supported reverse lunge in B2. Start with 2–3 slow, shallow bodyweight reps per side, pressing one hand lightly straight down on a parallel bar. Stop if knee pain starts. Use the shallow supported split squat as a fallback if it feels comfortable.

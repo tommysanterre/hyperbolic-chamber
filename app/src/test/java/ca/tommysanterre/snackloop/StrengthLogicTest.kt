@@ -161,7 +161,7 @@ class StrengthLogicTest {
         val skipped = lastPerformanceByExercise(sessions, skippedLogs)
 
         StrengthCatalog.templates.flatMap { it.exercises }.forEach { exercise ->
-            assertEquals(exercise.settings[1], ready.getValue(exercise.id).suggestedNextSetting)
+            assertEquals(exercise.settings.getOrNull(1), ready.getValue(exercise.id).suggestedNextSetting)
             assertNull(duplicates.getValue(exercise.id).suggestedNextSetting)
             assertNull(skipped.getValue(exercise.id).suggestedNextSetting)
         }
@@ -234,13 +234,11 @@ class StrengthLogicTest {
         val carry = StrengthCatalog.exerciseForId("strength_suitcase_carry")!!
         val rdl = StrengthCatalog.exerciseForId("strength_dumbbell_rdl")!!
         val press = StrengthCatalog.exerciseForId("strength_db_overhead_press")!!
-        val lunges = StrengthCatalog.exerciseForId("strength_reverse_lunges")!!
 
         assertEquals("20 lb", defaultSettingForExercise(goblet, emptyList(), emptyMap()))
         assertEquals("25 lb", defaultSettingForExercise(carry, emptyList(), emptyMap()))
         assertEquals("20 lb/hand", defaultSettingForExercise(rdl, emptyList(), emptyMap()))
         assertEquals("10 lb/hand", defaultSettingForExercise(press, emptyList(), emptyMap()))
-        assertEquals("Bodyweight", defaultSettingForExercise(lunges, emptyList(), emptyMap()))
 
         // Standard numeric ladder steps (-10, -5, +5, +10)
         val midSteps = loadStepActions(goblet.settings, "20 lb")
@@ -258,17 +256,29 @@ class StrengthLogicTest {
         assertEquals(listOf("75 lb", "80 lb", null, null), maxSteps.map { it.targetSetting })
 
         // Bodyweight leading entry uses explicit target labels instead of misleading +/-5 labels
-        val bwSteps = loadStepActions(lunges.settings, "Bodyweight")
+        val bodyweightLoadSettings = listOf("Bodyweight") + rdl.settings
+        val bwSteps = loadStepActions(bodyweightLoadSettings, "Bodyweight")
         assertEquals(listOf(null, null, "10 lb/hand", "15 lb/hand"), bwSteps.map { it.targetSetting })
         assertEquals(listOf("−10", "−5", "10 lb", "15 lb"), bwSteps.map { it.label })
 
-        val fromTenSteps = loadStepActions(lunges.settings, "10 lb/hand")
+        val fromTenSteps = loadStepActions(bodyweightLoadSettings, "10 lb/hand")
         assertEquals(listOf("−10", "BW", "+5", "+10"), fromTenSteps.map { it.label })
         assertEquals(listOf(null, "Bodyweight", "15 lb/hand", "20 lb/hand"), fromTenSteps.map { it.targetSetting })
 
-        val fromFifteenSteps = loadStepActions(lunges.settings, "15 lb/hand")
+        val fromFifteenSteps = loadStepActions(bodyweightLoadSettings, "15 lb/hand")
         assertEquals(listOf("BW", "−5", "+5", "+10"), fromFifteenSteps.map { it.label })
         assertEquals(listOf("Bodyweight", "10 lb/hand", "20 lb/hand", "25 lb/hand"), fromFifteenSteps.map { it.targetSetting })
+    }
+
+    @Test
+    fun `Strength B logs supported reverse lunges separately from the original lunges`() {
+        val b2 = StrengthCatalog.strengthB.exercises.single { it.slotLabel == "B2" }
+        assertEquals("strength_supported_reverse_lunge", b2.id)
+        assertEquals(UnitType.REPS_PER_SIDE, b2.unit)
+        assertEquals("Bodyweight", b2.defaultSetting)
+        assertTrue(b2.recordingAmounts().containsAll(listOf(0, 2, 3, 6)))
+        assertNull(b2.artwork)
+        assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_reverse_lunges"))
     }
 
     @Test
@@ -342,7 +352,8 @@ class StrengthLogicTest {
             assertNotNull(StrengthCatalog.exerciseForId(exercise.id))
             assertTrue(exercise.amounts.isNotEmpty() && exercise.amounts.all { it > 0 })
             assertEquals(0, exercise.recordingAmounts().first())
-            val art = exercise.artwork
+            if (exercise.id == "strength_supported_reverse_lunge") return@forEach
+            val art = requireNotNull(exercise.artwork)
             assertTrue("${exercise.id} must transform in Super Saiyan mode", art.drawable(false) != art.drawable(true))
             assertTrue(art.splitX(1536) in 1 until 1536)
         }
