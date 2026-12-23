@@ -6,7 +6,7 @@ Living document maintained together with [equipment-inventory.md](../../equipmen
 
 - **Athlete:** Tommy (Android app: *Hyperbolic Time Chamber* in `app/`)
 - **Primary goals:** Living pain-free, functional strength, joint resilience, and general cardiovascular fitness.
-- **Time budget:** Strict **3 × 30 minutes/week** of dedicated workouts (2× full-body strength + 1× cardio), plus optional low-fatigue daily movement snacks.
+- **Time budget:** Aim for **two full-body strength sessions of about 30 minutes each per week**, with a **full third session** when time and recovery allow. Cardio and low-fatigue movement snacks are optional.
 - **Pain-free progression rules:**
   - Always stop with **1–2 clean reps left in reserve**; never grind ugly reps or push through sharp/joint pain.
   - Use **double progression**: stay at a given load/leverage until you hit the top of the rep/time range cleanly across all 3 sets, then make one small progression (lower incline height, straighten legs, lighter band, add `5 lb` per dumbbell) and restart at the bottom of the range.
@@ -14,11 +14,13 @@ Living document maintained together with [equipment-inventory.md](../../equipmen
 
 ---
 
-## Active 3 × 30-Minute Weekly Program (Owned Gear Only)
+## Strength-First Weekly Program (Owned Gear Only)
 
-Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with at least one rest day between strength sessions.
+- Alternate **Strength A and Strength B** across weeks, with at least one day between strength sessions. If three sessions fit in consecutive weeks, do **A / B / A**, then **B / A / B**. If fewer sessions fit, pick up with whichever comes next.
+- On the third day, do the **full workout next in the rotation** at your current loads if you've recovered from the previous session and your usual symptoms are steady.
+- On a short day, warm up and do the first two pairs (A and B). Skip the final pair (C) if time is tight.
 
-### Day 1 — Strength A (30 min)
+### Strength A (30 min)
 
 - **Warm-up (4 min):** Light mobility (arm circles, hip hinges, 5 bodyweight squats, 10 light band pull-aparts with the red band, 3–5 easy scapular pull-ups) + 1 easy ramp-up set of Pair 1 (light Goblet Squat + easy Incline Push-ups).
 - **Main work (24 min):** 3 supersets × 3 rounds each (~45s rest after #1, ~60–75s after #2). The app timers are 45s and 60s, with cooldown immediately after the final set.
@@ -33,21 +35,7 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 | **C1** | **Band Pull-Aparts** | 3 × 12–15 | **Red band (10–35 lb)**, hold a **single strand**, shoulders down, ribs tucked, palms up or neutral; narrow grip to progress | Keep |
 | **C2** | **DB Suitcase Carry** | 3 × 20–30s / side | Single dumbbell at one side; shoulders level, ribs stacked over pelvis, walk smoothly (or march slowly in place) with zero side-lean; start `25 lb` | Keep |
 
-### Day 2 — Cardio (30 min)
-
-- **Temporary adjustment (2026-12-06):** Pause treadmill sessions while the ankle is still symptomatic. Skip strength sets and snacks that bring on pain. Once everyday level walking is comfortable without a limp, try 5–10 min at `0%` incline and an easy pace below `3.4 mph`. Stop if pain returns. If the ankle feels fine that evening and the next morning, build duration gradually before adding incline. Keep intervals on hold while rebuilding.
-- **Active (treadmill and watch):**
-  - Track as a **Treadmill** or **Walking** workout on your watch so duration, avg/max BPM, distance, and calories sync automatically into the app's **Cardio** tab via Samsung Health → Android Health Connect.
-  - **Weeks 1–4 (Base Builder — Steady Zone 2):**
-    - **5 min** easy warm-up: flat (`0–1%` incline), easy walk.
-    - **20 min** steady Zone 2 incline walk: adjust speed & incline (`~3–6%` starting range) until your watch sits in **Zone 2** and you can still speak in short sentences (**talk test**). Avoid holding the handrails; if BPM drifts above Zone 2 late in the walk, drop incline `1%`.
-    - **5 min** easy cooldown: flat (`0%`), easy walk + brief hip-flexor and calf stretch.
-  - **Week 5+ (Progression):** Alternate weekly between **20 min steady Zone 2** (bump `+1%` incline or `+0.2` speed once BPM stays comfortably low in Zone 2) and **Incline Intervals** (`4 × [3 min brisk climb + 2 min easy flat walk]`) with 5 min warm-up and cooldown.
-- **Wishlist Upgrade (Rowing Machine):**
-  - **Weeks 1–4:** 5 min warm-up + 20 min steady Zone 2 (damper **3–5**, ~18–20 strokes/min) + 5 min cooldown.
-  - **Week 5+:** Alternate weekly between **25 min steady Zone 2** and **4 × (3 min brisk + 2 min very easy)** with 5 min warm-up and cooldown. Also use 2–3 min easy rowing as the Strength A/B warm-up.
-
-### Day 3 — Strength B (30 min)
+### Strength B (30 min)
 
 - **Warm-up (4 min):** Light wall hip hinges, 5 slow shoulder pass-throughs with a wide grip on the red band, and 5 bodyweight squats. Use light band tension and a comfortable range, and check overhead clearance first. Finish with 1 easy ramp-up set of Pair A (light Dumbbell RDL + light Tall-Kneeling DB Overhead Press).
 - **Main work (24 min):** 3 supersets × 3 rounds each, with the same rest guidance as Strength A.
@@ -62,11 +50,26 @@ Suggested cadence: **Mon (Strength A) / Wed (Cardio) / Fri (Strength B)**, with 
 | **C1** | **Tuck L-Sit** | 3 × 10–20s | Tall parallel bars, straight arms, shoulders depressed; progress to low parallettes later | Keep |
 | **C2** | **Kneeling Ab Wheel Rollouts** | 3 × 5–8 | Start with the wheel under shoulders. Breathe out, bring ribs down, and lightly squeeze glutes. Use a nearby wall to limit the roll. Move hips and shoulders forward together and turn around before the lower back arches or symptoms start. | Keep |
 
+### Optional Cardio
+
+- Short, easy walks can fit around strength sessions once level walking is comfortable. A dedicated treadmill session is optional.
+- **Temporary adjustment (2026-12-06):** Pause treadmill sessions while the ankle is still symptomatic. Skip strength sets and snacks that bring on pain. Once everyday level walking is comfortable without a limp, try 5–10 min at `0%` incline and an easy pace below `3.4 mph`. Stop if pain returns. If the ankle feels fine that evening and the next morning, build duration gradually before adding incline. Keep intervals on hold while rebuilding.
+- **Treadmill and watch (30 min once back to comfortable treadmill walking):**
+  - Track as a **Treadmill** or **Walking** workout on your watch so duration, avg/max BPM, distance, and calories sync automatically into the app's **Cardio** tab via Samsung Health → Android Health Connect.
+  - **Weeks 1–4 (Base Builder — Steady Zone 2):**
+    - **5 min** easy warm-up: flat (`0–1%` incline), easy walk.
+    - **20 min** steady Zone 2 incline walk: adjust speed & incline (`~3–6%` starting range) until your watch sits in **Zone 2** and you can still speak in short sentences (**talk test**). Avoid holding the handrails; if BPM drifts above Zone 2 late in the walk, drop incline `1%`.
+    - **5 min** easy cooldown: flat (`0%`), easy walk + brief hip-flexor and calf stretch.
+  - **Week 5+ (Progression):** Alternate weekly between **20 min steady Zone 2** (bump `+1%` incline or `+0.2` speed once BPM stays comfortably low in Zone 2) and **Incline Intervals** (`4 × [3 min brisk climb + 2 min easy flat walk]`) with 5 min warm-up and cooldown.
+- **Wishlist Upgrade (Rowing Machine):**
+  - **Weeks 1–4:** 5 min warm-up + 20 min steady Zone 2 (damper **3–5**, ~18–20 strokes/min) + 5 min cooldown.
+  - **Week 5+:** Alternate weekly between **25 min steady Zone 2** and **4 × (3 min brisk + 2 min very easy)** with 5 min warm-up and cooldown. Also use 2–3 min easy rowing as the Strength A/B warm-up.
+
 ---
 
 ## Daily Movement Snacks (8 Movements — Owned Gear Only)
 
-Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5, never near failure, zero soreness). Spread **1–2 snacks at a time** across the day—primarily on the **4 non-workout days** (on workout days, skip snacks or keep them strictly to mobility resets well away from your 30-min session). The queue cycles through these 8 movements for variety, but there is **never a goal to complete a full loop**.
+Role: **Low-fatigue daily mobility, posture, and joint lubrication** (RPE 4–5, never near failure, zero soreness). Spread **1–2 snacks at a time** across the day—primarily on days without a workout (on workout days, skip snacks or keep them strictly to mobility resets well away from your session). The queue cycles through these 8 movements for variety, but there is **never a goal to complete a full loop**.
 
 1. **Dead hang** — `5–8 seconds` for now *(pull-up bar; build gradually toward the app’s 20–30 second target)*
 2. **Deep squat hold** — `20–30 seconds` *(floor; hip, ankle & lower-back mobility)*
@@ -98,4 +101,4 @@ Update these baselines as you complete sessions so progression stays steady and 
 | Tuck L-Sit | Tall parallel bars | `12, 12, 12 s` on Dec 6 and Dec 22. Build time with straight arms and a steady tuck before trying the lower bars |
 | Kneeling Ab Wheel Rollouts | `Short range` using a wall | `6, 7, 6` at full range on Dec 22. Tommy later reported slight lower-back pain or tension during rollouts. Rehearse a few short, slow reps within a comfortable range and stop the set if pain appears |
 | Dead hang (snack / warm-up / cooldown) | Pull-up bar | Current limit `10 s` as of Dec 6. Use easy `5–8 s` holds and step down with grip left |
-| Treadmill Zone 2 | Dec 4 manual entry: `30 min` at `2.5%` and `3.4 mph` | Mild ankle pain reported two days later. Follow the temporary Day 2 adjustment before resuming Zone 2 calibration. |
+| Treadmill Zone 2 | Dec 4 manual entry: `30 min` at `2.5%` and `3.4 mph` | Mild ankle pain reported two days later. Follow the temporary adjustment under Optional Cardio before resuming Zone 2 calibration. |

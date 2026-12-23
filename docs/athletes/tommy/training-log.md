@@ -163,3 +163,8 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 ### Ab wheel follow-up after the Dec 22 review
 - **Lower back:** Tommy reports slight pain or tension during kneeling ab wheel rollouts. The point in the rep where it starts and how long it lasts are unspecified.
 - **Next time:** Use a nearby wall to shorten the roll. Set ribs down and lightly squeeze glutes before rolling, let hips and shoulders travel forward together, and turn around while the back stays steady. Keep the reps pain-free.
+
+### 2026-12-23 — Strength-First Check-in
+- **Athlete report:** Three workouts often do not fit. Tommy wants to prioritize strength to help with daily pain and reports no shortness of breath in everyday activity. Location, severity, and duration of the daily pain were unspecified.
+- **Coaching adjustment:** Prioritize Strength A and B with a day between sessions. On short days, do the first two pairs and omit the final pair if needed. Keep dedicated cardio optional and follow the ankle return-to-walking guidance. Revisit a short third strength session after two sessions fit consistently and symptoms stay steady.
+- **Follow-up:** Tommy prefers a full third workout when time allows. Continue the A/B rotation across weeks and do the next full session at current loads when recovered and symptoms are steady.
