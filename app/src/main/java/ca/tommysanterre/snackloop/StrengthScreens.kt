@@ -413,7 +413,6 @@ private fun ActiveStrengthScreen(
             }
 
             val perf = lastPerformance[exercise.id]
-            val chamber = ChamberTheme.extended
 
             Column(modifier = modifier.fillMaxSize()) {
                 Column(
@@ -476,43 +475,6 @@ private fun ActiveStrengthScreen(
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                            }
-                        }
-                        val plannedSetting = exercise.activePlannedSetting(perf)
-                        val suggestedNext = perf?.suggestedNextSetting
-                        if (plannedSetting == null && perf != null && perf.readyToProgress && suggestedNext != null && selectedSetting != suggestedNext) {
-                            Surface(
-                                color = chamber.kiGoldContainer,
-                                shape = MaterialTheme.shapes.small,
-                                border = BorderStroke(1.dp, chamber.kiGold.copy(alpha = 0.35f)),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.small)
-                                    .clickable(role = Role.Button) { selectedSetting = suggestedNext }
-                                    .semantics {
-                                        contentDescription = "Apply suggested progression ${suggestedNext.strengthSettingLabel()}"
-                                    }
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 48.dp)
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = AppIcons.Spark,
-                                        contentDescription = null,
-                                        tint = chamber.onKiGoldContainer,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = "Hit top of range last session — tap for ${suggestedNext.strengthSettingLabel()}",
-                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                                        color = chamber.onKiGoldContainer
-                                    )
-                                }
                             }
                         }
                         Text(
@@ -589,6 +551,19 @@ private fun ActiveStrengthScreen(
                             )
                             MovementVideoButton(exercise.video)
                         }
+                    }
+
+                    val suggestedSetting = perf?.suggestedNextSetting
+                    if (
+                        suggestedSetting != null && selectedSetting == perf.setting &&
+                        step.setNumber == 1 && exercise.activePlannedSetting(perf) == null
+                    ) {
+                        ProgressionSuggestion(
+                            step = step,
+                            suggestedSetting = suggestedSetting,
+                            enabled = !storageUnavailable && !submitting,
+                            onApply = { selectedSetting = suggestedSetting }
+                        )
                     }
 
                     if (exercise.settings.size > 6) {
@@ -685,6 +660,58 @@ private fun ActiveStrengthScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProgressionSuggestion(
+    step: StrengthStep,
+    suggestedSetting: String,
+    enabled: Boolean,
+    onApply: () -> Unit
+) {
+    val exercise = step.exercise
+    val targetAmount = exercise.targetTop
+    val target = "$targetAmount ${exercise.unit.historyLabel(targetAmount)}"
+    val formCheck = when (exercise.unit) {
+        UnitType.REPS -> "Try it if you had 1–2 clean reps left."
+        UnitType.REPS_PER_SIDE -> "Try it if both sides were steady with 1–2 reps left."
+        UnitType.SECONDS -> "Try it if your form stayed steady."
+        UnitType.SECONDS_PER_SIDE -> "Try it if both sides stayed steady."
+    }
+    val settingLabel = suggestedSetting.strengthSettingLabel()
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.small
+
+    Surface(
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+        shape = shape,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable(
+                enabled = enabled,
+                role = Role.Button,
+                onClickLabel = "Select $settingLabel",
+                onClick = onApply
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = "Try $settingLabel",
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
+            )
+            Text(
+                text = "All ${step.totalSets} sets reached $target last time. $formCheck",
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+            )
         }
     }
 }

@@ -129,6 +129,45 @@ class StrengthLogicTest {
     }
 
     @Test
+    fun `each exercise suggests its next setting only after every prescribed set reaches its target`() {
+        val sessions = StrengthCatalog.templates.mapIndexed { index, template ->
+            StrengthSession(
+                id = index + 1L,
+                templateId = template.id,
+                startedAt = 1_000L,
+                finishedAt = 2_000L
+            )
+        }
+        val topLogs = StrengthCatalog.templates.flatMapIndexed { index, template ->
+            buildStrengthSteps(template).map { step ->
+                StrengthSetLog(
+                    sessionId = sessions[index].id,
+                    stepIndex = step.stepIndex,
+                    exerciseId = step.exercise.id,
+                    setNumber = step.setNumber,
+                    amount = step.exercise.targetTop,
+                    setting = step.exercise.defaultSetting
+                )
+            }
+        }
+        val ready = lastPerformanceByExercise(sessions, topLogs)
+        val duplicateLogs = topLogs.map { log ->
+            if (log.setNumber == 3) log.copy(setNumber = 2) else log
+        }
+        val skippedLogs = topLogs.map { log ->
+            if (log.setNumber == 3) log.copy(amount = 0) else log
+        }
+        val duplicates = lastPerformanceByExercise(sessions, duplicateLogs)
+        val skipped = lastPerformanceByExercise(sessions, skippedLogs)
+
+        StrengthCatalog.templates.flatMap { it.exercises }.forEach { exercise ->
+            assertEquals(exercise.settings[1], ready.getValue(exercise.id).suggestedNextSetting)
+            assertNull(duplicates.getValue(exercise.id).suggestedNextSetting)
+            assertNull(skipped.getValue(exercise.id).suggestedNextSetting)
+        }
+    }
+
+    @Test
     fun `planned setting pre-selects coached variants for next Strength A and yields after a newer session`() {
         val nov29Finish = Instant.parse("2026-11-29T20:00:00Z").toEpochMilli()
         val prevSession = StrengthSession(

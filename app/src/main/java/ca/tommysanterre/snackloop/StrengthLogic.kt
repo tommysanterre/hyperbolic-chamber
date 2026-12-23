@@ -142,8 +142,8 @@ fun activeStrengthSessionState(
 
 /**
  * Computes the last completed performance per exercise for double-progression guidance.
- * An exercise is ready to progress when all 3 sets in the most recent finished session
- * cleanly hit or exceeded [StrengthExercise.targetTop] at the same setting.
+ * An exercise is ready to progress when every prescribed set in its most recent
+ * finished session reached [StrengthExercise.targetTop] at the same setting.
  */
 fun lastPerformanceByExercise(
     sessions: List<StrengthSession>,
@@ -157,8 +157,11 @@ fun lastPerformanceByExercise(
         .filter { it.sessionId in finishedSessionsById }
         .groupBy { it.exerciseId }
 
+    val exercisesAndRounds = templates.flatMap { it.pairs }.flatMap { pair ->
+        listOf(pair.first to pair.rounds, pair.second to pair.rounds)
+    }
     val result = mutableMapOf<String, ExerciseLastPerformance>()
-    templates.flatMap { it.exercises }.forEach { exercise ->
+    exercisesAndRounds.forEach { (exercise, rounds) ->
         val logs = logsByExercise[exercise.id].orEmpty()
         if (logs.isEmpty()) return@forEach
         val latestSession = logs
@@ -171,8 +174,9 @@ fun lastPerformanceByExercise(
         val completed = latestLogs.filter { it.amount > 0 }
         if (completed.isEmpty()) return@forEach
         val setting = completed.last().setting.ifBlank { exercise.defaultSetting }
-        val sameSettingAllSets = completed.size >= 3 && completed.all { it.setting == setting }
-        val readyToProgress = sameSettingAllSets && completed.all { it.amount >= exercise.targetTop }
+        val readyToProgress = latestLogs.size == rounds && latestLogs.withIndex().all { (index, log) ->
+            log.setNumber == index + 1 && log.setting == setting && log.amount >= exercise.targetTop
+        }
         result[exercise.id] = ExerciseLastPerformance(
             setting = setting,
             amounts = latestLogs.map { it.amount },
