@@ -1,0 +1,51 @@
+name: Dependency PR watch
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+      timezone: America/Toronto
+  workflow_dispatch:
+    inputs:
+      scan_only:
+        description: Validate access without sending an alert
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: dependency-pr-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: dependency-watch-state
+          path: .dependency-watch-state
+      - name: Check open dependency PRs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUSHOVER_APP_TOKEN: ${{ secrets.DEPENDENCY_WATCH_PUSHOVER_TOKEN }}
+          PUSHOVER_USER_KEY: ${{ secrets.DEPENDENCY_WATCH_PUSHOVER_USER }}
+          SCAN_ONLY: ${{ inputs.scan_only }}
+        run: python3 .github/scripts/dependency_pr_watch.py
+      - name: Save alert history
+        working-directory: .dependency-watch-state
+        run: |
+          if git diff --quiet -- seen.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- seen.json
+          git commit -m 'Record dependency PR notification'
+          git push origin HEAD:refs/heads/dependency-watch-state
