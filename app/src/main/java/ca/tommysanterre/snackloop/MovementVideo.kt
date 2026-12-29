@@ -22,8 +22,8 @@ enum class MovementVideo(private val youtubeId: String) {
     DUMBBELL_RDL("EQ6n5JpFqzo"),
     TALL_KNEELING_DUMBBELL_PRESS("s5rK1y5Us2I"),
     BAND_ASSISTED_CHIN_UPS("3yHCbQsYYCM"),
-    SUPPORTED_REVERSE_LUNGE("HsaIYfA-5hg"),
-    TUCK_L_SIT("KCEMgCjW3iU"),
+    SUPPORTED_SPLIT_SQUAT("vUikQQsXCbg"),
+    SUPPORTED_CALF_RAISES("Og5Sle5DEkc"),
     AB_WHEEL_ROLLOUTS("2Uw8oDIF2AY");
 
     val url: String get() = "https://www.youtube.com/watch?v=$youtubeId"

@@ -271,23 +271,50 @@ class StrengthLogicTest {
     }
 
     @Test
-    fun `Strength B logs supported reverse lunges separately from the original lunges`() {
+    fun `Strength B logs supported static split squats and slow supported calf raises separately from retired slots`() {
         val b2 = StrengthCatalog.strengthB.exercises.single { it.slotLabel == "B2" }
-        assertEquals("strength_supported_reverse_lunge", b2.id)
+        assertEquals("strength_supported_split_squat", b2.id)
         assertEquals(UnitType.REPS_PER_SIDE, b2.unit)
+        assertEquals(6, b2.targetTop)
         assertEquals("Bodyweight", b2.defaultSetting)
-        assertTrue(b2.recordingAmounts().containsAll(listOf(0, 2, 3, 6)))
-        assertNull(b2.artwork)
+        assertTrue(b2.recordingAmounts().containsAll(listOf(0, 3, 4, 6)))
+        assertEquals(R.drawable.movement_supported_split_squat, b2.artwork.drawable(false))
+        assertEquals(R.drawable.movement_supported_split_squat_ssj, b2.artwork.drawable(true))
+
+        val c1 = StrengthCatalog.strengthB.exercises.single { it.slotLabel == "C1" }
+        assertEquals("strength_supported_calf_raises", c1.id)
+        assertEquals(UnitType.REPS, c1.unit)
+        assertEquals(15, c1.targetTop)
+        assertEquals(listOf("Two-leg (flat)", "Two-leg (soft-knee)", "Single-leg (flat)"), c1.settings)
+        assertEquals("Two-leg (flat)", c1.defaultSetting)
+        assertTrue(c1.recordingAmounts().containsAll(listOf(0, 8, 10, 12, 15)))
+        assertEquals(R.drawable.movement_supported_calf_raises, c1.artwork.drawable(false))
+        assertEquals(R.drawable.movement_supported_calf_raises_ssj, c1.artwork.drawable(true))
+
+        val c2 = StrengthCatalog.strengthB.exercises.single { it.slotLabel == "C2" }
+        assertEquals("strength_ab_wheel_rollouts", c2.id)
+        assertEquals("Short range", defaultSettingForExercise(c2, emptyList(), emptyMap()))
+
         assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_reverse_lunges"))
+        assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_supported_reverse_lunge"))
+        assertEquals(UnitType.SECONDS, StrengthCatalog.unitForId("strength_tuck_l_sit"))
+        assertTrue(StrengthCatalog.isKnownExerciseId("strength_reverse_lunges"))
+        assertTrue(StrengthCatalog.isKnownExerciseId("strength_supported_reverse_lunge"))
+        assertTrue(StrengthCatalog.isKnownExerciseId("strength_tuck_l_sit"))
     }
 
     @Test
     fun `retired bodyweight strength IDs retain unit metadata for historical exports`() {
         assertEquals(UnitType.REPS, StrengthCatalog.unitForId("strength_tempo_squat"))
         assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_single_leg_rdl"))
+        assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_reverse_lunges"))
+        assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_supported_reverse_lunge"))
         assertEquals(UnitType.REPS_PER_SIDE, StrengthCatalog.unitForId("strength_bear_plank_taps"))
         assertEquals(UnitType.SECONDS, StrengthCatalog.unitForId("strength_bear_plank_hold"))
+        assertEquals(UnitType.SECONDS, StrengthCatalog.unitForId("strength_tuck_l_sit"))
         assertTrue(StrengthCatalog.isKnownExerciseId("strength_single_leg_rdl"))
+        assertTrue(StrengthCatalog.isKnownExerciseId("strength_supported_reverse_lunge"))
+        assertTrue(StrengthCatalog.isKnownExerciseId("strength_tuck_l_sit"))
         assertEquals(UnitType.SECONDS_PER_SIDE, StrengthCatalog.unitForId("strength_suitcase_carry"))
     }
 
@@ -352,8 +379,7 @@ class StrengthLogicTest {
             assertNotNull(StrengthCatalog.exerciseForId(exercise.id))
             assertTrue(exercise.amounts.isNotEmpty() && exercise.amounts.all { it > 0 })
             assertEquals(0, exercise.recordingAmounts().first())
-            if (exercise.id == "strength_supported_reverse_lunge") return@forEach
-            val art = requireNotNull(exercise.artwork)
+            val art = exercise.artwork
             assertTrue("${exercise.id} must transform in Super Saiyan mode", art.drawable(false) != art.drawable(true))
             assertTrue(art.splitX(1536) in 1 until 1536)
         }

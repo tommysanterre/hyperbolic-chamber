@@ -9,7 +9,7 @@
 
 ## App changes
 
-- Before changing Android screens, tabs, or movements, read [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). Verify UI changes on an Android device or emulator in both themes and at large system font scale.
+- Before changing Android screens, tabs, or movements, read [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). Whenever adding or changing movements in `app/`, always generate matching Base and Super Saiyan transparent RGBA WebP artwork per [DESIGN.md](DESIGN.md#movement-art). Verify UI changes on an Android device or emulator in both themes and at large system font scale.
 - Before changing Picotine, read [picotine/PRODUCT.md](picotine/PRODUCT.md) and [picotine/DESIGN.md](picotine/DESIGN.md). When changing shipped app files or assets, update the precache list as needed and bump the cache name in [sw.js](picotine/sw.js). For UI changes, verify both themes at the 390 × 844 iPhone viewport and run the [Picotine checks](README.md#le-jardin-de-picotine).
 - For frontend design work, use the installed `impeccable` skill for the app being changed.
 

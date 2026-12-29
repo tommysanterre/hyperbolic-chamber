@@ -17,4 +17,4 @@ Use warm limestone, deep cobalt, and restrained gold to evoke Kami's Lookout and
 
 ## Movement art
 
-Use clear START and END poses with adult-proportioned characters. New `movement_*.webp` assets must be transparent RGBA WebP. Keep the artwork itself free of halos and backgrounds so both base and Super Saiyan forms blend into light and dark cards.
+Use clear START and END poses with adult-proportioned characters. Whenever adding or changing an exercise in `app/`, always generate matching Base and Super Saiyan `movement_*.webp` artwork (transparent RGBA WebP, 1536 × 1024, split cleanly at center). Keep the artwork itself free of halos and backgrounds so both base and Super Saiyan forms blend into light and dark cards.

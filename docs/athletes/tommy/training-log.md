@@ -99,11 +99,11 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Bear Plank Shoulder Taps** @ `Floor`: `4, 4, 6` per side. Sway, instability, and knee pressure early on. The reps became smoother and steadier. The side of the knee pressure was unspecified.
 - **Band-Assisted Chin-ups:** `2` with `Orange + Red`, `4` with `Orange`, and `4` with `Orange + Red`. The export notes attempts with an overhand pull-up grip and trouble getting clean reps with a knee in the loop. Foot support allowed clean reps. Grip and placement varied, so the set counts do not establish a progression baseline.
 - **Bodyweight Reverse Lunges:** `9, 7, 7` per side. Noted lateral instability and difficulty stopping short of failure. Requested a reminder to keep `1–2` clean reps in reserve and considered a dedicated chin-up band to keep Red available for pull-aparts.
-- **Tuck L-Sit** @ `Corength tall`: `12, 12, 12 s`.
+- **Tuck L-Sit** @ `Tall parallel bars`: `12, 12, 12 s`.
 - **Bear Plank Hold** @ `Floor`: `15, 15, 15 s`. Mild knee pain reported, side unspecified. Bitor parallettes were not tested. No post-session ankle update was included.
 - **Dead hang:** Reported a current limit of `10 s`.
 - **App feedback:** Add concise form cues and a start/stop stopwatch for holds. Keep the seconds buttons and remember the selected mode per exercise.
-<!-- workout-archive strength-1796582134509-3 r1796585588934 -->
+<!-- workout-archive strength-1796582134509-3 r1796585588935 -->
 
 ### 2026-12-07 — Daily Movement Snacks
 - **Snacks logged:** Deep squat hold `10s` at `14:55` *(target `20–30s`)*.
@@ -158,7 +158,7 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
   - **C2 — Kneeling Ab Wheel Rollouts** @ `Full range` — `6, 7, 6` reps.
 - **Athlete comments:** Tommy wants to try band shoulder pass-throughs in place of warm-up pull-aparts, wants a cue to distinguish the RDL from a squat, asks which kneeling press variation to use, and asks about taking chin-ups to max effort.
 - **Next time:** Rehearse the RDL with a few unloaded wall hinges and hold at `20 lb/hand`. Use `10 lb/hand` for the tall-kneeling press if the knees are comfortable on a foam pad and there is full ceiling clearance. Keep `Orange + Red` for chin-ups and start with `3` clean reps in the first set, leaving `1–2` clean reps in reserve on each set. Start lunges at `5–6` controlled reps/side at bodyweight. The export leaves post-session knee and ankle comfort unspecified.
-<!-- workout-archive strength-1797949834557-5 r1797951995613 -->
+<!-- workout-archive strength-1797949834557-5 r1797951995614 -->
 
 ### Ab wheel follow-up after the Dec 22 review
 - **Lower back:** Tommy reports slight pain or tension during kneeling ab wheel rollouts. The point in the rep where it starts and how long it lasts are unspecified.
@@ -174,3 +174,22 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 
 ### 2026-12-23 — Strength B lunge setup
 - **Plan:** Tommy chose to try the supported reverse lunge in B2. Start with 2–3 slow, shallow bodyweight reps per side, pressing one hand lightly straight down on a parallel bar. Stop if knee pain starts. Use the shallow supported split squat as a fallback if it feels comfortable.
+
+### 2026-12-27 — Strength A
+- **Duration:** ~33 min, 18 working sets (`11:56` Toronto time).
+- **Work completed:**
+  - **A1 — Goblet Squat** @ `25 lb` — `8, 10, 9` reps.
+  - **A2 — Incline Push-ups** @ `93 cm` — `10, 12, 13` reps.
+  - **B1 — Parallel Bar Inverted Rows** @ `93 cm`, knees bent — `9, 9, 7` reps.
+  - **B2 — Heel-Dig Bridges** @ `Heels far` — `8, 12, 12` reps *(progressed from `Heels mid`)*.
+  - **C1 — Band Pull-Aparts** @ `Red (wide)` — `15, 15, 13` reps.
+  - **C2 — DB Suitcase Carry** @ `30 lb` — `40, 45, 45 s/side` *(progressed from `25 lb`)*.
+- **Notes / Next time:** No session notes or joint updates were attached to the export. Keeping Strength A exercises unchanged for now (parallel-bar rows and incline push-ups stay as-is). Updated working baselines in [training-plan.md](training-plan.md).
+<!-- workout-archive strength-1798388640993-6 r1798390614193 -->
+
+### 2026-12-28 — Coaching Adjustment (Strength B: Split Squat & Calf Raises)
+- **Context:** Tommy chose two Strength B adjustments to address knee pain on reverse lunges, lower-back tension from stacking Tuck L-Sit + Ab Wheel back-to-back, and right-ankle/calf resilience.
+- **Plan & app updates ([training-plan.md](training-plan.md) + *Hyperbolic Time Chamber*):**
+  - **B2 — Shallow Bar-Supported Static Split Squat** (`3 × 4–6 / side`, bodyweight, shallow pain-free range; start with `3–4` easy reps/side) replaces Supported Reverse Lunge. Both feet stay planted for the entire set with light vertical support on one Corength parallel bar (`86–93 cm`).
+  - **C1 — Slow Supported Calf Raises** (`3 × 10–15` two-leg, progressing `Two-leg (flat)` → `Two-leg (soft-knee)` → `Single-leg (flat)` at `3 × 8–12 / side`, plus optional DB load later) replaces Tuck L-Sit in Strength B. Tuck L-Sit remains optional outside Strength B.
+  - **C2 — Wall-Limited Kneeling Ab Wheel Rollouts** (`3 × 5–8`, short pain-free range using a wall) stays in C2, now performed fresh without Tuck L-Sit pre-fatigue; **Dead Bugs** (`3 × 6–8 / side`) noted as fallback if lower-back tension persists even when fresh.

@@ -38,7 +38,7 @@ data class StrengthExercise(
     val unit: UnitType,
     val description: String,
     val formCue: String,
-    val artwork: MovementArtwork?,
+    val artwork: MovementArtwork,
     val video: MovementVideo,
     val amounts: List<Int>,
     val settings: List<String>,
@@ -266,7 +266,7 @@ object StrengthCatalog {
     val strengthB = StrengthTemplate(
         id = STRENGTH_B_ID,
         name = "Strength B",
-        subtitle = "Hinge · Press · Chin-ups · Lunge · Core",
+        subtitle = "Hinge · Press · Chin-ups · Split Squat · Calves · Core",
         warmupItems = listOf(
             StrengthGuideItem(
                 title = "Light hip hinges",
@@ -350,16 +350,19 @@ object StrengthCatalog {
                     settings = listOf("Orange + Red", "Orange", "Red", "Unassisted")
                 ),
                 second = StrengthExercise(
-                    id = "strength_supported_reverse_lunge",
+                    id = "strength_supported_split_squat",
                     slotLabel = "B2",
-                    name = "Supported Reverse Lunge",
-                    target = "3 × 3–6 / side",
+                    name = "Shallow Supported Split Squat",
+                    target = "3 × 4–6 / side",
                     targetTop = 6,
                     unit = UnitType.REPS_PER_SIDE,
-                    description = "Stand beside a parallel bar with all its feet planted. Press one hand lightly straight down on the bar. Step back slowly on hip-width tracks, bend both knees a little, then return to standing. Try 2–3 bodyweight reps per side first. Build toward 6 if the knee feels fine during the set and the next morning.",
-                    formCue = "Press straight down on the bar and keep the bend shallow. Stop if knee pain starts.",
-                    artwork = null,
-                    video = MovementVideo.SUPPORTED_REVERSE_LUNGE,
+                    description = "Stand beside one parallel bar (86–93 cm, all feet flat on EVA foam) and press one hand lightly straight down. Set a split stance on hip-width railroad tracks with your front foot flat and back heel lifted. Keep both feet planted for the entire set with ~70–80% weight on your front foot, lower straight down a few inches in a pain-free range, and stand back up smoothly. Start with 3–4 easy reps per side. Stop immediately if knee pain starts; only progress reps or depth if the knee feels calm during the set and the next morning.",
+                    formCue = "Press lightly straight down on the bar, keep both feet planted (~70–80% front foot), and stay in a shallow pain-free range. Stop if knee pain starts.",
+                    artwork = MovementArtwork(
+                        R.drawable.movement_supported_split_squat,
+                        R.drawable.movement_supported_split_squat_ssj
+                    ),
+                    video = MovementVideo.SUPPORTED_SPLIT_SQUAT,
                     amounts = (1..8).toList(),
                     settings = listOf("Bodyweight")
                 )
@@ -367,28 +370,31 @@ object StrengthCatalog {
             SupersetPair(
                 label = "Pair C",
                 first = StrengthExercise(
-                    id = "strength_tuck_l_sit",
+                    id = "strength_supported_calf_raises",
                     slotLabel = "C1",
-                    name = "Tuck L-Sit",
-                    target = "3 × 10–20s",
-                    targetTop = 20,
-                    unit = UnitType.SECONDS,
-                    description = "Use the tall parallel bars with straight arms, shoulders down, and knees tucked. Progress to the low parallettes later.",
-                    formCue = "Push the bars down, keep your elbows straight, and breathe while holding the tuck.",
-                    artwork = MovementArtwork(R.drawable.movement_tuck_l_sit, R.drawable.movement_tuck_l_sit_ssj),
-                    video = MovementVideo.TUCK_L_SIT,
-                    amounts = listOf(5, 8, 10, 12, 15, 18, 20, 25),
-                    settings = listOf("Corength tall", "Bitor low")
+                    name = "Slow Supported Calf Raises",
+                    target = "3 × 10–15",
+                    targetTop = 15,
+                    unit = UnitType.REPS,
+                    description = "Stand beside one parallel bar (86–93 cm) with light vertical hand support for balance, on a firm surface if available. Push evenly through the ball of the big toe and second toe so the right ankle does not roll outward onto the pinky edge. Use a smooth 2s rise, 1s pause at the top, and 2–3s slow lower. Progress from two-leg flat (3 × 10–15) to two-leg soft-knee, then single-leg flat (3 × 8–12 / side) while right-ankle comfort stays calm during the set and the next morning.",
+                    formCue = "Push evenly through the big and second toe without rolling outward. Smooth 2s rise, 1s pause, 2–3s slow lower.",
+                    artwork = MovementArtwork(
+                        R.drawable.movement_supported_calf_raises,
+                        R.drawable.movement_supported_calf_raises_ssj
+                    ),
+                    video = MovementVideo.SUPPORTED_CALF_RAISES,
+                    amounts = (6..18).toList(),
+                    settings = listOf("Two-leg (flat)", "Two-leg (soft-knee)", "Single-leg (flat)")
                 ),
                 second = StrengthExercise(
                     id = "strength_ab_wheel_rollouts",
                     slotLabel = "C2",
-                    name = "Kneeling Ab Wheel Rollouts",
+                    name = "Wall-Limited Kneeling Ab Wheel",
                     target = "3 × 5–8",
                     targetTop = 8,
                     unit = UnitType.REPS,
-                    description = "Kneel on a foam pad with the wheel under your shoulders. Breathe out, bring your ribs down, and lightly squeeze your glutes. Use a nearby wall to limit the roll. Let hips and shoulders travel forward together. Turn around before your ribs flare or your lower back arches, and pull the wheel back slowly. Keep the range pain-free.",
-                    formCue = "Start with a short roll. Ribs down, glutes lightly squeezed, hips and shoulders moving together. Turn before your back arches.",
+                    description = "Kneel on a foam pad with the wheel under your shoulders and a nearby wall to limit the roll. Breathe out, bring your ribs down, and lightly squeeze your glutes. Let hips and shoulders travel forward together in a short, pain-free range and turn around before your ribs flare or your lower back arches. Performed fresh without Tuck L-Sit pre-fatigue; swap to Dead Bugs (3 × 6–8 / side) if lower-back tension persists.",
+                    formCue = "Use a wall for a short, pain-free roll: ribs down, glutes lightly squeezed, hips and shoulders moving together. Fallback: Dead Bugs (3 × 6–8 / side) if low-back tension persists.",
                     artwork = MovementArtwork(R.drawable.movement_ab_wheel_rollouts, R.drawable.movement_ab_wheel_rollouts_ssj),
                     video = MovementVideo.AB_WHEEL_ROLLOUTS,
                     amounts = (3..12).toList(),
@@ -420,13 +426,15 @@ object StrengthCatalog {
     private val exerciseById: Map<String, StrengthExercise> =
         templates.flatMap { it.exercises }.associateBy { it.id }
 
-    /** Preserves accurate unit formatting in history exports for retired bodyweight Strength exercises. */
+    /** Preserves accurate unit formatting in history exports for retired Strength exercises. */
     private val retiredExerciseUnits: Map<String, UnitType> = mapOf(
         "strength_tempo_squat" to UnitType.REPS,
         "strength_single_leg_rdl" to UnitType.REPS_PER_SIDE,
         "strength_reverse_lunges" to UnitType.REPS_PER_SIDE,
+        "strength_supported_reverse_lunge" to UnitType.REPS_PER_SIDE,
         "strength_bear_plank_taps" to UnitType.REPS_PER_SIDE,
-        "strength_bear_plank_hold" to UnitType.SECONDS
+        "strength_bear_plank_hold" to UnitType.SECONDS,
+        "strength_tuck_l_sit" to UnitType.SECONDS
     )
 
     init {
