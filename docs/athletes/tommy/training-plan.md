@@ -4,7 +4,7 @@ Living document maintained together with [equipment-inventory.md](../../equipmen
 
 ## Athlete Profile & Priorities
 
-- **Athlete:** Tommy (Android app: *Hyperbolic Time Chamber* in `app/`)
+- **Athlete:** Tommy (`6'1"` / `185 cm`; Android app: *Hyperbolic Time Chamber* in `app/`)
 - **Primary goals:** Living pain-free, functional strength, joint resilience, and general cardiovascular fitness.
 - **Time budget:** Aim for **two full-body strength sessions of about 30 minutes each per week**, with a **full third session** when time and recovery allow. Cardio and low-fatigue movement snacks are optional.
 - **Pain-free progression rules:**
@@ -95,7 +95,7 @@ Update these baselines as you complete sessions so progression stays steady and 
 | Band Pull-Aparts | Red band (single strand, `wide`) | `15, 15, 13` on Dec 27 (same as Dec 11). Stay wide until `3 × 15` is clean with shoulders down |
 | DB Suitcase Carry | `30 lb` | `40, 45, 45 s/side` on Dec 27 (progressed from `25 lb`). Target `20–30 s/side` with shoulders level. Skip or lighten if the right ankle is irritated |
 | Dumbbell RDL | `20 lb / hand` | `12, 12, 10` on Dec 22. Rehearse the hinge unloaded before the ramp-up set and hold the load while the pattern becomes consistent |
-| Neutral-Grip DB Overhead Press | `10 lb / hand`, tall-kneeling | `5 @ 15 lb`, then `9, 10 @ 10 lb` per hand on Dec 22. Tommy reported ceiling contact. Check clearance unloaded and use the lower load to establish a repeatable baseline |
+| Neutral-Grip DB Overhead Press | `10 lb / hand`, tall-kneeling | `5 @ 15 lb`, then `9, 10 @ 10 lb` per hand on Dec 22. Tommy hit the ceiling while standing (not kneeling), so tall-kneeling gives clearance. Use the lower load to establish a repeatable baseline |
 | Band-Assisted Chin-ups | `Orange + Red`, foot in loops | `5, 4, 2` with stacked bands on Dec 22. Keep grip and foot placement consistent. Cap the first set at `3` next time and leave `1–2` clean reps in reserve throughout |
 | Shallow Bar-Supported Static Split Squat | `Bodyweight`, parallel bar (`86–93 cm`), shallow range | Start with `3–4` easy reps/side (`3 × 4–6 / side` target). Keep both feet planted, ~70–80% weight on the front foot, and press lightly straight down on the bar. Stop immediately if knee pain starts; progress reps or depth only if the knee feels calm during the set and the next morning |
 | Slow Supported Calf Raises | `Two-leg (flat)`, parallel bar (`86–93 cm`) | Start at `3 × 10–15` (2s rise, 1s pause, 2–3s slow lower), pushing evenly through the ball of the big toe and second toe without rolling the right ankle outward. Progress `Two-leg (flat)` → `Two-leg (soft-knee)` → `Single-leg (flat)` (`3 × 8–12 / side`, plus optional DB load later) while right-ankle comfort stays calm during and the next morning |

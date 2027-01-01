@@ -151,7 +151,7 @@ Chronological record of Tommy's workout sessions, snack-history reviews, discomf
 - **Duration:** ~36 min, 18 working sets. First logged Strength B with the dumbbell RDL and overhead press.
 - **Work completed:**
   - **A1 — Dumbbell RDL** @ `20 lb/hand` — `12, 12, 10` reps.
-  - **A2 — Neutral-Grip DB Overhead Press** — `5` reps @ `15 lb/hand`, then `9, 10` @ `10 lb/hand`. Tommy reported hitting the ceiling and described the press as “kneeling flat.”
+  - **A2 — Neutral-Grip DB Overhead Press** — `5` reps @ `15 lb/hand`, then `9, 10` @ `10 lb/hand`. Tommy hit the ceiling while standing (not kneeling) and switched to pressing “kneeling flat.”
   - **B1 — Band-Assisted Chin-ups** @ `Orange + Red` — `5, 4, 2` reps.
   - **B2 — Reverse Lunges** @ `Bodyweight` — `10, 5, 6` reps/side.
   - **C1 — Tuck L-Sit** @ `Tall parallel bars` — `12, 12, 12 s`.
