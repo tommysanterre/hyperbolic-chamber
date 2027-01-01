@@ -24,7 +24,7 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository }}/training-archive
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '26'
       - run: node --test training-archive/*.test.mjs
