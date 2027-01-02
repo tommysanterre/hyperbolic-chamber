@@ -12,8 +12,10 @@ on:
         default: false
 
 permissions:
+  checks: read
   contents: write
   pull-requests: read
+  statuses: read
 
 concurrency:
   group: dependency-pr-watch

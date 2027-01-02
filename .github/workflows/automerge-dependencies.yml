@@ -1,0 +1,46 @@
+name: Automerge minor dependency PRs
+
+on:
+  workflow_run:
+    workflows:
+      - Android build
+      - Picotine PWA deploy
+      - Workout archive receiver
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check eligible PRs without merging
+        type: boolean
+        default: false
+
+permissions:
+  checks: read
+  contents: write
+  pull-requests: write
+  statuses: read
+
+concurrency:
+  group: automerge-dependencies
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'dependabot/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Automerge eligible minor and patch dependency PRs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TARGET_HEAD_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 .github/scripts/automerge_dependency_prs.py
