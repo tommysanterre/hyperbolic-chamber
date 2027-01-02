@@ -51,7 +51,7 @@ jobs:
           rm -rf _site/stephanie/test _site/stephanie/assets/raw _site/stephanie/PRODUCT.md _site/stephanie/DESIGN.md
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
